@@ -1,0 +1,51 @@
+# Phase 2, step E6: continuous integration.
+# Installs from the frozen lockfile and runs the Astro production build for
+# pull requests into main. It does not deploy, has no access to Netlify or to
+# any secret, and adds no dependencies.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Install and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js from .nvmrc
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Enable pnpm from packageManager
+        run: corepack enable
+
+      - name: Confirm pinned versions
+        run: |
+          echo "Node $(node --version), pnpm $(pnpm --version)"
+          test "$(node --version)" = "v$(cat .nvmrc)"
+          test "pnpm@$(pnpm --version)" = "$(node -p "require('./package.json').packageManager")"
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
