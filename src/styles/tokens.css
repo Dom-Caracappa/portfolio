@@ -1,0 +1,145 @@
+/*
+ * Design tokens (Phase 3 step P3-2; decisions D1, D3, D8, D9, D13, D14).
+ *
+ * The single source of design values for the redesign. Components read them
+ * with var(--…) in Astro scoped CSS (D1). Values come from the approved
+ * Concept E canvas unless a comment says otherwise.
+ *
+ * Rule for adding a token: two or more components use it, or it is a global
+ * decision someone may deliberately change. One-off values stay inside their
+ * component (acceptance requirement AR2).
+ *
+ * Declaring custom properties changes nothing on pages that don't use them.
+ * Styles that do something live in base.css, scoped to .ds.
+ *
+ * Breakpoints (custom properties can't be used in media queries; D9):
+ *   nav switch:  max-width 760px  /  min-width 761px
+ *   wide layout: min-width 960px
+ */
+
+:root {
+  /* ── Palette (Claude/charter/charter-v1.1.md, §6.4) ──────────────── */
+  --color-ink:    #17131B;
+  --color-cream:  #FFF9F1;
+  --color-teal:   #04A8B4;
+  --color-yellow: #FFB530;
+  --color-pink:   #F3587A;
+  --color-purple: #A166AA; /* DECORATIVE ONLY: footer stripe; never text or behind text */
+  --color-blue:   #90D0EC;
+  --color-leaf:   #78A66A;
+
+  /* ── Semantic colour ───────────────────────────────────────── */
+  --surface-page:    var(--color-cream);
+  --surface-inverse: var(--color-ink);
+  --text-primary:    var(--color-ink);   /* also the ONLY text colour on palette colours */
+  --text-inverse:    var(--color-cream); /* text and borders on ink */
+  --border-frame:    var(--color-ink);   /* frames, rules, chips, swatches */
+  --focus-color:     var(--color-ink);
+  --focus-color-inverse: var(--color-cream); /* D8 */
+  --accent:          var(--color-yellow);    /* overridden by [data-destination] */
+  --shadow-color:    var(--color-ink);       /* default hard-shadow colour */
+  --emphasis-inverse: var(--color-yellow);   /* "talk." in footer; yellow on ink 10.39:1 */
+
+  /* ── Destinations and statuses ──────────────────────────────── */
+  --dest-practice: var(--color-teal);
+  --dest-work:     var(--color-pink);
+  --dest-lab:      var(--color-leaf);
+  --dest-journal:  var(--color-blue);
+  --status-in-development: var(--color-yellow);
+  --status-dormant:        var(--color-blue);
+  --status-planned:        var(--color-cream);
+  /* Further statuses: PENDING D11 */
+
+  /* ── Font families and width axis ───────────────────────────── */
+  /* D3: Archivo variable, verified wdth 62–125, wght 100–900. Use percentages,
+     never the keyword "condensed" (= 75%). @font-face MUST declare
+     font-stretch: 62% 125% and font-weight: 100 900 (see fonts.css). */
+  --font-sans:  "Archivo", "Archivo Fallback", system-ui, sans-serif;
+  --font-serif: "Literata", "Literata Fallback", Georgia, "Times New Roman", serif;
+  --font-mono:  ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; /* D14: system stack, code samples only, at 0.9em */
+  --stretch-condensed: 68%; /* display: hero, footer CTA, tiles, section headings */
+  --stretch-wordmark:  88%; /* wordmark in masthead, index strip and hub */
+  --tracking-label:    0.14em; /* labels, chips, buttons-as-labels (shared by 6+ components) */
+
+  /* ── Type sizes — fluid values copy the canvas clamp() exactly ── */
+  --fs-display-hero:    clamp(2.875rem, 6.6vw, 6rem);     /* 46–96 */
+  --fs-display-cta:     clamp(3rem, 6vw, 5.5rem);         /* 48–88 */
+  --fs-display-tile:    clamp(2.5rem, 4.2vw, 3.75rem);    /* 40–60 */
+  --fs-heading-feature: clamp(2.25rem, 3.8vw, 3.5rem);    /* 36–56 */
+  --fs-heading-section: clamp(2rem, 3.4vw, 3rem);         /* 32–48. Case-study title (34–48) stays a component constant (D13) */
+  --fs-title-serif-lead: clamp(1.875rem, 3vw, 2.625rem);  /* 30–42 */
+  --fs-title:     1.5rem;     /* 24: plate titles, wordmark */
+  --fs-title-sm:  1.375rem;   /* 22: work rows, journal list */
+  --fs-lead:      clamp(1.125rem, 1.6vw, 1.3125rem);      /* 18–21 */
+  --fs-body-reading: 1.1875rem; /* 19 */
+  --fs-body:      1.125rem;   /* 18 */
+  --fs-body-sm:   1rem;       /* 16 */
+  --fs-ui:        0.9375rem;  /* 15 */
+  --fs-label:     0.75rem;    /* 12 */
+  --fs-label-sm:  0.6875rem;  /* 11: dense metadata only */
+
+  --measure-reading: 62ch;    /* journal, case-study and lab body text */
+
+  /* ── Spacing — 4px base; only steps components use. D13: the canvas's
+        off-scale values round to the nearest step (6→8, 10→12, 14→16,
+        18→16, 22→24, 26→28px); the heading patch keeps 4px/10px. ──── */
+  --space-1:  0.25rem;  /*  4 */
+  --space-2:  0.5rem;   /*  8 */
+  --space-3:  0.75rem;  /* 12 */
+  --space-4:  1rem;     /* 16 */
+  --space-5:  1.25rem;  /* 20 */
+  --space-6:  1.5rem;   /* 24 */
+  --space-7:  1.75rem;  /* 28 */
+  --space-8:  2rem;     /* 32 */
+  --space-9:  2.25rem;  /* 36 */
+  --space-10: 2.5rem;   /* 40 */
+  --space-11: 2.75rem;  /* 44 */
+  --space-12: 3rem;     /* 48 */
+  --space-18: 4.5rem;   /* 72 */
+
+  /* ── Layout and section rhythm ───────────────────────────────── */
+  --content-max: 1240px;
+  --gutter:      clamp(20px, 4vw, 48px);
+  --section-top:    clamp(72px, 8vw, 112px);  /* cream sections, all pages */
+  --section-bottom: clamp(80px, 9vw, 128px);
+  /* Hero, index band, lab band and last-section values: component constants. */
+
+  /* ── Frame System ──────────────────────────────────────────── */
+  --frame-width:    4px;  /* frames, section rules, buttons */
+  --frame-width-md: 3px;  /* chips, small controls, footer nav frame */
+  --frame-width-sm: 2px;  /* list and dl rules, nav swatches */
+  --shadow-xs:  4px;
+  --shadow-sm:  6px;
+  --shadow-md:  8px;
+  --shadow-lg:  10px;
+  --shadow-xl:  12px;
+  --shadow-2xl: 14px;
+  --tilt-cw:   2deg;
+  --tilt-ccw: -1.5deg;
+  --radius-leaf: 0 100% 0 100%; /* hero breakout and any future leaf motif */
+
+  /* ── Working Grid ───────────────────────────────────────────── */
+  --grid-cell: 40px;
+  --grid-line: 2px;
+  --grid-line-on-cream: var(--color-blue);
+  --grid-line-on-leaf:  rgba(255, 249, 241, 0.38);
+
+  /* ── Focus and controls ─────────────────────────────────────── */
+  --focus-width:  3px;
+  --focus-offset: 4px;
+  --control-min-height:    48px;  /* primary, secondary, footer contact, form fields */
+  --control-min-height-sm: 44px;  /* outline button, Menu, icon boxes, pause/play */
+}
+
+/* ── Context switches ───────────────────────────────────────────────── */
+[data-destination="practice"] { --accent: var(--dest-practice); }
+[data-destination="work"]     { --accent: var(--dest-work); }
+[data-destination="lab"]      { --accent: var(--dest-lab); }
+[data-destination="journal"]  { --accent: var(--dest-journal); }
+
+/* Visual modes (data-mode: expressive, professional, technical, reading) have no tokens.
+   Components test the attribute in selectors, for example
+   [data-mode="expressive"] .frame--tilt-cw { transform: rotate(var(--tilt-cw)); } */
+
+/* Inverse surfaces flip the focus ring (D8) */
+[data-surface="inverse"] { --focus-color: var(--focus-color-inverse); }
