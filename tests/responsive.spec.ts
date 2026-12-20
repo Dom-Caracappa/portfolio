@@ -1,9 +1,9 @@
 // Responsive check: no page scrolls sideways at any AR1 width. On failure the
 // message lists the elements that reach past the right edge of the viewport.
 import { expect, test } from "@playwright/test";
-import { pages, viewportHeight, widths } from "./pages";
+import { designSystemPages, pages, viewportHeight, widths } from "./pages";
 
-for (const page of pages) {
+for (const page of [...pages, ...designSystemPages]) {
   for (const width of widths) {
     test(`${page.name} has no horizontal overflow at ${width}px`, async ({
       page: browserPage,

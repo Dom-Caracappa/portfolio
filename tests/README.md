@@ -1,6 +1,6 @@
 # Tests
 
-Browser checks for the site, run with [Playwright](https://playwright.dev/) in Chromium. Each run builds the site, serves `dist/` with `astro preview` on port 4322, and tests the five Astro pages listed in `pages.ts`.
+Browser checks for the site, run with [Playwright](https://playwright.dev/) in Chromium. Each run builds the site, serves `dist/` with `astro preview` on port 4322, and tests the pages listed in `pages.ts`: the five site pages, plus the design-system gallery (`/design-system/`) in the overflow and accessibility checks only.
 
 ## First-time setup
 
@@ -28,6 +28,6 @@ Fonts render differently on each operating system, so baseline file names end in
 
 ## Current state
 
-The accessibility scan doesn't pass yet: it records the site as it was before the Phase 3 redesign. The homepage and `/projects/` fail colour contrast on the work-card tags. The screenshot and overflow checks pass.
+The accessibility scan doesn't pass yet for the old pages: it records the site as it was before the Phase 3 redesign. The homepage and `/projects/` fail colour contrast on the work-card tags. The design-system gallery must pass. The screenshot and overflow checks pass.
 
 These tests don't run in CI.
