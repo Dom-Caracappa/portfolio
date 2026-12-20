@@ -1,6 +1,11 @@
 # build output
 dist/
 
+# Playwright output
+test-results/
+playwright-report/
+blob-report/
+
 # generated types
 .astro/
 

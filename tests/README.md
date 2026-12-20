@@ -1,0 +1,33 @@
+# Tests
+
+Browser checks for the site, run with [Playwright](https://playwright.dev/) in Chromium. Each run builds the site, serves `dist/` with `astro preview` on port 4322, and tests the five Astro pages listed in `pages.ts`.
+
+## First-time setup
+
+Playwright's browser isn't downloaded when packages are installed. Install it once:
+
+```bash
+pnpm exec playwright install chromium
+```
+
+## Commands
+
+| Command | What it checks |
+|---|---|
+| `pnpm test` | Everything below |
+| `pnpm test:visual` | Full-page screenshots of each page at 390, 760, 761, 880, 959, 960, 961 and 1440px, compared with the baselines in `__screenshots__/` |
+| `pnpm test:responsive` | No page scrolls sideways at any of those widths |
+| `pnpm test:a11y` | axe-core scan for WCAG 2.2 A and AA rules at 390 and 1440px |
+| `pnpm test:visual:update` | Re-records the screenshot baselines. Use it only for an intended visual change, and review the new images before committing them |
+
+After a run, `pnpm exec playwright show-report` opens the HTML report, which shows screenshot differences side by side. Each accessibility test saves the full axe results as `test-results/<test>/axe-results.json`.
+
+## Baselines and platforms
+
+Fonts render differently on each operating system, so baseline file names end in the platform (for example `home-1440-linux.png`). The committed baselines were recorded on Linux. On macOS the first `pnpm test:visual` run fails because no `-darwin` baselines exist yet; record them with `pnpm test:visual:update` from a known-good commit.
+
+## Current state
+
+The accessibility scan doesn't pass yet: it records the site as it was before the Phase 3 redesign. The homepage and `/projects/` fail colour contrast on the work-card tags. The screenshot and overflow checks pass.
+
+These tests don't run in CI.
