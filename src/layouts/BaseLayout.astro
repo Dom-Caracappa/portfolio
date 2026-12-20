@@ -2,6 +2,23 @@
 // No components imported unless needed on every page
 // Site-wide stylesheet: Tailwind's base, components and utilities, plus custom CSS.
 import "../styles/global.css";
+
+interface Props {
+  /** Page name. Omit on the homepage to use the site name alone. */
+  title?: string;
+  /** One-sentence summary for search results and link previews. */
+  description?: string;
+}
+
+const siteName = "Dom Caracappa";
+const {
+  title,
+  description = "Dom Caracappa is a technical writer, documentation systems architect, and full-stack communicator.",
+} = Astro.props;
+
+const pageTitle = title ? `${title} — ${siteName}` : siteName;
+// Absolute URL built from `site` in astro.config.mjs and this page's path.
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <html lang="en">
@@ -9,8 +26,14 @@ import "../styles/global.css";
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DomWrites</title>
-    <!-- You can include global CSS, fonts, favicon, etc. here -->
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
   </head>
   <body class="bg-slate-800 text-white font-sans min-h-screen flex flex-col">
     <!-- Main site wrapper -->
