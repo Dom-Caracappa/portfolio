@@ -10,6 +10,12 @@ export const pages = [
 ] as const;
 
 /**
+ * Design-system pages. Covered by the overflow and accessibility checks, which
+ * must pass, but not by screenshot baselines: later steps keep adding to them.
+ */
+export const designSystemPages = [{ name: "design-system", path: "/design-system/" }] as const;
+
+/**
  * Acceptance requirement AR1: the responsive boundaries (760/761, 959/960/961)
  * plus the comparison widths 390, 880 and 1440.
  */

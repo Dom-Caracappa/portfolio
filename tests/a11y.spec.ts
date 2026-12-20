@@ -5,12 +5,12 @@
 import { writeFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { pages, viewportHeight } from "./pages";
+import { designSystemPages, pages, viewportHeight } from "./pages";
 
 const scanWidths = [390, 1440] as const;
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"];
 
-for (const page of pages) {
+for (const page of [...pages, ...designSystemPages]) {
   for (const width of scanWidths) {
     test(`${page.name} passes axe at ${width}px`, async ({ page: browserPage }, testInfo) => {
       await browserPage.setViewportSize({ width, height: viewportHeight });

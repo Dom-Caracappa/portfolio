@@ -1,0 +1,401 @@
+---
+// Design-system gallery (Phase 3 step P3-3; decision D21).
+// A reference page for reviewing the system against the Concept E canvas.
+// Production page, unlinked and marked noindex. Later steps add components here.
+import BaseLayout from "~/layouts/BaseLayout.astro";
+
+// ── Contrast (WCAG 2.2), calculated from the hex values ──────────────────
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+function textVerdict(ratio: number): string {
+  if (ratio >= 7) return "AAA";
+  if (ratio >= 4.5) return "AA";
+  if (ratio >= 3) return "Large text only";
+  return "Fail";
+}
+
+const INK = "#17131B";
+const CREAM = "#FFF9F1";
+
+const palette = [
+  { name: "Ink", token: "--color-ink", hex: INK, note: "Text, frames, rules, default shadow" },
+  { name: "Cream", token: "--color-cream", hex: CREAM, note: "Page surface; text on ink" },
+  { name: "Teal", token: "--color-teal", hex: "#04A8B4", note: "Practice" },
+  { name: "Yellow", token: "--color-yellow", hex: "#FFB530", note: "Default accent; in development" },
+  { name: "Pink", token: "--color-pink", hex: "#F3587A", note: "Work" },
+  { name: "Blue", token: "--color-blue", hex: "#90D0EC", note: "Journal; dormant; graph paper" },
+  { name: "Leaf", token: "--color-leaf", hex: "#78A66A", note: "Laboratory" },
+  { name: "Purple", token: "--color-purple", hex: "#A166AA", note: "Decorative only: footer stripe. Never text or behind text" },
+].map((c) => {
+  const inkOn = contrast(INK, c.hex);
+  const creamOn = contrast(CREAM, c.hex);
+  return {
+    ...c,
+    inkOn: c.hex === INK ? null : inkOn,
+    creamOn: c.hex === CREAM ? null : creamOn,
+    // Text on a palette colour is always ink; cream only on ink.
+    textRule:
+      c.name === "Purple"
+        ? "No text"
+        : c.hex === INK
+          ? "Cream text"
+          : "Ink text",
+    vsCream: c.hex === CREAM ? null : contrast(c.hex, CREAM),
+  };
+});
+
+const typeRoles = [
+  { cls: "type-display-hero", token: "--fs-display-hero", size: "46–96px", lh: "0.92", spec: "Archivo 900 · 68% · upper", use: "Hero h1", sample: "Complicated things" },
+  { cls: "type-display-cta", token: "--fs-display-cta", size: "48–88px", lh: "0.90", spec: "Archivo 900 · 68% · upper", use: "Footer call to action", sample: "We should talk." },
+  { cls: "type-display-tile", token: "--fs-display-tile", size: "40–60px", lh: "0.95", spec: "Archivo 900 · 68% · upper", use: "Quadrant titles", sample: "Practice" },
+  { cls: "type-heading-feature", token: "--fs-heading-feature", size: "36–56px", lh: "0.95", spec: "Archivo 900 · 68% · upper", use: "Feature heading", sample: "Four ways in" },
+  { cls: "type-heading-section", token: "--fs-heading-section", size: "32–48px", lh: "0.95", spec: "Archivo 900 · 68% · upper", use: "Numbered section h2", sample: "Selected work" },
+  { cls: "type-title-serif-lead", token: "--fs-title-serif-lead", size: "30–42px", lh: "1.15", spec: "Literata 600", use: "Journal lead title", sample: "Notes from an optimistic future" },
+  { cls: "type-title", token: "--fs-title", size: "24px", lh: "1.2", spec: "Archivo 900 · 100%", use: "Lab plate titles", sample: "Wireframe globe" },
+  { cls: "type-wordmark", token: "--fs-title", size: "24px", lh: "1", spec: "Archivo 900 · 88% · upper · 0.06em", use: "Wordmark", sample: "Dom Caracappa" },
+  { cls: "type-title-sm", token: "--fs-title-sm", size: "22px", lh: "1.3", spec: "Archivo 800", use: "Work rows", sample: "CivicGrid 500 Documentation System" },
+  { cls: "type-title-sm-serif", token: "--fs-title-sm", size: "22px", lh: "1.3", spec: "Literata 600", use: "Journal list", sample: "On structured authoring" },
+  { cls: "type-lead", token: "--fs-lead", size: "18–21px", lh: "1.6", spec: "Literata 400 · max 52ch", use: "Hero introduction", sample: "A very serious person who doesn't take himself entirely seriously, publishing from an optimistic future that never quite arrived." },
+  { cls: "type-body-reading", token: "--fs-body-reading", size: "19px", lh: "1.7", spec: "Literata 400 · max 62ch", use: "Articles and excerpts", sample: "Reading text is set in Literata at nineteen pixels. Status is always stated, and nothing written to be read runs wider than seventy characters." },
+  { cls: "type-body", token: "--fs-body", size: "18px", lh: "1.55", spec: "Literata 400", use: "Descriptions and summaries", sample: "Documentation systems for teams that build complicated things." },
+  { cls: "type-body-sm", token: "--fs-body-sm", size: "16px", lh: "1.55", spec: "Literata 400", use: "Plate text", sample: "A small experiment, documented as it goes." },
+  { cls: "type-ui", token: "--fs-ui", size: "15px", lh: "1.4", spec: "Archivo 700", use: "Navigation, definition lists, captions", sample: "Practice · Work · Laboratory · Journal" },
+  { cls: "type-label", token: "--fs-label", size: "12px", lh: "1.2", spec: "Archivo 800 · upper · 0.14em", use: "Chips and labels", sample: "Technical writing" },
+  { cls: "type-label-sm", token: "--fs-label-sm", size: "11px", lh: "1.2", spec: "Archivo 800 · upper · 0.14em", use: "Dense metadata only", sample: "6 min read" },
+];
+
+const spaces = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 18].map((n) => ({ token: `--space-${n}`, px: n * 4 }));
+
+const shadows = [
+  { step: "xs", px: 4, use: "Nav Contact button, mobile Menu" },
+  { step: "sm", px: 6, use: "Large buttons" },
+  { step: "md", px: 8, use: "Secondary work rows" },
+  { step: "lg", px: 10, use: "Lab plates, hero picture" },
+  { step: "xl", px: 12, use: "Lead case study" },
+  { step: "2xl", px: 14, use: "Topic index" },
+];
+
+const frameWidths = [
+  { token: "--frame-width", px: 4, use: "Frames, section rules, buttons" },
+  { token: "--frame-width-md", px: 3, use: "Chips, small controls" },
+  { token: "--frame-width-sm", px: 2, use: "List and definition-list rules" },
+];
+
+const destinations = [
+  { label: "Practice", token: "--dest-practice" },
+  { label: "Work", token: "--dest-work" },
+  { label: "Laboratory", token: "--dest-lab" },
+  { label: "Journal", token: "--dest-journal" },
+];
+const statuses = [
+  { label: "In development", token: "--status-in-development" },
+  { label: "Dormant", token: "--status-dormant" },
+  { label: "Planned", token: "--status-planned" },
+];
+
+const fmt = (n: number) => n.toFixed(2);
+---
+
+<BaseLayout
+  title="Design system"
+  description="Reference page for the site's design system: colour, type, spacing, frames, graph paper and chips."
+  noindex
+  surface="ds"
+>
+  <div class="gallery">
+    <div class="key-band" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+    <header class="wrap intro">
+      <p class="type-label">Reference · not linked from the site</p>
+      <h1 class="type-display-hero">Design system</h1>
+      <p class="type-lead">
+        The building blocks of the site, drawn from the approved Concept E design. Every value on this page
+        comes from <code>src/styles/tokens.css</code>; contrast ratios are calculated from the hex values when
+        the site is built.
+      </p>
+    </header>
+
+    <!-- 01 Colour -->
+    <section class="wrap section" aria-labelledby="colour">
+      <div class="section-head">
+        <span class="chip num" aria-hidden="true">01</span>
+        <h2 id="colour" class="type-heading-section">Colour</h2>
+      </div>
+      <ul class="swatches" role="list">
+        {palette.map((c) => (
+          <li class="swatch">
+            <div class="swatch-fill" style={`background:var(${c.token})`} aria-hidden="true"></div>
+            <div class="swatch-text">
+              <p class="type-title-sm">{c.name}</p>
+              <p class="type-ui"><code>{c.hex}</code> · <code>{c.token}</code></p>
+              <p class="type-body-sm">{c.note}</p>
+              <dl class="type-ui ratios">
+                {c.inkOn !== null && (<><dt>Ink on {c.name.toLowerCase()}</dt><dd>{fmt(c.inkOn)} · {textVerdict(c.inkOn)}</dd></>)}
+                {c.creamOn !== null && (<><dt>Cream on {c.name.toLowerCase()}</dt><dd>{fmt(c.creamOn)} · {textVerdict(c.creamOn)}</dd></>)}
+                {c.vsCream !== null && (<><dt>Against cream (non-text)</dt><dd>{fmt(c.vsCream)} · {c.vsCream >= 3 ? "passes 3:1" : "below 3:1"}</dd></>)}
+                <dt>Text rule</dt><dd>{c.textRule}</dd>
+              </dl>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="type-body note">
+        Text on any palette colour is ink; cream text appears only on ink. Against cream, teal, leaf, blue and
+        yellow fall below 3:1, so a colour fill never marks a boundary on its own: every coloured control or
+        meaningful shape carries an ink border.
+      </p>
+    </section>
+
+    <!-- 02 Type -->
+    <section class="wrap section" aria-labelledby="type">
+      <div class="section-head">
+        <span class="chip num" aria-hidden="true">02</span>
+        <h2 id="type" class="type-heading-section">Type</h2>
+      </div>
+      <p class="type-body note">Archivo (variable width and weight) for display and interface; Literata (variable optical size) for reading. Code uses the system monospace stack.</p>
+      <ol class="type-list" role="list">
+        {typeRoles.map((t) => (
+          <li class="type-row">
+            <p class="type-meta type-ui"><code>.{t.cls}</code><br />{t.size} / {t.lh} · {t.spec}<br /><span class="muted">{t.use}</span></p>
+            <p class={t.cls}>{t.sample}</p>
+          </li>
+        ))}
+        <li class="type-row">
+          <p class="type-meta type-ui"><code>code</code><br />0.9em · system monospace<br /><span class="muted">Technical samples only</span></p>
+          <p class="type-body">Run <code>pnpm test:visual</code> before committing.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 03 Spacing -->
+    <section class="wrap section" aria-labelledby="spacing">
+      <div class="section-head">
+        <span class="chip num" aria-hidden="true">03</span>
+        <h2 id="spacing" class="type-heading-section">Spacing</h2>
+      </div>
+      <p class="type-body note">A 4px base. Only the steps components share are tokens; one-off values stay inside their component.</p>
+      <ul class="spaces" role="list">
+        {spaces.map((s) => (
+          <li class="space-row type-ui">
+            <code>{s.token}</code><span>{s.px}px</span>
+            <span class="space-bar" style={`width:var(${s.token})`} aria-hidden="true"></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- 04 Frames and shadows -->
+    <section class="wrap section" aria-labelledby="frames">
+      <div class="section-head">
+        <span class="chip num" aria-hidden="true">04</span>
+        <h2 id="frames" class="type-heading-section">Frames and shadows</h2>
+      </div>
+      <h3 class="type-title">Border widths</h3>
+      <ul class="frames" role="list">
+        {frameWidths.map((f) => (
+          <li class="frame-sample" style={`border-width:var(${f.token})`}>
+            <p class="type-ui"><code>{f.token}</code> · {f.px}px</p>
+            <p class="type-body-sm">{f.use}</p>
+          </li>
+        ))}
+      </ul>
+      <h3 class="type-title">Hard shadows</h3>
+      <p class="type-body note">No blur, no spread; the x and y offsets are always equal. Ink is the default; a colour shadow carries meaning.</p>
+      <ul class="shadows" role="list">
+        {shadows.map((s) => (
+          <li class="shadow-sample" style={`box-shadow:var(--shadow-${s.step}) var(--shadow-${s.step}) 0 var(--shadow-color)`}>
+            <p class="type-ui"><code>--shadow-{s.step}</code> · {s.px}px</p>
+            <p class="type-body-sm">{s.use}</p>
+          </li>
+        ))}
+      </ul>
+      <h3 class="type-title">Tilt</h3>
+      <p class="type-body note">Expressive mode only: at most one per section, never on reading text or on a frame wider than half the container.</p>
+      <div class="tilts" data-mode="expressive">
+        <div class="tilt-sample tilt-cw"><p class="type-ui"><code>--tilt-cw</code> · 2°</p></div>
+        <div class="tilt-sample tilt-ccw"><p class="type-ui"><code>--tilt-ccw</code> · −1.5°</p></div>
+      </div>
+    </section>
+
+    <!-- 05 Graph paper -->
+    <section class="section" aria-labelledby="grid">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="chip num" aria-hidden="true">05</span>
+          <h2 id="grid" class="type-heading-section">Working grid</h2>
+        </div>
+      </div>
+      <div class="wrap"><p class="type-body note">Graph paper marks navigation and investigation: the topic index and the Laboratory. Text never sits on the lines; headings sit on a solid patch, everything else in raised frames.</p></div>
+      <div class="band band-cream">
+        <div class="wrap band-inner">
+          <p class="type-heading-feature patch">On cream</p>
+          <div class="raised"><p class="type-ui">Blue lines, <code>--grid-line-on-cream</code>. 40px cells, 2px lines.</p></div>
+        </div>
+      </div>
+      <div class="band band-leaf">
+        <div class="wrap band-inner">
+          <p class="type-heading-feature patch patch-leaf">On leaf</p>
+          <div class="raised"><p class="type-ui">Cream lines at 38%, <code>--grid-line-on-leaf</code>.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 Chips -->
+    <section class="wrap section" aria-labelledby="chips">
+      <div class="section-head">
+        <span class="chip num" aria-hidden="true">06</span>
+        <h2 id="chips" class="type-heading-section">Chips</h2>
+      </div>
+      <p class="type-body note">Boxed labels: 3px ink border, ink text, always with words, so colour is never the only signal.</p>
+      <h3 class="type-title">Destinations</h3>
+      <ul class="chips" role="list">
+        {destinations.map((d) => <li class="chip type-label" style={`background:var(${d.token})`}>{d.label}</li>)}
+      </ul>
+      <h3 class="type-title">Laboratory statuses</h3>
+      <ul class="chips" role="list">
+        {statuses.map((s) => <li class="chip type-label" style={`background:var(${s.token})`}>{s.label}</li>)}
+      </ul>
+      <p class="type-body-sm note">More statuses (for example Complete and Archived) wait on decision D11; topic chip colours on D12.</p>
+    </section>
+
+    <!-- 07 Links and focus -->
+    <section class="wrap section" aria-labelledby="links">
+      <div class="section-head">
+        <span class="chip num" aria-hidden="true">07</span>
+        <h2 id="links" class="type-heading-section">Links and focus</h2>
+      </div>
+      <p class="type-body-reading">
+        Links are <a href="#links">underlined at rest</a>, and the underline thickens on hover; the colour never
+        changes. Tab through this page to see the focus ring: 3px, offset 4px, ink on light surfaces.
+      </p>
+    </section>
+
+    <footer class="inverse" data-surface="inverse">
+      <div class="wrap inverse-inner">
+        <p class="type-display-cta">We should <span class="emphasis">talk.</span></p>
+        <p class="type-body">On ink, text is cream and emphasis is yellow. The focus ring turns cream here: <a href="#main">back to top</a>.</p>
+      </div>
+      <div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    </footer>
+  </div>
+</BaseLayout>
+
+<style>
+  .gallery { overflow-x: clip; }
+  .wrap { max-width: var(--content-max); margin-inline: auto; padding-inline: var(--gutter); box-sizing: border-box; }
+  .intro { padding-block: var(--space-12) var(--space-8); }
+  .intro > * + * { margin-top: var(--space-6); }
+  .section { padding-block: var(--space-12); }
+  .section > * + * { margin-top: var(--space-6); }
+  .section-head {
+    display: flex; align-items: center; gap: var(--space-4);
+    border-top: var(--frame-width) solid var(--border-frame);
+    padding-top: var(--space-6);
+  }
+  .note { max-width: var(--measure-reading); }
+  .muted { font-weight: 500; }
+
+  .chip {
+    display: inline-block;
+    border: var(--frame-width-md) solid var(--border-frame);
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-cream);
+    color: var(--text-primary);
+  }
+  .num { font-family: var(--font-sans); font-size: var(--fs-label); font-weight: 800; letter-spacing: var(--tracking-label); background: var(--accent); }
+
+  .key-band { display: flex; height: 8px; }
+  .key-band span { flex: 1; }
+  .key-band span:nth-child(1) { background: var(--color-teal); }
+  .key-band span:nth-child(2) { background: var(--color-pink); }
+  .key-band span:nth-child(3) { background: var(--color-leaf); }
+  .key-band span:nth-child(4) { background: var(--color-blue); }
+
+  /* Colour */
+  .swatches { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .swatch { border: var(--frame-width) solid var(--border-frame); background: var(--surface-page); }
+  .swatch-fill { height: 96px; border-bottom: var(--frame-width) solid var(--border-frame); }
+  .swatch-text { padding: var(--space-4); }
+  .swatch-text > * + * { margin-top: var(--space-2); }
+  .ratios { display: grid; grid-template-columns: auto auto; gap: var(--space-1) var(--space-3); margin-top: var(--space-3); font-weight: 500; }
+  .ratios dt { font-weight: 700; }
+  .ratios dd { margin: 0; }
+
+  /* Type */
+  .type-list > * + * { border-top: var(--frame-width-sm) solid var(--border-frame); }
+  .type-row { display: grid; gap: var(--space-3); padding-block: var(--space-6); }
+  .type-meta { font-weight: 500; }
+  .type-meta code { font-weight: 400; }
+  @media (min-width: 761px) {
+    .type-row { grid-template-columns: minmax(220px, 3fr) 9fr; gap: var(--space-8); align-items: baseline; }
+  }
+
+  /* Spacing */
+  .space-row { display: grid; grid-template-columns: 8rem 3.5rem 1fr; align-items: center; gap: var(--space-3); padding-block: var(--space-1); }
+  .space-bar { display: block; height: var(--space-4); background: var(--color-teal); border: var(--frame-width-sm) solid var(--border-frame); box-sizing: content-box; }
+
+  /* Frames and shadows */
+  .frames, .shadows { display: grid; gap: var(--space-8); grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .frame-sample { border-style: solid; border-color: var(--border-frame); padding: var(--space-4); }
+  .shadow-sample { border: var(--frame-width) solid var(--border-frame); padding: var(--space-4); background: var(--surface-page); margin-right: var(--space-4); }
+  .frame-sample > * + *, .shadow-sample > * + * { margin-top: var(--space-2); }
+  .tilts { display: flex; flex-wrap: wrap; gap: var(--space-12); padding: var(--space-6) var(--space-4); }
+  .tilt-sample { border: var(--frame-width) solid var(--border-frame); background: var(--color-yellow); padding: var(--space-6); box-shadow: var(--shadow-md) var(--shadow-md) 0 var(--shadow-color); }
+  [data-mode="expressive"] .tilt-cw { transform: rotate(var(--tilt-cw)); }
+  [data-mode="expressive"] .tilt-ccw { transform: rotate(var(--tilt-ccw)); }
+
+  /* Graph paper */
+  .band {
+    border-block: var(--frame-width) solid var(--border-frame);
+    background-size: var(--grid-cell) var(--grid-cell);
+    background-position: -1px -1px;
+    margin-top: var(--space-8);
+  }
+  .band-cream {
+    background-color: var(--surface-page);
+    background-image:
+      linear-gradient(var(--grid-line-on-cream) var(--grid-line), transparent var(--grid-line)),
+      linear-gradient(90deg, var(--grid-line-on-cream) var(--grid-line), transparent var(--grid-line));
+  }
+  .band-leaf {
+    background-color: var(--color-leaf);
+    background-image:
+      linear-gradient(var(--grid-line-on-leaf) var(--grid-line), transparent var(--grid-line)),
+      linear-gradient(90deg, var(--grid-line-on-leaf) var(--grid-line), transparent var(--grid-line));
+  }
+  .band-inner { padding-block: var(--space-12); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-6); }
+  .patch { background: var(--surface-page); padding: 4px 10px; margin-left: -10px; }
+  .patch-leaf { background: var(--color-leaf); }
+  .raised { border: var(--frame-width) solid var(--border-frame); background: var(--surface-page); padding: var(--space-4) var(--space-6); box-shadow: var(--shadow-lg) var(--shadow-lg) 0 var(--shadow-color); max-width: 40ch; }
+
+  /* Chips */
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+  /* Inverse footer */
+  .inverse { margin-top: var(--space-12); }
+  .inverse-inner { padding-block: var(--space-18); }
+  .inverse-inner > * + * { margin-top: var(--space-6); }
+  .emphasis { color: var(--emphasis-inverse); }
+  .stripe { display: flex; height: 16px; border-bottom: var(--frame-width) solid var(--border-frame); }
+  .stripe span { flex: 1; }
+  .stripe span:nth-child(1) { background: var(--color-teal); }
+  .stripe span:nth-child(2) { background: var(--color-pink); }
+  .stripe span:nth-child(3) { background: var(--color-yellow); }
+  .stripe span:nth-child(4) { background: var(--color-leaf); }
+  .stripe span:nth-child(5) { background: var(--color-blue); }
+  .stripe span:nth-child(6) { background: var(--color-purple); }
+
+  @media (forced-colors: active) {
+    .band { background-image: none; }
+    .shadow-sample, .raised, .tilt-sample { box-shadow: none; }
+  }
+</style>
