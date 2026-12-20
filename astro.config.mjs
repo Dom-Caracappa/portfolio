@@ -5,5 +5,7 @@ import tailwind from '@astrojs/tailwind';
 import react from '@astrojs/react';
 
 export default defineConfig({
-  integrations: [tailwind(), react()],
+  // global.css (imported in BaseLayout) includes @tailwind base, so the
+  // integration must not inject its own copy.
+  integrations: [tailwind({ applyBaseStyles: false }), react()],
 });
