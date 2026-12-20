@@ -1,0 +1,72 @@
+/*
+ * Self-hosted web fonts (Phase 3 step P3-1; decisions D2, D3, D24).
+ *
+ * Files, licences and how they were made: public/fonts/README.md.
+ * A browser downloads a font only when a page uses it, so declaring these
+ * faces changes nothing on pages that don't use them.
+ */
+
+/* Archivo: interface and display sans. Variable weight 100–900 and width
+   62–125%. The width range must be declared for the condensed 68% display
+   setting to work in every engine (D3). */
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/archivo/archivo-variable-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Literata: reading serif. Variable optical size (applied automatically by
+   font size) and weight: roman 400–600, italic 400–500. */
+@font-face {
+  font-family: "Literata";
+  src: url("/fonts/literata/literata-roman-variable-latin.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Literata";
+  src: url("/fonts/literata/literata-italic-variable-latin.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+/*
+ * Fallback faces: local fonts adjusted to the web fonts' average character
+ * width and vertical metrics, so text moves as little as possible when the
+ * web font arrives. Values: public/fonts/README.md. Use them second in a
+ * font stack, for example: font-family: "Archivo", "Archivo Fallback", sans-serif;
+ */
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  size-adjust: 98.7%;
+  ascent-override: 88.96%;
+  descent-override: 21.28%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Literata Fallback";
+  src: local("Georgia");
+  font-style: normal;
+  size-adjust: 107.67%;
+  ascent-override: 109.31%;
+  descent-override: 28.61%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Literata Fallback";
+  src: local("Georgia Italic"), local("Georgia-Italic");
+  font-style: italic;
+  size-adjust: 107.67%;
+  ascent-override: 109.31%;
+  descent-override: 28.61%;
+  line-gap-override: 0%;
+}
