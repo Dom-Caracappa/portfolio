@@ -1,0 +1,49 @@
+# Media entries. Add them to the list in src/content/media.yaml (replace
+# the [] that is there while the list is empty). Keep `id` as the first
+# line of each item. Delete the examples you don't need.
+# Images go in src/assets/; video and audio in public/media/.
+# Replace every <<placeholder>>. The authoring guide explains each field:
+# Claude/references/authoring-guide.md
+
+# A photo or illustration that is your own work.
+- id: "<<photo-id>>"
+  kind: photo
+  file: "../assets/<<file-name.jpg>>"
+  creator: "<<Who made it>>"
+  ownWork: true
+  aiGenerated: false
+
+# A diagram, chart or screenshot needs a text equivalent: the information
+# it shows, in words. Someone else's work needs credit and licence.
+- id: "<<diagram-id>>"
+  kind: diagram
+  file: "../assets/<<file-name.svg>>"
+  creator: "<<Who made it>>"
+  ownWork: false
+  credit: "<<As it should appear>>"
+  licence: "<<Licence name, and link if there is one>>"
+  sourceUrl: "<<https://where-it-came-from>>"
+  aiGenerated: false
+  textEquivalent: "<<The parts and how they connect, or the data and the main finding>>"
+
+# A video with sound needs captions, a transcript and an audio description
+# (or visuals-in-audio if the soundtrack already says everything shown).
+# A video with no sound at all: set silent: true and keep only the transcript.
+- id: "<<video-id>>"
+  kind: video
+  file: "/media/<<file-name.mp4>>"
+  creator: "<<Who made it>>"
+  ownWork: true
+  aiGenerated: false
+  captions: "/media/<<file-name.vtt>>"
+  transcript: "<<Everything said, and anything important shown>>"
+  audioDescription: visuals-in-audio
+
+# Audio needs a transcript.
+- id: "<<audio-id>>"
+  kind: audio
+  file: "/media/<<file-name.mp3>>"
+  creator: "<<Who made it>>"
+  ownWork: true
+  aiGenerated: false
+  transcript: "<<Everything said>>"

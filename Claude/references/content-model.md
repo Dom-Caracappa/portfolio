@@ -6,7 +6,7 @@
 - **Author:** Claude Code
 - **Based on:** the [P4-0 content inventory](../reports/2026-12-21-phase-4-content-inventory.md); Charter v1.1 §5 (information architecture), §7 (images) and §8 (content); the [design system specification](design-system-specification.md)
 
-This document defines what the site's content is made of: the collections, their fields, how entries relate, the rules every entry must meet, and how accessibility is built into the content rather than checked at the end. Step P4-2 turns it into Astro Content Collections with Zod schemas; step P4-5 turns it into a practical authoring guide.
+This document defines what the site's content is made of: the collections, their fields, how entries relate, the rules every entry must meet, and how accessibility is built into the content rather than checked at the end. Step P4-2 turns it into Astro Content Collections with Zod schemas; step P4-5 turns it into a practical [authoring guide](authoring-guide.md).
 
 Every choice that is Dom's to make is listed in the [decision register](#13-decision-register) with a recommendation. Where the draft needed an answer to go on, it uses a **provisional default**, marked as such, which Dom can overturn without breaking anything else here.
 
@@ -478,6 +478,16 @@ The numbers in brackets are the questions in [P4-0 §7](../reports/2026-12-21-ph
 | U3 | How components take topics | `TopicChip` takes a topic id; JournalLead and JournalEntry take an id; `Chip kind="topic"` stays as the lower-level primitive | Decided 2026-12-21 |
 | U4 | The gallery's Topics section | Lists all twelve topics from the list, in list order | Decided 2026-12-21 |
 
+### Raised in P4-5 planning
+
+| # | Question | Decision | Status |
+|---|---|---|---|
+| W1 | Where the authoring guide lives | `Claude/references/authoring-guide.md`, with a short `src/content/README.md` pointing to it | Decided 2026-12-21 |
+| W2 | Where the templates live | `Claude/templates/content/`, outside `src/`, so they're never loaded, published or scanned by Tailwind | Decided 2026-12-21 |
+| W3 | Placeholders | Marked `<<like this>>`. A template copied without editing fails the build; filled in, it passes. A test checks both | Decided 2026-12-21 |
+| W4 | Examples in the guide | Generic and labelled as examples, never text about real work (Q9) | Decided 2026-12-21 |
+| W5 | The guide's checklist | Covers the editorial rules; screen-reader, keyboard and zoom checks (V22) belong to the Phase 6 page templates | Decided 2026-12-21 |
+
 ## 14. What P4-2, P4-4 and P4-5 take from this
 
 **P4-2 (schemas), as built:**
@@ -494,7 +504,7 @@ The numbers in brackets are the questions in [P4-0 §7](../reports/2026-12-21-ph
 - `tests/topic-chips.spec.ts`: every topic chip on the gallery pages matches the list in label and colour.
 - Only the two gallery pages change. Every other built file is the same as before.
 
-**P4-5 (authoring guide):** must explain every requirement in §2 in practical terms. At least:
+**P4-5 (authoring guide), as built:** the [authoring guide](authoring-guide.md), templates in `Claude/templates/content/`, `src/content/README.md`, and `tests/content-templates.spec.ts`, which checks that each template, filled in, passes its schema and the Markdown checks, and that copied without editing it fails (W1–W5). The guide covers what the specification asked of it:
 - **Images:** deciding between informative and decorative, with examples; writing alt text; when a text equivalent is needed and how to write one for a diagram, a chart and a screenshot; captions and credits.
 - **Video and audio:** captions, transcripts and audio description, and how to check them.
 - **Structure:** headings, link text, lists and tables, each with a right and a wrong example.

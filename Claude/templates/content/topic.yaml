@@ -1,0 +1,12 @@
+# A topic. Add it to the list in src/content/topics.yaml.
+# Topics are subjects, not tools: DITA, Sphinx or MkDocs go in a work
+# entry's `tools` list instead. Keep `id` as the first line of the item.
+# Replace every <<placeholder>>. The authoring guide explains each field:
+# Claude/references/authoring-guide.md
+
+- id: "<<lower-case-words-joined-by-hyphens>>"
+  label: "<<As shown on the chip>>"
+  # Optional. Delete what you don't need.
+  # The destination sets the chip's colour; without one it is yellow.
+  destination: "<<practice, work, lab or journal>>"
+  description: "<<One sentence>>"
