@@ -1,0 +1,116 @@
+---
+// C7 Picture slot (Phase 3 step P3-4).
+// A framed image at a fixed aspect ratio, with optional hard shadow and tilt.
+// Without src it renders a plain geometric placeholder, labelled as one.
+//
+// No AI-generated imagery. Any image not made by the owner needs credit and
+// licence (kept for the credits page). alt is required; pass "" only when
+// the image is decorative.
+//
+// Plain <img> for now: Astro's image service needs sharp, which this project
+// doesn't build (pnpm allowBuilds). Revisit when real images arrive (Phase 6).
+import { colourVar, shadowVar, type PaletteName, type ShadowStep } from "./palette";
+
+interface Props {
+  src?: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  ratio?: "portrait" | "diagram" | "free";
+  shadow?: ShadowStep;
+  shadowColor?: PaletteName;
+  tilt?: "none" | "cw" | "ccw";
+  credit?: string;
+  licence?: string;
+  /** Owner-made images need no credit. */
+  ownWork?: boolean;
+  /** Placeholder fill. */
+  placeholderFill?: PaletteName;
+  caption?: string;
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  width,
+  height,
+  ratio = "portrait",
+  shadow = "none",
+  shadowColor = "ink",
+  tilt = "none",
+  credit,
+  licence,
+  ownWork = false,
+  placeholderFill = "blue",
+  caption,
+  class: className,
+} = Astro.props;
+
+if (src && !ownWork && (!credit || !licence)) {
+  throw new Error(`Picture: ${src} needs credit and licence, or ownWork.`);
+}
+if (src && (!width || !height)) throw new Error(`Picture: ${src} needs width and height.`);
+if (placeholderFill === "ink") throw new Error("Picture: the placeholder fill can't be ink.");
+
+const style = `--pic-shadow:${shadowVar(shadow)};--pic-shadow-color:${colourVar(shadowColor)};--pic-fill:${colourVar(placeholderFill)}`;
+const credits = !ownWork && credit ? `${credit}${licence ? ` · ${licence}` : ""}` : undefined;
+---
+
+<figure class:list={["picture", `picture--${ratio}`, tilt !== "none" && `picture--tilt-${tilt}`, className]} style={style}>
+  <div class="picture-frame">
+    {src ? (
+      <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+    ) : (
+      <div class="picture-placeholder" role="img" aria-label={alt || undefined} aria-hidden={alt ? undefined : "true"}>
+        <span class="picture-placeholder-label" aria-hidden="true">Placeholder</span>
+      </div>
+    )}
+  </div>
+  {(caption || credits) && (
+    <figcaption>{caption}{caption && credits && " "}{credits && <span class="picture-credit">{credits}</span>}</figcaption>
+  )}
+</figure>
+
+<style>
+  .picture { margin: 0; }
+  .picture-frame {
+    box-sizing: border-box;
+    border: var(--frame-width) solid var(--border-frame);
+    box-shadow: var(--pic-shadow) var(--pic-shadow) 0 var(--pic-shadow-color);
+    background: var(--pic-fill);
+    overflow: hidden;
+  }
+  .picture--portrait .picture-frame { aspect-ratio: 4 / 5; }
+  .picture--diagram .picture-frame { aspect-ratio: 16 / 10; }
+  .picture--portrait img, .picture--diagram img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .picture--free img { width: 100%; height: auto; display: block; }
+  .picture--free .picture-placeholder { aspect-ratio: 3 / 2; }
+  .picture-placeholder { position: relative; height: 100%; }
+  .picture-placeholder-label {
+    position: absolute;
+    left: var(--space-3);
+    bottom: var(--space-3);
+    border: var(--frame-width-md) solid var(--border-frame);
+    background: var(--color-cream);
+    padding: var(--space-1) var(--space-2);
+    font-family: var(--font-sans);
+    font-size: var(--fs-label);
+    font-weight: 800;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+  figcaption {
+    margin-top: var(--space-4);
+    font-family: var(--font-sans);
+    font-size: var(--fs-ui);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .picture-credit { font-weight: 400; }
+  :global([data-mode="expressive"]) .picture--tilt-cw { rotate: var(--tilt-cw); }
+  :global([data-mode="expressive"]) .picture--tilt-ccw { rotate: var(--tilt-ccw); }
+  @media (forced-colors: active) {
+    .picture-frame { box-shadow: none; }
+  }
+</style>

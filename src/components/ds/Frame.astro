@@ -1,0 +1,79 @@
+---
+// C2 Frame (Phase 3 step P3-4; decision D10).
+// The basic container: 4px ink border, square corners, optional hard shadow,
+// optional fill and tilt. A frame with href renders as a link and gets the
+// lift-and-land behaviour; text marked .frame-cta inside it underlines when
+// the frame is hovered or focused.
+//
+// Guards (build errors): the shadow colour must differ from the fill;
+// purple is never a fill or shadow. Text on any fill is ink.
+// Tilt applies only inside [data-mode="expressive"]; it uses the CSS
+// rotate property, so it combines with the lift (transform: translate).
+import { colourVar, shadowVar, type PaletteName, type ShadowStep } from "./palette";
+
+interface Props {
+  as?: "div" | "article" | "section" | "li" | "aside";
+  /** Renders the frame as a link. */
+  href?: string;
+  shadow?: ShadowStep;
+  shadowColor?: PaletteName | "accent";
+  fill?: PaletteName;
+  tilt?: "none" | "cw" | "ccw";
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  as = "div",
+  href,
+  shadow = "none",
+  shadowColor = "ink",
+  fill = "cream",
+  tilt = "none",
+  class: className,
+  ...rest
+} = Astro.props;
+
+if (fill === "ink") throw new Error("Frame: an ink fill isn't a frame; use an inverse surface.");
+if (shadow !== "none" && shadowColor === fill) {
+  throw new Error(`Frame: the shadow colour (${shadowColor}) must differ from the fill.`);
+}
+
+const Tag = href ? "a" : as;
+const style = `--frame-fill:${colourVar(fill)};--press-offset:${shadowVar(shadow)};--press-color:${colourVar(shadowColor)}`;
+---
+
+<Tag
+  href={href}
+  class:list={["frame", href && "frame--link press", tilt !== "none" && `frame--tilt-${tilt}`, className]}
+  style={style}
+  {...rest}
+><slot /></Tag>
+
+<style>
+  .frame {
+    display: block;
+    box-sizing: border-box;
+    border: var(--frame-width) solid var(--border-frame);
+    border-radius: 0;
+    background: var(--frame-fill);
+    color: var(--text-primary);
+  }
+  /* Static frames draw their shadow here; link frames get it from .press (base.css), with the lift. */
+  .frame:not(.press) { box-shadow: var(--press-offset) var(--press-offset) 0 var(--press-color); }
+
+  .frame--link { text-decoration: none; }
+  .frame--link :global(.frame-cta) { font-family: var(--font-sans); font-weight: 800; text-decoration: none; }
+  .frame--link:hover :global(.frame-cta),
+  .frame--link:focus-visible :global(.frame-cta) {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.15em;
+  }
+
+  :global([data-mode="expressive"]) .frame--tilt-cw { rotate: var(--tilt-cw); }
+  :global([data-mode="expressive"]) .frame--tilt-ccw { rotate: var(--tilt-ccw); }
+  @media (forced-colors: active) {
+    .frame { box-shadow: none; }
+  }
+</style>

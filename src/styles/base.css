@@ -213,3 +213,40 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+/* ── Lift and land (decision D10; spec §9.2) ─────────────────────────────
+   Shared by framed controls: Button, and Frame when it is a link.
+   The element sets --press-offset (its hard-shadow step) and may set
+   --press-color (its shadow colour; ink by default).
+   Hover lifts toward the light; press lands on the shadow. Hover applies
+   only where the device can hover, so a tap never leaves a frame lifted.
+   Under reduced motion nothing moves: the shadow turns ink instead. */
+.ds .press {
+  box-shadow: var(--press-offset) var(--press-offset) 0 var(--press-color, var(--shadow-color));
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+}
+@media (hover: hover) {
+  .ds .press:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: calc(var(--press-offset) + 2px) calc(var(--press-offset) + 2px) 0 var(--press-color, var(--shadow-color));
+  }
+}
+.ds .press:active {
+  transform: translate(var(--press-offset), var(--press-offset));
+  box-shadow: 0 0 0 var(--press-color, var(--shadow-color));
+}
+.ds .press[aria-disabled="true"] {
+  transform: none;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds .press:hover:not([aria-disabled="true"]),
+  .ds .press:active:not([aria-disabled="true"]) {
+    transform: none;
+    box-shadow: var(--press-offset) var(--press-offset) 0 var(--color-ink);
+  }
+}
+@media (forced-colors: active) {
+  .ds .press { box-shadow: none; }
+}

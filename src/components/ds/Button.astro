@@ -1,0 +1,107 @@
+---
+// C4 Button (Phase 3 step P3-4; decision D10).
+// Renders <a> when href is given (navigation) and <button> otherwise
+// (in-page actions only: form submit, pause/play, the phone Menu).
+// Hover and press follow D10 (lift and land; see .press in base.css).
+//
+// The nav Contact button keeps the canvas size (about 38px tall) while
+// decision D15 is open.
+import { colourVar, type PaletteName } from "./palette";
+
+type Variant = "primary" | "secondary" | "outline" | "contact" | "contact-inverse" | "menu";
+
+interface Props {
+  variant?: Variant;
+  href?: string;
+  type?: "button" | "submit" | "reset";
+  /** Buttons only. Sets aria-disabled (the button stays focusable), removes the shadow and the lift. */
+  disabled?: boolean;
+  /** Adds a forward arrow, hidden from assistive technology. */
+  arrow?: boolean;
+  /** Overrides the variant's shadow colour, e.g. yellow for a primary button inside a pink frame. */
+  shadowColor?: PaletteName | "accent";
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  variant = "primary",
+  href,
+  type = "button",
+  disabled = false,
+  arrow = false,
+  shadowColor,
+  class: className,
+  ...rest
+} = Astro.props;
+
+if (href && disabled) throw new Error("Button: a link can't be disabled; render it as text instead.");
+
+const shadows: Record<Variant, [string, PaletteName | "accent"]> = {
+  primary: ["var(--shadow-sm)", "pink"],
+  secondary: ["var(--shadow-sm)", "ink"],
+  outline: ["var(--shadow-sm)", "accent"],
+  contact: ["var(--shadow-xs)", "pink"],
+  "contact-inverse": ["var(--shadow-sm)", "pink"],
+  menu: ["var(--shadow-xs)", "ink"],
+};
+const [offset, defaultColour] = shadows[variant];
+const style = `--press-offset:${offset};--press-color:${colourVar(shadowColor ?? defaultColour)}`;
+const classes = ["btn", `btn--${variant}`, "press", className];
+---
+
+{href ? (
+  <a href={href} class:list={classes} style={style} {...rest}><span class="btn-label"><slot /></span>{arrow && <span class="btn-arrow" aria-hidden="true">→</span>}</a>
+) : (
+  <button type={type} class:list={classes} style={style} aria-disabled={disabled ? "true" : undefined} {...rest}><span class="btn-label"><slot /></span>{arrow && <span class="btn-arrow" aria-hidden="true">→</span>}</button>
+)}
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35em;
+    box-sizing: border-box;
+    min-height: var(--control-min-height);
+    padding: 0 var(--space-6);
+    border: var(--frame-width) solid var(--border-frame);
+    border-radius: 0;
+    font-family: var(--font-sans);
+    font-size: var(--fs-body-sm);
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--text-primary);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn--primary { background: var(--color-ink); color: var(--text-inverse); }
+  .btn--secondary { background: var(--color-blue); }
+  .btn--outline { background: transparent; min-height: var(--control-min-height-sm); }
+
+  .btn--contact,
+  .btn--menu {
+    font-size: var(--fs-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    background: var(--color-yellow);
+    border-width: var(--frame-width-md);
+    padding: var(--space-2) var(--space-3);
+  }
+  .btn--contact { min-height: 0; } /* canvas size; D15 open */
+  .btn--menu { min-height: var(--control-min-height-sm); }
+  .btn--contact-inverse { background: var(--color-yellow); border-color: var(--text-inverse); }
+
+  /* Reduced motion: where the shadow is already ink, turning it ink shows
+     nothing, so the label underlines too. */
+  @media (prefers-reduced-motion: reduce) {
+    .btn:hover:not([aria-disabled="true"]) .btn-label {
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+      text-underline-offset: 0.15em;
+    }
+  }
+  @media (forced-colors: active) {
+    .btn[aria-disabled="true"] { border-style: dashed; }
+  }
+</style>

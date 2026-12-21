@@ -1,6 +1,6 @@
 # Tests
 
-Browser checks for the site, run with [Playwright](https://playwright.dev/) in Chromium. Each run builds the site, serves `dist/` with `astro preview` on port 4322, and tests the pages listed in `pages.ts`: the five site pages, plus the design-system gallery (`/design-system/`) in the overflow and accessibility checks only.
+Browser checks for the site, run with [Playwright](https://playwright.dev/) in Chromium. Each run builds the site, serves `dist/` with `astro preview` on port 4322, and tests the pages listed in `pages.ts`: the five site pages, plus the design-system gallery (`/design-system/`) in the overflow, accessibility and interaction checks.
 
 ## First-time setup
 
@@ -18,6 +18,7 @@ pnpm exec playwright install chromium
 | `pnpm test:visual` | Full-page screenshots of each page at 390, 760, 761, 880, 959, 960, 961 and 1440px, compared with the baselines in `__screenshots__/` |
 | `pnpm test:responsive` | No page scrolls sideways at any of those widths |
 | `pnpm test:a11y` | axe-core scan for WCAG 2.2 A and AA rules at 390 and 1440px |
+| `pnpm exec playwright test tests/interaction.spec.ts` | Hover, press, reduced-motion, touch, keyboard-focus and forced-colours states of the design-system primitives on the gallery (decision D10) |
 | `pnpm test:visual:update` | Re-records the screenshot baselines. Use it only for an intended visual change, and review the new images before committing them |
 
 After a run, `pnpm exec playwright show-report` opens the HTML report, which shows screenshot differences side by side. Each accessibility test saves the full axe results as `test-results/<test>/axe-results.json`.
@@ -28,6 +29,6 @@ Fonts render differently on each operating system, so baseline file names end in
 
 ## Current state
 
-The accessibility scan doesn't pass yet for the old pages: it records the site as it was before the Phase 3 redesign. The homepage and `/projects/` fail colour contrast on the work-card tags. The design-system gallery must pass. The screenshot and overflow checks pass.
+The accessibility scan doesn't pass yet for the old pages: it records the site as it was before the Phase 3 redesign. The homepage and `/projects/` fail colour contrast on the work-card tags. The design-system gallery must pass. The screenshot, overflow and interaction checks pass.
 
 These tests don't run in CI.
