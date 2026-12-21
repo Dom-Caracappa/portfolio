@@ -1,0 +1,100 @@
+---
+// A2 Masthead (Phase 3 step P3-5; decisions D9, D15, D19).
+// Home link (mark and wordmark), the primary navigation, and on phones a
+// Menu link that jumps to the page's index. Below 761px the navigation is
+// hidden and Menu shows (D9); About and Contact are then reached from the
+// footer, as on the canvas (D19). The Contact button keeps the canvas
+// size (D15). No JavaScript.
+import Button from "./Button.astro";
+import { aboutLink, contactLink, destinationLinks } from "./site-nav";
+import type { Destination } from "./palette";
+
+interface Props {
+  /** The destination this page belongs to: its nav link gets aria-current="page". */
+  current?: Destination;
+  /** Where Menu jumps on phones: the page's index heading, which needs tabindex="-1". */
+  menuHref?: string;
+}
+
+const { current, menuHref = "#index-h" } = Astro.props;
+---
+
+<header class="masthead">
+  <div class="masthead-row wrap">
+    <a class="home" href="/" aria-label="Dom Caracappa, home">
+      <span class="mark" aria-hidden="true"><span class="mark-dot"></span></span>
+      <span class="type-wordmark">Dom Caracappa</span>
+    </a>
+    <nav class="primary" aria-label="Primary">
+      <ul role="list">
+        {destinationLinks.map((d) => (
+          <li>
+            {d.href ? (
+              <a class="dest" href={d.href} aria-current={current === d.destination ? "page" : undefined}>
+                <span class="swatch" style={`background:var(--dest-${d.destination})`} aria-hidden="true"></span>{d.label}
+              </a>
+            ) : (
+              <span class="dest">
+                <span class="swatch" style={`background:var(--dest-${d.destination})`} aria-hidden="true"></span>{d.label}
+              </span>
+            )}
+          </li>
+        ))}
+        <li class="divider" aria-hidden="true"></li>
+        <li><a class="about" href={aboutLink.href}>{aboutLink.label}</a></li>
+        <li><Button variant="contact" href={contactLink.href}>{contactLink.label}</Button></li>
+      </ul>
+    </nav>
+    <Button variant="menu" href={menuHref} class="menu">Menu</Button>
+  </div>
+  <div class="wrap"><div class="rule"></div></div>
+</header>
+
+<style>
+  .wrap { max-width: var(--content-max); margin-inline: auto; padding-inline: var(--gutter); box-sizing: border-box; }
+  .masthead-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-6) var(--space-5);
+  }
+  .rule { border-top: var(--frame-width) solid var(--border-frame); }
+
+  .home { display: flex; align-items: center; gap: var(--space-3); text-decoration: none; }
+  .home:hover .type-wordmark { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.15em; }
+  .mark { position: relative; display: block; width: 30px; height: 30px; background: var(--color-ink); flex: none; }
+  .mark-dot {
+    position: absolute; right: -6px; bottom: -6px;
+    width: 14px; height: 14px; box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--color-yellow);
+    border: var(--frame-width-md) solid var(--border-frame);
+  }
+
+  .primary ul {
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: var(--space-2) var(--space-7);
+    margin: 0; padding: 0; list-style: none;
+    font-family: var(--font-sans); font-size: var(--fs-ui); font-weight: 700; line-height: 1.4;
+  }
+  .dest { display: flex; align-items: center; gap: var(--space-2); text-decoration: none; }
+  a.dest:hover { text-decoration: underline; text-decoration-thickness: 3px; }
+  a.dest[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  .swatch {
+    width: 12px; height: 12px; flex: none;
+    border: var(--frame-width-sm) solid var(--border-frame);
+  }
+  .divider { width: 2px; height: 20px; background: var(--color-ink); }
+  .about { font-weight: 500; }
+
+  .masthead :global(.menu) { display: none; }
+  @media (max-width: 760px) {
+    .primary { display: none; }
+    .masthead :global(.menu) { display: inline-flex; }
+  }
+  @media (forced-colors: active) {
+    .divider { background: CanvasText; }
+  }
+</style>

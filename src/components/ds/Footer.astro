@@ -1,0 +1,126 @@
+---
+// A3 Footer (Phase 3 step P3-5; decision D8).
+// An ink surface with the six-colour stripe, the sun on the leaf horizon,
+// the "We should talk." call to action and the footer navigation. On ink
+// the focus ring turns cream (D8). The stripe, sun and horizon are
+// decorative. Destinations without a page yet render as plain text.
+import Button from "./Button.astro";
+import { aboutLink, contactLink, destinationLinks, linkedInLink, type NavLink } from "./site-nav";
+
+const [practice, work, lab, journal] = destinationLinks;
+// Two columns, filled row by row, as on the canvas. RSS is added when a feed exists (Phase 4).
+const links: NavLink[] = [practice, aboutLink, work, contactLink, lab, linkedInLink, journal];
+const year = new Date().getFullYear();
+---
+
+<footer class="footer" data-surface="inverse">
+  <div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="sun" aria-hidden="true"></div>
+  <div class="horizon" aria-hidden="true"></div>
+  <div class="footer-row wrap">
+    <div class="cta">
+      <p class="type-display-cta">We should <span class="emphasis">talk.</span></p>
+      <Button variant="contact-inverse" href={contactLink.href} arrow>{contactLink.label}</Button>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <ul role="list">
+        {links.map((l) => <li>{l.href ? <a href={l.href}>{l.label}</a> : <span>{l.label}</span>}</li>)}
+      </ul>
+    </nav>
+  </div>
+  <div class="small-print wrap">
+    <span>© {year} Dom Caracappa</span><span>All imagery original or credited</span>
+  </div>
+</footer>
+
+<style>
+  .wrap { max-width: var(--content-max); margin-inline: auto; padding-inline: var(--gutter); box-sizing: border-box; }
+  .footer {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface-inverse);
+    color: var(--text-inverse);
+  }
+  .stripe { display: flex; height: 16px; border-bottom: var(--frame-width) solid var(--border-frame); }
+  .stripe span { flex: 1; }
+  .stripe span:nth-child(1) { background: var(--color-teal); }
+  .stripe span:nth-child(2) { background: var(--color-pink); }
+  .stripe span:nth-child(3) { background: var(--color-yellow); }
+  .stripe span:nth-child(4) { background: var(--color-leaf); }
+  .stripe span:nth-child(5) { background: var(--color-blue); }
+  .stripe span:nth-child(6) { background: var(--color-purple); }
+
+  .sun {
+    position: absolute;
+    left: 50%;
+    bottom: -250px;
+    width: 560px;
+    height: 560px;
+    margin-left: -280px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--color-yellow);
+    border: var(--frame-width) solid var(--text-inverse);
+  }
+  .horizon {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 96px;
+    background: var(--color-leaf);
+    border-top: var(--frame-width) solid var(--text-inverse);
+  }
+
+  .footer-row {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-10);
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-block: 80px 200px;
+  }
+  .cta { flex: 2 1 460px; min-width: 0; }
+  .cta .type-display-cta { margin: 0 0 var(--space-7); }
+  .emphasis { color: var(--emphasis-inverse); }
+
+  .footer-nav {
+    position: relative;
+    flex: 1 1 240px;
+    min-width: 0;
+    background: var(--surface-inverse);
+    border: var(--frame-width-md) solid var(--text-inverse);
+    padding: var(--space-5);
+  }
+  .footer-nav ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-6);
+    margin: 0; padding: 0; list-style: none;
+    font-family: var(--font-sans);
+    font-weight: 700;
+  }
+  .footer-nav a { color: var(--text-inverse); }
+
+  .small-print {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-bottom: var(--space-9);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--fs-label-sm);
+    font-weight: 800;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 760px) {
+    .sun { width: 300px; height: 300px; margin-left: -150px; bottom: -110px; }
+  }
+  @media (forced-colors: active) {
+    .sun, .horizon, .stripe { display: none; }
+    .small-print { color: CanvasText; }
+  }
+</style>

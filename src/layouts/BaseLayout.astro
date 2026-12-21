@@ -7,6 +7,11 @@ import "../styles/fonts.css";
 // Design-system tokens and base styles. Base styles apply only inside .ds.
 import "../styles/tokens.css";
 import "../styles/base.css";
+// Design-system chrome (Phase 3 step P3-5), rendered only on the "ds" surface.
+import ColourKey from "../components/ds/ColourKey.astro";
+import Footer from "../components/ds/Footer.astro";
+import Masthead from "../components/ds/Masthead.astro";
+import type { Destination } from "../components/ds/palette";
 
 interface Props {
   /** Page name. Omit on the homepage to use the site name alone. */
@@ -21,6 +26,12 @@ interface Props {
    * the current site styling.
    */
   surface?: "ds";
+  /** "ds" only. The page's destination: sets the accent and marks the nav link as current. */
+  destination?: Destination;
+  /** "ds" only. Visual mode of the page's content (spec §11). */
+  mode?: "expressive" | "professional" | "technical" | "reading";
+  /** "ds" only. Where the phone Menu link jumps: the page's index heading. */
+  menuHref?: string;
 }
 
 const siteName = "Dom Caracappa";
@@ -29,6 +40,9 @@ const {
   description = "Dom Caracappa is a technical writer, documentation systems architect, and full-stack communicator.",
   noindex = false,
   surface,
+  destination,
+  mode,
+  menuHref,
 } = Astro.props;
 
 const isDs = surface === "ds";
@@ -56,12 +70,14 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     )}
   </head>
   <body class={isDs ? "ds" : "bg-slate-800 text-white font-sans min-h-screen flex flex-col"}>
-    <!-- Main site wrapper -->{isDs && <a class="skip-link" href="#main">Skip to content</a>}
+    <!-- Main site wrapper -->{isDs && <a class="skip-link" href="#main">Skip to content</a>}{isDs && <ColourKey />}{isDs && <Masthead current={destination} menuHref={menuHref} />}
     <main
       id={isDs ? "main" : undefined}
       class={isDs ? undefined : "w-full max-w-6xl mx-auto px-6 py-10 flex flex-col gap-8"}
+      data-destination={isDs ? destination : undefined}
+      data-mode={isDs ? mode : undefined}
     >
       <slot />
-    </main>
+    </main>{isDs && <Footer />}
   </body>
 </html>
