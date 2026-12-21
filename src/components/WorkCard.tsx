@@ -1,5 +1,6 @@
 // src/components/WorkCard.tsx
 import React from "react";
+import { formatDate } from "../lib/content/dates";
 
 type WorkCardProps = {
     title: string;
@@ -65,11 +66,8 @@ export default function WorkCard({
             {/* Date */}
             {date && (
                 <p className="text-xs text-slate-400 mb-2">
-                    {new Date(date).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                    })}
+                    {/* Plain calendar date, never shifted by the visitor's time zone (P4-3). */}
+                    {formatDate(date)}
                 </p>
             )}
 
