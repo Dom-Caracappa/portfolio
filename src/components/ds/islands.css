@@ -1,0 +1,91 @@
+/*
+ * Styles for the design-system React islands (Phase 3 step P3-6):
+ * ContactForm and GlobeExhibit. Astro scoped styles can't reach React
+ * markup, so these live here, scoped under .ds and prefixed ds-.
+ * Spec C8 (form fields) and §9.3 (interactive exhibits).
+ */
+
+/* ── Form fields (C8) ─────────────────────────────────────────────────── */
+.ds .ds-form { display: grid; gap: var(--space-6); max-width: 40rem; }
+.ds .ds-field { display: grid; gap: var(--space-2); }
+.ds .ds-label {
+  font-family: var(--font-sans); font-size: var(--fs-label); font-weight: 800;
+  letter-spacing: var(--tracking-label); text-transform: uppercase;
+}
+.ds .ds-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--control-min-height);
+  padding: var(--space-3) var(--space-4);
+  border: var(--frame-width-md) solid var(--border-frame);
+  border-radius: 0;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font-family: var(--font-serif);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+.ds .ds-input[aria-invalid="true"] { box-shadow: inset 4px 0 0 var(--color-pink); }
+.ds .ds-error {
+  display: flex; align-items: flex-start; gap: var(--space-2);
+  margin: 0;
+  font-family: var(--font-sans); font-size: var(--fs-ui); font-weight: 700;
+}
+.ds .ds-error svg { flex: none; margin-top: 0.15em; }
+.ds .ds-summary {
+  border: var(--frame-width-md) solid var(--border-frame);
+  box-shadow: inset 4px 0 0 var(--color-pink);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6);
+}
+.ds .ds-summary ul { margin: var(--space-2) 0 0; padding-left: 1.2em; }
+.ds .ds-success {
+  border: var(--frame-width) solid var(--border-frame);
+  box-shadow: var(--shadow-md) var(--shadow-md) 0 var(--color-leaf);
+  background: var(--surface-page);
+  padding: var(--space-6);
+  max-width: 40rem;
+}
+.ds .ds-success h3 { margin: 0 0 var(--space-2); }
+.ds .ds-success p { margin: 0; }
+
+/* Submit button: the primary button (C4), rebuilt here because Button.astro
+   is an Astro component. Lift and land come from .press in base.css. */
+.ds .ds-submit {
+  --press-offset: var(--shadow-sm);
+  --press-color: var(--color-pink);
+  justify-self: start;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box;
+  min-height: var(--control-min-height);
+  padding: 0 var(--space-6);
+  border: var(--frame-width) solid var(--border-frame);
+  border-radius: 0;
+  background: var(--color-ink);
+  color: var(--text-inverse);
+  font-family: var(--font-sans); font-size: var(--fs-body-sm); font-weight: 800;
+  cursor: pointer;
+}
+
+/* ── Interactive exhibit (§9.3) ───────────────────────────────────────── */
+.ds .ds-exhibit { display: grid; gap: var(--space-3); }
+.ds .ds-exhibit-stage {
+  aspect-ratio: 1;
+  max-width: 360px;
+  border: var(--frame-width) solid var(--border-frame);
+  background: var(--color-blue);
+}
+.ds .ds-exhibit-control {
+  justify-self: start;
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  box-sizing: border-box;
+  min-height: var(--control-min-height-sm);
+  padding: 0 var(--space-4);
+  border: var(--frame-width-md) solid var(--border-frame);
+  border-radius: 0;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans); font-size: var(--fs-label); font-weight: 800;
+  letter-spacing: var(--tracking-label); text-transform: uppercase;
+  cursor: pointer;
+}
+.ds .ds-exhibit-status { margin: 0; font-family: var(--font-sans); font-size: var(--fs-ui); font-weight: 500; }

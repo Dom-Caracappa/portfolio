@@ -1,0 +1,81 @@
+---
+// B3 Case-study feature (Phase 3 step P3-6).
+// The lead work item: picture side on a blue field with a teal breakout,
+// text side with chips, title, summary, a short record and the primary
+// button. Picture 7 / text 5 from 960px; stacked below.
+import Button from "./Button.astro";
+import Frame from "./Frame.astro";
+import Picture from "./Picture.astro";
+
+interface Props {
+  title: string;
+  summary: string;
+  href: string;
+  /** Rows of the record, e.g. Problem, Role, Artifact. */
+  record: { term: string; detail: string }[];
+  pictureText: string;
+  cta?: string;
+}
+
+const { title, summary, href, record, pictureText, cta = "Read the case study" } = Astro.props;
+---
+
+<Frame as="article" shadow="xl" shadowColor="pink" class="feature">
+  <div class="feature-picture">
+    <span class="feature-disc" aria-hidden="true"></span>
+    <Picture alt="" ratio="diagram" placeholderFill="cream" placeholderText={pictureText} />
+  </div>
+  <div class="feature-text">
+    <p class="feature-chips"><slot name="chips" /></p>
+    <h3 class="feature-title">{title}</h3>
+    <p class="type-body feature-summary">{summary}</p>
+    <dl class="record">
+      {record.map((r) => <div><dt>{r.term}</dt><dd>{r.detail}</dd></div>)}
+    </dl>
+    <Button href={href} shadowColor="yellow" arrow class="feature-cta">{cta}</Button>
+  </div>
+</Frame>
+
+<style>
+  :global(.frame.feature) { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .feature-picture {
+    position: relative;
+    overflow: hidden;
+    padding: var(--space-7);
+    background: var(--color-blue);
+    border-bottom: var(--frame-width) solid var(--border-frame);
+  }
+  .feature-disc {
+    position: absolute; right: -60px; bottom: -60px;
+    width: 220px; height: 220px; box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--color-teal);
+    border: var(--frame-width) solid var(--border-frame);
+  }
+  .feature-picture :global(.picture) { position: relative; }
+  .feature-text { display: flex; flex-direction: column; gap: var(--space-5); padding: clamp(28px, 3.4vw, 44px); }
+  .feature-text > * { margin: 0; }
+  .feature-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .feature-title {
+    font-family: var(--font-sans); font-weight: 900; font-stretch: var(--stretch-condensed);
+    text-transform: uppercase; letter-spacing: -0.005em;
+    font-size: clamp(34px, 3.4vw, 48px); line-height: 0.95; /* case-study title, component constant (D13) */
+  }
+  .feature-summary { line-height: 1.6; }
+  .record { border-top: var(--frame-width-sm) solid var(--border-frame); font-family: var(--font-sans); font-size: var(--fs-ui); }
+  .record div { display: flex; gap: var(--space-4); padding-block: var(--space-3); border-bottom: var(--frame-width-sm) solid var(--border-frame); }
+  .record dt {
+    flex: 0 0 96px;
+    font-size: var(--fs-label); font-weight: 800; letter-spacing: var(--tracking-label); text-transform: uppercase;
+    line-height: 1.4;
+  }
+  .record dd { margin: 0; }
+  .feature-text :global(.feature-cta) { align-self: flex-start; }
+  @media (min-width: 960px) {
+    :global(.frame.feature) { grid-template-columns: 7fr 5fr; }
+    .feature-picture { border-bottom: 0; border-right: var(--frame-width) solid var(--border-frame); }
+  }
+  @media (forced-colors: active) {
+    .feature-disc { display: none; }
+  }
+</style>

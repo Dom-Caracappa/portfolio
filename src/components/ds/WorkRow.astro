@@ -1,0 +1,45 @@
+---
+// B3 Work row (Phase 3 step P3-6; decision D10).
+// A secondary work item: a linked frame with a label, a title and an
+// arrow box filled in the row's shadow colour. Lifts and lands (D10).
+import Frame from "./Frame.astro";
+import type { PaletteName } from "./palette";
+
+interface Props {
+  href: string;
+  label: string;
+  title: string;
+  colour: Exclude<PaletteName, "ink" | "cream">;
+}
+const { href, label, title, colour } = Astro.props;
+---
+
+<Frame href={href} shadow="md" shadowColor={colour} class="work-row">
+  <span class="row-text">
+    <span class="row-label">{label}</span>
+    <span class="row-title">{title}</span>
+  </span>
+  <span class="row-arrow" aria-hidden="true" style={`background:var(--color-${colour})`}>→</span>
+</Frame>
+
+<style>
+  :global(.frame.work-row) {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-6);
+  }
+  .row-label {
+    display: block; margin-bottom: var(--space-2);
+    font-family: var(--font-sans); font-size: var(--fs-label); font-weight: 800;
+    letter-spacing: var(--tracking-label); text-transform: uppercase;
+  }
+  .row-title { font-family: var(--font-sans); font-weight: 800; font-size: var(--fs-title-sm); line-height: 1.3; }
+  .row-arrow {
+    flex: 0 0 44px; height: 44px; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center;
+    border: var(--frame-width-md) solid var(--border-frame);
+    font-family: var(--font-sans); font-weight: 800; font-size: 20px;
+  }
+  :global(.frame.work-row):hover .row-title,
+  :global(.frame.work-row):focus-visible .row-title { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.15em; }
+</style>

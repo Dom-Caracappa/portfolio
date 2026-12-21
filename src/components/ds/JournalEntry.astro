@@ -1,0 +1,36 @@
+---
+// B5 Journal entry (Phase 3 step P3-6; decision D12).
+// A list entry: topic chip and reading time at 11px, then a Literata
+// title. A whole-card link when the piece has a page; plain otherwise.
+import Chip from "./Chip.astro";
+import type { Destination } from "./palette";
+
+interface Props {
+  title: string;
+  topic: { label: string; destination?: Destination };
+  minutes: number;
+  href?: string;
+}
+const { title, topic, minutes, href } = Astro.props;
+const Tag = href ? "a" : "div";
+---
+
+<li class="journal-entry">
+  <Tag href={href} class="entry">
+    <span class="entry-meta"><Chip kind="topic" destination={topic.destination} size="sm">{topic.label}</Chip><span class="minutes">{minutes} min</span></span>
+    <span class="type-title-sm-serif entry-title">{title}</span>
+  </Tag>
+</li>
+
+<style>
+  .journal-entry { padding-bottom: var(--space-4); margin-bottom: var(--space-4); border-bottom: var(--frame-width-sm) solid var(--border-frame); }
+  .journal-entry:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+  .entry { display: block; text-decoration: none; }
+  a.entry:hover .entry-title { text-decoration: underline; text-decoration-thickness: 3px; }
+  .entry-meta { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+  .minutes {
+    font-family: var(--font-sans); font-size: var(--fs-label-sm); font-weight: 800;
+    letter-spacing: var(--tracking-label); text-transform: uppercase;
+  }
+  .entry-title { display: block; }
+</style>

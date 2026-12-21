@@ -1,0 +1,42 @@
+---
+// B5 Journal lead (Phase 3 step P3-6; reading mode; decision D12).
+// The lead piece: a blue left edge, format and topic chips with reading
+// time, a Literata title and excerpt, and "Continue reading" when the
+// piece has a page. Without an href it renders without the button.
+import Button from "./Button.astro";
+import Chip from "./Chip.astro";
+import type { Destination } from "./palette";
+
+interface Props {
+  title: string;
+  excerpt: string;
+  format: string;
+  topic: { label: string; destination?: Destination };
+  minutes: number;
+  href?: string;
+}
+const { title, excerpt, format, topic, minutes, href } = Astro.props;
+---
+
+<article class="journal-lead">
+  <p class="lead-meta">
+    <Chip kind="format">{format}</Chip><Chip kind="topic" destination={topic.destination}>{topic.label}</Chip><span class="minutes">{minutes} min</span>
+  </p>
+  <h3 class="type-title-serif-lead">{title}</h3>
+  <p class="type-body-reading">{excerpt}</p>
+  {href && <Button variant="outline" href={href} arrow>Continue reading</Button>}
+</article>
+
+<style>
+  .journal-lead {
+    padding-left: var(--space-7);
+    border-left: 8px solid var(--dest-journal);
+  }
+  .lead-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-4); }
+  .minutes {
+    font-family: var(--font-sans); font-size: var(--fs-label); font-weight: 800;
+    letter-spacing: var(--tracking-label); text-transform: uppercase;
+  }
+  h3 { margin: 0 0 var(--space-4); }
+  .type-body-reading { margin: 0 0 var(--space-6); max-width: var(--measure-reading); }
+</style>

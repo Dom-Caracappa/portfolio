@@ -1,0 +1,87 @@
+---
+// B1 Hero (Phase 3 step P3-6; decisions D7, D17, D18, K6).
+// Destination chips (decorative, D18), the headline (slot, may hold up to
+// two Marker spans), the lead, the actions (slot "actions") and the
+// picture column with its breakout shapes.
+//
+// Layout: text 7 / picture 5 from 960px. Below 960px the columns stack and
+// the picture column is 300px wide, centred (D7). The breakout offsets are
+// reduced by 0.68 at 761–959px only (K6); on phones they stay as drawn.
+import Chip from "./Chip.astro";
+import Picture from "./Picture.astro";
+import { destinationLinks } from "./site-nav";
+
+interface Props {
+  /** The lead paragraph, Literata, at most 52ch. */
+  lead: string;
+  /** Text shown in the picture slot until a real picture exists (no AI imagery). */
+  pictureText?: string;
+  /** A real picture, when one exists. It must be the owner's own or credited. */
+  picture?: { src: string; alt: string; width: number; height: number; ownWork?: boolean; credit?: string; licence?: string };
+}
+
+const { lead, pictureText = "Owner portrait or original illustration", picture } = Astro.props;
+---
+
+<section class="hero wrap" aria-labelledby="hero-h">
+  <div class="hero-text">
+    <p class="hero-chips" aria-hidden="true">
+      {destinationLinks.map((d) => <Chip kind="destination" destination={d.destination}>{d.label}</Chip>)}
+    </p>
+    <h1 id="hero-h" class="type-display-hero"><slot /></h1>
+    <p class="type-lead hero-lead">{lead}</p>
+    <div class="hero-actions"><slot name="actions" /></div>
+  </div>
+  <div class="hero-picture">
+    <span class="shape panel" aria-hidden="true"></span>
+    <span class="shape disc" aria-hidden="true"></span>
+    {picture ? (
+      <Picture {...picture} ratio="portrait" shadow="lg" shadowColor="pink" tilt="cw" />
+    ) : (
+      <Picture alt="" ratio="portrait" shadow="lg" shadowColor="pink" tilt="cw" placeholderText={pictureText} />
+    )}
+    <span class="shape leaf" aria-hidden="true"></span>
+  </div>
+</section>
+
+<style>
+  .wrap { max-width: var(--content-max); margin-inline: auto; padding-inline: var(--gutter); box-sizing: border-box; }
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(40px, 6vw, 88px);
+    padding-block: clamp(56px, 7vw, 104px) clamp(64px, 8vw, 120px);
+  }
+  .hero-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-7); }
+  .hero h1 { margin: 0 0 var(--space-8); }
+  .hero-lead { margin: 0 0 var(--space-9); }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+
+  /* Picture column and breakouts. Offsets are the phone and desktop values from the canvas. */
+  .hero-picture {
+    --k: 1;
+    position: relative;
+    width: 100%;
+    max-width: 300px;
+    margin: var(--space-6) auto 0;
+  }
+  .shape { position: absolute; box-sizing: border-box; border: var(--frame-width) solid var(--border-frame); }
+  .panel { right: calc(-28px * var(--k)); top: calc(-28px * var(--k)); width: 72%; height: 72%; background: var(--color-yellow); }
+  .disc { left: calc(-40px * var(--k)); top: calc(-36px * var(--k)); width: 120px; height: 120px; border-radius: 50%; background: var(--color-teal); }
+  .leaf { left: calc(-22px * var(--k)); bottom: calc(-26px * var(--k)); width: 92px; height: 92px; border-radius: var(--radius-leaf); background: var(--color-leaf); }
+  .hero-picture :global(.picture) { position: relative; }
+
+  @media (min-width: 761px) and (max-width: 959px) {
+    .hero-picture { --k: 0.68; } /* K6 */
+  }
+  /* From 960px the canvas's flex proportions: text 3 1 520px, picture 2 1 340px, capped at 440px. */
+  @media (min-width: 960px) {
+    .hero { display: flex; }
+    .hero-text { flex: 3 1 520px; min-width: 0; }
+    .hero-picture { flex: 2 1 340px; min-width: 0; max-width: 440px; margin: 0; }
+  }
+  @media (forced-colors: active) {
+    .shape { display: none; }
+  }
+</style>
