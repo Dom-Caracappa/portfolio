@@ -38,6 +38,7 @@ Neither assistant commits, merges, pushes, tags, deploys, installs dependencies,
 | `assignments/` | Dom's briefs and authorizations | Stored verbatim, named by date and topic. |
 | `decisions/` | One numbered record per decision | Never deleted or renumbered. A reversal is a new record that supersedes the old one. |
 | `reports/` | Plans, baselines, results, and status reports | Dated. Each one says what was verified and where: locally, on GitHub, or in Netlify. |
+| `reports/evidence/` | Measurements and screenshots behind a report, one folder per report, named after it | Kept with the report and not edited afterwards. Generated files only: no secrets, local paths or personal details. |
 | `references/` | Stable facts: the design canvas and the production environment | Kept current. Names and identifiers only, never secret values. |
 
 Conversation transcripts are not stored. Only durable assignments, decisions, and reports are.
@@ -70,6 +71,30 @@ Every report and reference says who verified each fact:
 - [0007: Pin Node and pnpm to the production versions](decisions/0007-pin-node-and-pnpm.md)
 - [0008: Deny the esbuild and sharp install scripts](decisions/0008-deny-install-scripts.md)
 - [0009: Site personality statement](decisions/0009-site-personality.md)
+- [0010: Design tokens are CSS custom properties; Tailwind 3 stays during the transition](decisions/0010-design-tokens-css-custom-properties.md)
+- [0011: Fonts are self-hosted WOFF2 subsets](decisions/0011-self-hosted-subset-fonts.md)
+- [0012: Condensed display type is Archivo at 68% width](decisions/0012-archivo-68-percent-condensed-display.md)
+- [0013: Phase 2 steps E3–E5 come before the fonts](decisions/0013-phase-2-prerequisites-first.md)
+- [0014: Playwright and axe-core are the test tools; manual review stays](decisions/0014-playwright-and-axe-testing.md)
+- [0015: The topic index shows its hub only from 960px](decisions/0015-topic-index-tablet-layout.md)
+- [0016: The stacked hero centres a 300px picture below 960px](decisions/0016-stacked-hero-below-960.md)
+- [0017: The focus ring is cream on ink surfaces](decisions/0017-cream-focus-ring-on-ink.md)
+- [0018: Breakpoints are 760/761px and 960px](decisions/0018-breakpoints-760-and-960.md)
+- [0019: Phase 3 acceptance requirements AR1–AR3](decisions/0019-phase-3-acceptance-requirements.md)
+- [0020: Framed controls lift on hover and land on press](decisions/0020-lift-and-land.md)
+- [0021: Status colour is a system rule; Complete is leaf, Archived is hatched cream](decisions/0021-status-chip-colours.md)
+- [0022: A topic chip takes its destination's colour](decisions/0022-topic-chip-colours.md)
+- [0023: Off-scale canvas spacing rounds onto the 4px scale](decisions/0023-spacing-onto-the-4px-scale.md)
+- [0024: Code samples use the system monospace stack](decisions/0024-system-monospace-for-code.md)
+- [0025: The navigation Contact button keeps the canvas height](decisions/0025-nav-contact-keeps-canvas-height.md)
+- [0026: Marker bands stay, under rules](decisions/0026-marker-bands.md)
+- [0027: The hero destination chips are decorative](decisions/0027-hero-chips-decorative.md)
+- [0028: On phones, About and Contact stay in the footer](decisions/0028-phone-about-and-contact-in-footer.md)
+- [0029: The design-system gallery is a production noindex page](decisions/0029-gallery-production-noindex.md)
+- [0030: Phase 3 stops at components and the gallery](decisions/0030-phase-3-stops-at-components.md)
+- [0031: A one-off subsetting tool produces the font files](decisions/0031-one-off-font-subsetting-tool.md)
+- [0032: Destinations without a page are plain text, not links](decisions/0032-unbuilt-destinations-as-plain-text.md)
+- [0033: Phase 3 is recorded and audited in two pull requests](decisions/0033-record-and-audit-phase-3.md)
 
 ### Assignments
 - [Phase 0 reconnaissance brief](assignments/2026-12-18-phase-0-reconnaissance-brief.md)
@@ -83,6 +108,8 @@ Every report and reference says who verified each fact:
 - [E2 close-out brief](assignments/2026-12-19-phase-2-e2-close-out-brief.md)
 - [Governance and E6 brief](assignments/2026-12-19-governance-and-e6-brief.md)
 - [Governance revision and E6 brief](assignments/2026-12-19-governance-revision-and-e6-brief.md) (one item redacted)
+- [Phase 3 Assignment 01: design system](assignments/2026-12-20-phase-3-assignment-01.md)
+- [Phase 3 decisions D1–D9 and acceptance requirements AR1–AR3](assignments/2026-12-20-phase-3-d1-d9-decisions.md)
 
 ### Reports
 - [Phase 0 technical reconnaissance](reports/2026-12-18-phase-0-reconnaissance-report.md)
@@ -92,10 +119,14 @@ Every report and reference says who verified each fact:
 - [E1: local build baseline](reports/2026-12-19-phase-2-e1-build-baseline.md)
 - [E2: toolchain pinning and PR #1 review](reports/2026-12-19-phase-2-e2-toolchain.md)
 - [Phase 2 status](reports/2026-12-19-phase-2-status.md)
+- [Phase 3 audit](reports/2026-12-21-phase-3-audit.md), with its evidence in `reports/evidence/2026-12-21-phase-3-audit/`
+- [Phase 3 implementation](reports/2026-12-21-phase-3-implementation.md)
 
 ### References
 - [Design canvas: Concept E, the approved visual authority](references/design-canvas.md)
 - [Production environment](references/production-environment.md)
+- [Design system specification (as built)](references/design-system-specification.md)
+- [Design system components (as built)](references/design-system-components.md)
 
 ## Adding records
 
