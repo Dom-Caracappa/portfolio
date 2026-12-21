@@ -1,0 +1,553 @@
+{
+ "/design-system/": {
+  "reflow320": {
+   "horizontalOverflow": 0,
+   "clipped": [
+    "div.gallery 8x0",
+    "footer.footer 0x110"
+   ]
+  },
+  "textSpacing320": {
+   "horizontalOverflow": 0,
+   "clipped": [
+    "div.gallery 27x0",
+    "footer.footer 0x110"
+   ],
+   "escapes": []
+  },
+  "textSpacing390": {
+   "horizontalOverflow": 0,
+   "clipped": [
+    "footer.footer 0x110"
+   ],
+   "escapes": []
+  },
+  "textSpacing1440": {
+   "horizontalOverflow": 0,
+   "clipped": [
+    "footer.footer 0x250"
+   ],
+   "escapes": []
+  },
+  "targets390": {
+   "targets": 39,
+   "undersized": 20,
+   "failing": [
+    {
+     "n": "Work",
+     "w": 0,
+     "h": 0,
+     "spacingOK": false,
+     "inlineInText": false
+    },
+    {
+     "n": "Contact",
+     "w": 0,
+     "h": 0,
+     "spacingOK": false,
+     "inlineInText": false
+    }
+   ],
+   "undersizedList": [
+    {
+     "n": "Work",
+     "w": 0,
+     "h": 0,
+     "spacingOK": false,
+     "inlineInText": false
+    },
+    {
+     "n": "About",
+     "w": 0,
+     "h": 0,
+     "spacingOK": false,
+     "inlineInText": true
+    },
+    {
+     "n": "Contact",
+     "w": 0,
+     "h": 0,
+     "spacingOK": false,
+     "inlineInText": false
+    },
+    {
+     "n": "01 Colour",
+     "w": 74,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "02 Type",
+     "w": 61,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "03 Spacing",
+     "w": 85,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "04 Frames and shadows",
+     "w": 177,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "05 Working grid",
+     "w": 116,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "06 Chips",
+     "w": 67,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "07 Links and focus",
+     "w": 137,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "08 Buttons",
+     "w": 83,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "09 Frames as components",
+     "w": 193,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "10 Picture slots",
+     "w": 115,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "11 Site chrome",
+     "w": 111,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "12 Form fields",
+     "w": 105,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "13 Interactive exhibit",
+     "w": 154,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "About",
+     "w": 46,
+     "h": 17,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "Work",
+     "w": 40,
+     "h": 17,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "Contact",
+     "w": 61,
+     "h": 17,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "LinkedIn",
+     "w": 65,
+     "h": 17,
+     "spacingOK": true,
+     "inlineInText": true
+    }
+   ]
+  },
+  "targets1440": {
+   "targets": 38,
+   "undersized": 19,
+   "failing": [],
+   "undersizedList": [
+    {
+     "n": "Work",
+     "w": 57,
+     "h": 21,
+     "spacingOK": true,
+     "inlineInText": false
+    },
+    {
+     "n": "About",
+     "w": 41,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "01 Colour",
+     "w": 74,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "02 Type",
+     "w": 61,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "03 Spacing",
+     "w": 85,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "04 Frames and shadows",
+     "w": 177,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "05 Working grid",
+     "w": 116,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "06 Chips",
+     "w": 67,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "07 Links and focus",
+     "w": 137,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "08 Buttons",
+     "w": 83,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "09 Frames as components",
+     "w": 193,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "10 Picture slots",
+     "w": 115,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "11 Site chrome",
+     "w": 111,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "12 Form fields",
+     "w": 105,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "13 Interactive exhibit",
+     "w": 154,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "About",
+     "w": 46,
+     "h": 17,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "Work",
+     "w": 40,
+     "h": 17,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "Contact",
+     "w": 61,
+     "h": 17,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "LinkedIn",
+     "w": 65,
+     "h": 17,
+     "spacingOK": true,
+     "inlineInText": true
+    }
+   ]
+  },
+  "motion-reduce": {
+   "elementsWithTransitions": 0,
+   "animations": 0,
+   "examples": [],
+   "scrollBehavior": "auto",
+   "pressElements": 13,
+   "hoverTransform": "none | none"
+  },
+  "motion-no-preference": {
+   "elementsWithTransitions": 13,
+   "animations": 0,
+   "examples": [
+    "a.btn.btn--contact transform, box-shadow 0.12s, 0.12s",
+    "a.btn.btn--menu transform, box-shadow 0.12s, 0.12s",
+    "a.btn.btn--primary transform, box-shadow 0.12s, 0.12s",
+    "a.btn.btn--secondary transform, box-shadow 0.12s, 0.12s"
+   ],
+   "scrollBehavior": "smooth",
+   "pressElements": 13,
+   "hoverTransform": "matrix(1, 0, 0, 1, -2, -2) | none"
+  }
+ },
+ "/design-system/homepage/": {
+  "reflow320": {
+   "horizontalOverflow": 0,
+   "clipped": [
+    "div.composition 8x0",
+    "div.feature-picture 60x60",
+    "footer.footer 0x110"
+   ]
+  },
+  "textSpacing320": {
+   "horizontalOverflow": 0,
+   "clipped": [
+    "div.composition 27x0",
+    "div.feature-picture 60x60",
+    "footer.footer 0x110"
+   ],
+   "escapes": []
+  },
+  "textSpacing390": {
+   "horizontalOverflow": 0,
+   "clipped": [
+    "div.feature-picture 60x60",
+    "footer.footer 0x110"
+   ],
+   "escapes": []
+  },
+  "textSpacing1440": {
+   "horizontalOverflow": 0,
+   "clipped": [
+    "div.feature-picture 60x60",
+    "footer.footer 0x250"
+   ],
+   "escapes": []
+  },
+  "targets390": {
+   "targets": 18,
+   "undersized": 8,
+   "failing": [
+    {
+     "n": "Work",
+     "w": 0,
+     "h": 0,
+     "spacingOK": false,
+     "inlineInText": false
+    },
+    {
+     "n": "Contact",
+     "w": 0,
+     "h": 0,
+     "spacingOK": false,
+     "inlineInText": false
+    }
+   ],
+   "undersizedList": [
+    {
+     "n": "Work",
+     "w": 0,
+     "h": 0,
+     "spacingOK": false,
+     "inlineInText": false
+    },
+    {
+     "n": "About",
+     "w": 0,
+     "h": 0,
+     "spacingOK": false,
+     "inlineInText": true
+    },
+    {
+     "n": "Contact",
+     "w": 0,
+     "h": 0,
+     "spacingOK": false,
+     "inlineInText": false
+    },
+    {
+     "n": "All work →",
+     "w": 75,
+     "h": 23,
+     "spacingOK": true,
+     "inlineInText": false
+    },
+    {
+     "n": "About",
+     "w": 46,
+     "h": 17,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "Work",
+     "w": 40,
+     "h": 17,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "Contact",
+     "w": 61,
+     "h": 17,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "LinkedIn",
+     "w": 65,
+     "h": 17,
+     "spacingOK": true,
+     "inlineInText": true
+    }
+   ]
+  },
+  "targets1440": {
+   "targets": 17,
+   "undersized": 8,
+   "failing": [],
+   "undersizedList": [
+    {
+     "n": "Work",
+     "w": 57,
+     "h": 21,
+     "spacingOK": true,
+     "inlineInText": false
+    },
+    {
+     "n": "About",
+     "w": 41,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "Back to the design system",
+     "w": 176,
+     "h": 16,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "All work →",
+     "w": 75,
+     "h": 23,
+     "spacingOK": true,
+     "inlineInText": false
+    },
+    {
+     "n": "About",
+     "w": 46,
+     "h": 17,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "Work",
+     "w": 40,
+     "h": 17,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "Contact",
+     "w": 61,
+     "h": 17,
+     "spacingOK": true,
+     "inlineInText": true
+    },
+    {
+     "n": "LinkedIn",
+     "w": 65,
+     "h": 17,
+     "spacingOK": true,
+     "inlineInText": true
+    }
+   ]
+  },
+  "motion-reduce": {
+   "elementsWithTransitions": 0,
+   "animations": 0,
+   "examples": [],
+   "scrollBehavior": "auto",
+   "pressElements": 8,
+   "hoverTransform": "none | none"
+  },
+  "motion-no-preference": {
+   "elementsWithTransitions": 8,
+   "animations": 0,
+   "examples": [
+    "a.btn.btn--contact transform, box-shadow 0.12s, 0.12s",
+    "a.btn.btn--menu transform, box-shadow 0.12s, 0.12s",
+    "a.btn.btn--primary transform, box-shadow 0.12s, 0.12s",
+    "a.btn.btn--secondary transform, box-shadow 0.12s, 0.12s"
+   ],
+   "scrollBehavior": "smooth",
+   "pressElements": 8,
+   "hoverTransform": "matrix(1, 0, 0, 1, -2, -2) | none"
+  }
+ }
+}

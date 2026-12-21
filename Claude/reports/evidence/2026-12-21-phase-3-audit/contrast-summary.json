@@ -1,0 +1,231 @@
+{
+ "method": "Per element that directly holds text: screenshot with and without its text; changed pixels form the glyph mask; ratio = computed text colour vs real background pixels under the mask; minimum reported. Large text = 24px+, or 18.66px+ at weight 700+.",
+ "perPage": [
+  {
+   "page": "/design-system/ @390",
+   "elements": 391,
+   "failing": 0,
+   "lowestRatio": 5.66
+  },
+  {
+   "page": "/design-system/homepage/ @390",
+   "elements": 110,
+   "failing": 0,
+   "lowestRatio": 5.66
+  },
+  {
+   "page": "/design-system/ @1440",
+   "elements": 396,
+   "failing": 0,
+   "lowestRatio": 5.66
+  },
+  {
+   "page": "/design-system/homepage/ @1440",
+   "elements": 114,
+   "failing": 0,
+   "lowestRatio": 5.66
+  }
+ ],
+ "lowest": [
+  {
+   "path": "/design-system/",
+   "width": 390,
+   "element": "li.chip.chip--destination",
+   "text": "Work",
+   "textColour": [
+    23,
+    19,
+    27
+   ],
+   "worstBackground": [
+    243,
+    88,
+    122
+   ],
+   "ratio": 5.66,
+   "required": 4.5,
+   "ariaHidden": false
+  },
+  {
+   "path": "/design-system/",
+   "width": 390,
+   "element": "li.chip.chip--number",
+   "text": "02",
+   "textColour": [
+    23,
+    19,
+    27
+   ],
+   "worstBackground": [
+    243,
+    88,
+    122
+   ],
+   "ratio": 5.66,
+   "required": 4.5,
+   "ariaHidden": false
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 390,
+   "element": "span.chip.chip--destination",
+   "text": "Work",
+   "textColour": [
+    23,
+    19,
+    27
+   ],
+   "worstBackground": [
+    243,
+    88,
+    122
+   ],
+   "ratio": 5.66,
+   "required": 4.5,
+   "ariaHidden": true
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 390,
+   "element": "span.corner-label",
+   "text": "Work",
+   "textColour": [
+    23,
+    19,
+    27
+   ],
+   "worstBackground": [
+    243,
+    88,
+    122
+   ],
+   "ratio": 5.66,
+   "required": 4.5,
+   "ariaHidden": true
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 390,
+   "element": "span.type-body.q-text",
+   "text": "What I've actually done: case studies, projects, p",
+   "textColour": [
+    23,
+    19,
+    27
+   ],
+   "worstBackground": [
+    243,
+    88,
+    122
+   ],
+   "ratio": 5.66,
+   "required": 4.5,
+   "ariaHidden": false
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 390,
+   "element": "span.q-cta",
+   "text": "See the work →",
+   "textColour": [
+    23,
+    19,
+    27
+   ],
+   "worstBackground": [
+    243,
+    88,
+    122
+   ],
+   "ratio": 5.66,
+   "required": 4.5,
+   "ariaHidden": false
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 390,
+   "element": "span",
+   "text": "→",
+   "textColour": [
+    23,
+    19,
+    27
+   ],
+   "worstBackground": [
+    243,
+    88,
+    122
+   ],
+   "ratio": 5.66,
+   "required": 4.5,
+   "ariaHidden": true
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 390,
+   "element": "span.chip.chip--number",
+   "text": "02",
+   "textColour": [
+    23,
+    19,
+    27
+   ],
+   "worstBackground": [
+    243,
+    88,
+    122
+   ],
+   "ratio": 5.66,
+   "required": 4.5,
+   "ariaHidden": true
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 390,
+   "element": "span.chip.chip--destination",
+   "text": "Case study",
+   "textColour": [
+    23,
+    19,
+    27
+   ],
+   "worstBackground": [
+    243,
+    88,
+    122
+   ],
+   "ratio": 5.66,
+   "required": 4.5,
+   "ariaHidden": false
+  },
+  {
+   "path": "/design-system/",
+   "width": 1440,
+   "element": "li.chip.chip--destination",
+   "text": "Work",
+   "textColour": [
+    23,
+    19,
+    27
+   ],
+   "worstBackground": [
+    243,
+    88,
+    122
+   ],
+   "ratio": 5.66,
+   "required": 4.5,
+   "ariaHidden": false
+  }
+ ],
+ "control": {
+  "text": "CONTROL low contrast",
+  "colour": "#aaaaaa on #FFF9F1",
+  "measured": 2.22,
+  "flagged": true
+ },
+ "axeNeedsReviewItemsMeasured": {
+  "markers": "10.39-10.84",
+  "arrowsAndHub": "6.34-17.52"
+ }
+}

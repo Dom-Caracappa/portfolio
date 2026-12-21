@@ -1,0 +1,53 @@
+{
+ "method": "Ring pixels = pixels that change when the outline is removed; share whose background gives at least 3:1 against the ring colour",
+ "results": [
+  {
+   "path": "/design-system/",
+   "width": 390,
+   "element": "skip link",
+   "percentAtLeast3to1": 99.1
+  },
+  {
+   "path": "/design-system/",
+   "width": 1440,
+   "element": "wordmark link",
+   "percentAtLeast3to1": 99.7
+  },
+  {
+   "path": "/design-system/",
+   "width": 390,
+   "element": "homepage composition link",
+   "percentAtLeast3to1": 99.7
+  },
+  {
+   "path": "/design-system/",
+   "width": 1440,
+   "element": "underlined-at-rest link",
+   "percentAtLeast3to1": 99.4
+  },
+  {
+   "path": "/design-system/",
+   "width": 390,
+   "element": "tilted leaf frame link",
+   "percentAtLeast3to1": 99.9
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 1440,
+   "element": "Back to the design system",
+   "percentAtLeast3to1": 99.9
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 390,
+   "element": "Back to the design system",
+   "percentAtLeast3to1": 99.6
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 1440,
+   "element": "Work quadrant",
+   "percentAtLeast3to1": 99.9
+  }
+ ]
+}
