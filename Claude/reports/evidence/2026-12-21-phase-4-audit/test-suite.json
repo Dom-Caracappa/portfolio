@@ -1,0 +1,52 @@
+{
+  "stats": {
+    "expected": 233,
+    "unexpected": 4,
+    "flaky": 0,
+    "skipped": 0
+  },
+  "byFile": {
+    "a11y.spec.ts": {
+      "failed": 4,
+      "passed": 10
+    },
+    "chrome.spec.ts": {
+      "passed": 7
+    },
+    "content-markdown.spec.ts": {
+      "passed": 14
+    },
+    "content-schema.spec.ts": {
+      "passed": 50
+    },
+    "content-templates.spec.ts": {
+      "passed": 26
+    },
+    "dates.spec.ts": {
+      "passed": 6
+    },
+    "home.spec.ts": {
+      "passed": 12
+    },
+    "interaction.spec.ts": {
+      "passed": 7
+    },
+    "responsive.spec.ts": {
+      "passed": 56
+    },
+    "topic-chips.spec.ts": {
+      "passed": 5
+    },
+    "visual.spec.ts": {
+      "passed": 40
+    }
+  },
+  "failed": [
+    "a11y.spec.ts \u203a home passes axe at 390px",
+    "a11y.spec.ts \u203a home passes axe at 1440px",
+    "a11y.spec.ts \u203a projects passes axe at 390px",
+    "a11y.spec.ts \u203a projects passes axe at 1440px"
+  ],
+  "code": "main at 75cefdd",
+  "note": "The 4 failures are the known axe contrast failures on the old / and /projects/ pages, listed in tests/README.md."
+}
