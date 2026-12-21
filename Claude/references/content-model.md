@@ -1,6 +1,6 @@
 # Content model specification
 
-- **Status:** approved. Dom approved the decisions in groups 1–3 as recommended on 2026-12-21; the five in group 4 (Q17, Q18, Q19, Q23, Q28) stay open. Built as Astro Content Collections in step P4-2 (`src/content.config.ts`, `src/lib/content/`).
+- **Status:** approved. Dom approved the decisions in groups 1–3 as recommended on 2026-12-21; the five in group 4 (Q17, Q18, Q19, Q23, Q28) stay open. Built as Astro Content Collections in step P4-2 (`src/content.config.ts`, `src/lib/content/`). The decisions are recorded in [0034–0047](../decisions/0034-phase-4-plan.md) and audited in the [Phase 4 audit](../reports/2026-12-21-phase-4-audit.md).
 - **Step:** P4-1 of Phase 4 (content architecture)
 - **Date:** 2026-12-21
 - **Author:** Claude Code

@@ -96,6 +96,20 @@ Every report and reference says who verified each fact:
 - [0031: A one-off subsetting tool produces the font files](decisions/0031-one-off-font-subsetting-tool.md)
 - [0032: Destinations without a page are plain text, not links](decisions/0032-unbuilt-destinations-as-plain-text.md)
 - [0033: Phase 3 is recorded and audited in two pull requests](decisions/0033-record-and-audit-phase-3.md)
+- [0034: Phase 4 builds the content architecture in seven steps](decisions/0034-phase-4-plan.md)
+- [0035: WCAG 2.2 Level AA is the formal accessibility target](decisions/0035-wcag-2-2-aa-target.md)
+- [0036: Six content collections, written in Markdown](decisions/0036-six-collections-in-markdown.md)
+- [0037: Entry addresses, slugs, drafts and the public repository](decisions/0037-urls-slugs-lifecycle-and-drafts.md)
+- [0038: A controlled topic list, kept separate from tools](decisions/0038-controlled-topics-separate-from-tools.md)
+- [0039: Dates are plain calendar dates in quotes; the site language is en](decisions/0039-dates-and-language.md)
+- [0040: Media declares its provenance; informative images carry their information in text](decisions/0040-media-provenance-and-text-equivalents.md)
+- [0041: Case studies have six sections; Laboratory entries state what works](decisions/0041-work-and-laboratory-entry-rules.md)
+- [0042: Dom writes the content; existing content moves unchanged](decisions/0042-existing-content.md)
+- [0043: Content checks run in the build](decisions/0043-content-checks-in-the-build.md)
+- [0044: Tailwind doesn't scan the content folders](decisions/0044-tailwind-skips-content.md)
+- [0045: Topic chips take a topic id](decisions/0045-topic-chips-by-id.md)
+- [0046: An authoring guide and templates that fail until filled in](decisions/0046-authoring-guide-and-templates.md)
+- [0047: Phase 4 is recorded and audited in two pull requests](decisions/0047-record-and-audit-phase-4.md)
 
 ### Assignments
 - [Phase 0 reconnaissance brief](assignments/2026-12-18-phase-0-reconnaissance-brief.md)
@@ -125,6 +139,7 @@ Every report and reference says who verified each fact:
 - [Phase 3 implementation](reports/2026-12-21-phase-3-implementation.md)
 - [Phase 4 P4-0: content inventory](reports/2026-12-21-phase-4-content-inventory.md)
 - [Phase 4 audit](reports/2026-12-21-phase-4-audit.md), with its evidence in `reports/evidence/2026-12-21-phase-4-audit/`
+- [Phase 4 implementation](reports/2026-12-21-phase-4-implementation.md)
 
 ### References
 - [Design canvas: Concept E, the approved visual authority](references/design-canvas.md)
