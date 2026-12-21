@@ -15,13 +15,16 @@ interface Props {
   /** Fills the number chip; without it the chip uses the contextual accent. */
   destination?: Destination;
   link?: { href: string; label: string };
+  /** Right-aligned text instead of a link, e.g. "Status is always stated." Or use the "aside" slot. */
+  aside?: string;
   /** "leaf" paints a solid leaf strip so the heading never sits on graph-paper lines. */
   on?: "cream" | "leaf";
   level?: 2 | 3;
   class?: string;
 }
 
-const { title, id, number, destination, link, on = "cream", level = 2, class: className } = Astro.props;
+const { title, id, number, destination, link, aside, on = "cream", level = 2, class: className } = Astro.props;
+const hasAside = aside || Astro.slots.has("aside");
 const H = `h${level}`;
 ---
 
@@ -31,6 +34,7 @@ const H = `h${level}`;
   {link && (
     <a class="section-link" href={link.href}>{link.label}<span aria-hidden="true"> →</span></a>
   )}
+  {!link && hasAside && <p class="section-aside"><slot name="aside">{aside}</slot></p>}
 </div>
 
 <style>
@@ -48,6 +52,12 @@ const H = `h${level}`;
     padding-bottom: var(--space-3);
   }
   .section-heading :global(.chip) { align-self: center; }
+  .section-aside {
+    margin: 0 0 0 auto;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.0625rem; /* 17px, canvas constant */
+  }
   .section-link {
     margin-left: auto;
     font-family: var(--font-sans);

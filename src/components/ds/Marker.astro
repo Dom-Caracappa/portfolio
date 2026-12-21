@@ -1,0 +1,25 @@
+---
+// Marker band (Phase 3 step P3-6; decision D17).
+// A highlighter band behind part of a display headline. Display type only,
+// at most two per headline (blue, then yellow), and only in expressive mode;
+// elsewhere the words render plain. The band repeats on each wrapped line.
+interface Props {
+  colour: "blue" | "yellow";
+}
+const { colour } = Astro.props;
+---
+
+<span class:list={["marker", `marker--${colour}`]}><slot /></span>
+
+<style>
+  :global([data-mode="expressive"]) .marker {
+    --band: var(--color-blue);
+    background: linear-gradient(transparent 58%, var(--band) 58%, var(--band) 92%, transparent 92%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  :global([data-mode="expressive"]) .marker--yellow { --band: var(--color-yellow); }
+  @media (forced-colors: active) {
+    .marker { background: none !important; }
+  }
+</style>

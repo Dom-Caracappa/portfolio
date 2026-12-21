@@ -26,6 +26,8 @@ interface Props {
   ownWork?: boolean;
   /** Placeholder fill. */
   placeholderFill?: PaletteName;
+  /** Placeholder text, centred in the slot (as on the canvas). Without it the slot shows a "Placeholder" label. */
+  placeholderText?: string;
   caption?: string;
   class?: string;
 }
@@ -43,6 +45,7 @@ const {
   licence,
   ownWork = false,
   placeholderFill = "blue",
+  placeholderText,
   caption,
   class: className,
 } = Astro.props;
@@ -63,7 +66,11 @@ const credits = !ownWork && credit ? `${credit}${licence ? ` · ${licence}` : ""
       <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
     ) : (
       <div class="picture-placeholder" role="img" aria-label={alt || undefined} aria-hidden={alt ? undefined : "true"}>
-        <span class="picture-placeholder-label" aria-hidden="true">Placeholder</span>
+        {placeholderText ? (
+          <span class="picture-placeholder-text" aria-hidden="true">{placeholderText}</span>
+        ) : (
+          <span class="picture-placeholder-label" aria-hidden="true">Placeholder</span>
+        )}
       </div>
     )}
   </div>
@@ -99,6 +106,18 @@ const credits = !ownWork && credit ? `${credit}${licence ? ` · ${licence}` : ""
     font-weight: 800;
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
+  }
+  .picture-placeholder-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-4);
+    text-align: center;
+    font-family: var(--font-sans);
+    font-size: var(--fs-ui);
+    font-weight: 700;
   }
   figcaption {
     margin-top: var(--space-4);

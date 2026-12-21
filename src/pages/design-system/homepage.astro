@@ -1,0 +1,148 @@
+---
+// Homepage composition (Phase 3 step P3-6; decisions D6, D7, D12, D17,
+// D18, D22). The Concept E homepage assembled from the design-system
+// components, for review against the canvas. A noindex reference page:
+// the live homepage changes in Phase 6 (D22). Copy in square brackets and
+// "lorem ipsum" are the canvas placeholders, kept until Phase 6 content.
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import Button from "~/components/ds/Button.astro";
+import CaseStudyFeature from "~/components/ds/CaseStudyFeature.astro";
+import Chip from "~/components/ds/Chip.astro";
+import GridPaper from "~/components/ds/GridPaper.astro";
+import Hero from "~/components/ds/Hero.astro";
+import JournalEntry from "~/components/ds/JournalEntry.astro";
+import JournalLead from "~/components/ds/JournalLead.astro";
+import LabPlate from "~/components/ds/LabPlate.astro";
+import Marker from "~/components/ds/Marker.astro";
+import SectionHeading from "~/components/ds/SectionHeading.astro";
+import TopicIndex from "~/components/ds/TopicIndex.astro";
+import WorkRow from "~/components/ds/WorkRow.astro";
+---
+
+<BaseLayout
+  title="Homepage composition"
+  description="Reference composition of the redesigned homepage, built from the design-system components."
+  noindex
+  surface="ds"
+  mode="expressive"
+  menuHref="#index-h"
+>
+  <div class="composition">
+    <p class="wrap ref-note">
+      <Chip kind="callout">Reference</Chip>
+      <span>Homepage composition for review. Not the live homepage; bracketed copy is placeholder. <a href="/design-system/">Back to the design system</a></span>
+    </p>
+
+    <Hero lead="[Two-sentence introduction: who Dom is, the range of the practice, and the kind of problems worth bringing.] Lorem ipsum dolor sit amet, consectetur adipiscing elit.">
+      I make sense of <Marker colour="blue">complicated things</Marker> &amp; <Marker colour="yellow">build things that work.</Marker>
+      <Fragment slot="actions">
+        <Button href="#work" arrow>See the work</Button>
+        <Button variant="secondary" href="#journal">Read the journal</Button>
+      </Fragment>
+    </Hero>
+
+    <TopicIndex />
+
+    <section id="work" class="wrap cream-section" aria-labelledby="work-h" data-destination="work">
+      <SectionHeading number="02" destination="work" id="work-h" title="Selected work" link={{ href: "/projects/", label: "All work" }} />
+      <CaseStudyFeature
+        title="CivicGrid 500 Documentation System"
+        summary="One structured source, two audience-specific publications. Lorem ipsum dolor sit amet."
+        href="/civicgrid/"
+        pictureText="CivicGrid system diagram (existing asset)"
+        record={[
+          { term: "Problem", detail: "[One line]" },
+          { term: "Role", detail: "[Owner's role]" },
+          { term: "Artifact", detail: "Operator & Installer WebHelp" },
+        ]}
+      >
+        <Fragment slot="chips">
+          <Chip kind="destination" destination="work">Case study</Chip><Chip kind="topic">DITA</Chip><Chip kind="neutral">2026</Chip>
+        </Fragment>
+      </CaseStudyFeature>
+      <ul class="work-rows" role="list">
+        <li><WorkRow href="/projects/docs-as-code-starter/" label="Project · MkDocs" title="Docs-as-Code Starter Kit" colour="teal" /></li>
+        <li><WorkRow href="/projects/thermal-battery-docs/" label="Manufacturing · SOPs" title="Thermal Battery Assembly Docs" colour="yellow" /></li>
+      </ul>
+    </section>
+
+    <GridPaper on="leaf" id="lab" aria-labelledby="lab-h">
+      <div class="wrap">
+        <SectionHeading on="leaf" number="03" destination="lab" id="lab-h" title="In the laboratory" aside="Status is always stated." class="lab-heading" />
+        <ul class="plates" role="list">
+          <li>
+            <LabPlate title="QUIRE" text="Lorem ipsum dolor sit amet, consectetur adipiscing elit." status="in-development" figureFill="yellow">
+              <Fragment slot="figure"><span class="fig-card"></span><span class="fig-card fig-card--pink"></span><span class="fig-card fig-card--ink"></span></Fragment>
+            </LabPlate>
+          </li>
+          <li>
+            <LabPlate title="Wireframe Globe" text="The Three.js sketch recovered from the original site." status="dormant" figureFill="blue" tilt="ccw">
+              <Fragment slot="figure"><span class="fig-globe"><span class="fig-globe-v"></span><span class="fig-globe-h"></span></span></Fragment>
+            </LabPlate>
+          </li>
+          <li>
+            <LabPlate title="Authoring Workbench" text="Structured entry, validation and Git publishing for this site." status="planned" figureFill="pink">
+              <Fragment slot="figure"><span class="fig-bars"><span class="fig-bar"></span><span class="fig-bar fig-bar--yellow"></span><span class="fig-bar fig-bar--ink"></span></span></Fragment>
+            </LabPlate>
+          </li>
+        </ul>
+      </div>
+    </GridPaper>
+
+    <section id="journal" class="wrap cream-section last-section" aria-labelledby="journal-h" data-destination="journal" data-mode="reading">
+      <SectionHeading number="04" destination="journal" id="journal-h" title="From the journal" />
+      <div class="journal">
+        <JournalLead
+          title="[Lead essay title, up to two lines]"
+          excerpt="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris."
+          format="Essay"
+          topic={{ label: "AI governance", destination: "journal" }}
+          minutes={12}
+        />
+        <ul class="journal-list" role="list">
+          <JournalEntry title="[Essay title]" topic={{ label: "Documentation", destination: "practice" }} minutes={6} />
+          <JournalEntry title="[Essay title]" topic={{ label: "Public policy" }} minutes={9} />
+          <JournalEntry title="[Short piece title]" topic={{ label: "Field note · QUIRE", destination: "lab" }} minutes={3} />
+        </ul>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .composition { overflow-x: clip; }
+  .wrap { max-width: var(--content-max); margin-inline: auto; padding-inline: var(--gutter); box-sizing: border-box; }
+  .ref-note {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3);
+    margin: var(--space-6) auto 0;
+    font-family: var(--font-sans); font-size: var(--fs-ui); font-weight: 500;
+  }
+  .cream-section { padding-block: var(--section-top) var(--section-bottom); }
+  .last-section { padding-bottom: clamp(88px, 10vw, 140px); }
+
+  .work-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6) var(--space-8); margin: var(--space-12) 0 0; padding: 0; list-style: none; }
+  @media (min-width: 761px) { .work-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .composition :global(.lab-heading) { margin-bottom: var(--space-7); }
+  .plates { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-9); margin: 0; padding: 0; list-style: none; }
+  .plates > li { min-width: 0; }
+  .plates :global(.lab-plate) { height: 100%; }
+  @media (min-width: 960px) { .plates { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  /* Plate figures: plain geometric drawings from the canvas (decorative). */
+  .fig-card { width: 56px; height: 76px; box-sizing: border-box; border: var(--frame-width) solid var(--border-frame); background: var(--color-cream); margin: 0 5px; }
+  .fig-card--pink { background: var(--color-pink); transform: translateY(-12px); }
+  .fig-card--ink { background: var(--color-ink); }
+  .fig-globe { position: relative; display: block; width: 120px; height: 120px; box-sizing: border-box; border: var(--frame-width) solid var(--border-frame); border-radius: 50%; background: var(--color-teal); }
+  .fig-globe-v, .fig-globe-h { position: absolute; border: var(--frame-width-md) solid var(--border-frame); border-radius: 50%; }
+  .fig-globe-v { inset: 0 32px; }
+  .fig-globe-h { inset: 36px 0; }
+  .fig-bars { display: flex; flex-direction: column; gap: 10px; }
+  .fig-bar { width: 150px; height: 20px; box-sizing: border-box; border: var(--frame-width) solid var(--border-frame); background: var(--color-cream); }
+  .fig-bar--yellow { background: var(--color-yellow); }
+  .fig-bar--ink { background: var(--color-ink); }
+
+  .journal { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12) 72px; }
+  .journal-list { margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 960px) { .journal { grid-template-columns: 7fr 5fr; } }
+</style>

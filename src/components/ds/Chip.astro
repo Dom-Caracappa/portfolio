@@ -4,14 +4,15 @@
 // never the only signal. Never wraps internally; put chip rows in a wrapping
 // flex container with an 8px gap.
 //
-// Topic chips wait on decision D12 (topic colours) and are added in P3-6.
+// Topic chips follow decision D12: a topic takes the colour of the
+// destination it belongs to; a topic with no destination is yellow.
 import { destinationVar, statusLabels, type Destination, type Status } from "./palette";
 
-type Kind = "number" | "destination" | "status" | "format" | "neutral" | "callout";
+type Kind = "number" | "destination" | "status" | "topic" | "format" | "neutral" | "callout";
 
 interface Props {
   kind: Kind;
-  /** destination: which destination. number: fills with that destination's colour. */
+  /** destination: which destination. number: fills with that destination's colour. topic: the destination the topic belongs to, if any (D12). */
   destination?: Destination;
   /** status: which status; the label defaults to the status name. */
   status?: Status;
@@ -39,6 +40,9 @@ switch (kind) {
     break;
   case "status":
     fill = `var(--status-${status})`;
+    break;
+  case "topic":
+    fill = destination ? destinationVar(destination) : "var(--color-yellow)";
     break;
   case "format":
     fill = "var(--color-ink)";

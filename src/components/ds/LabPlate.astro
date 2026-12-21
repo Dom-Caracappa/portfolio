@@ -1,0 +1,39 @@
+---
+// B4 Laboratory plate (Phase 3 step P3-6; decision D11).
+// A raised frame with a decorative figure (slot "figure", aria-hidden),
+// the entry's title, a line of text and its status, which is mandatory.
+// In expressive mode a plate may tilt; at most one per section.
+import Chip from "./Chip.astro";
+import Frame from "./Frame.astro";
+import type { PaletteName, Status } from "./palette";
+
+interface Props {
+  title: string;
+  text: string;
+  status: Status;
+  /** Fill of the figure area. */
+  figureFill: Exclude<PaletteName, "ink" | "cream">;
+  tilt?: "none" | "ccw";
+}
+const { title, text, status, figureFill, tilt = "none" } = Astro.props;
+---
+
+<Frame as="article" shadow="lg" tilt={tilt} class="lab-plate">
+  <div class="plate-figure" aria-hidden="true" style={`background:var(--color-${figureFill})`}><slot name="figure" /></div>
+  <div class="plate-body">
+    <h3 class="type-title">{title}</h3>
+    <p class="type-body-sm">{text}</p>
+    <Chip kind="status" status={status} />
+  </div>
+</Frame>
+
+<style>
+  .plate-figure {
+    height: 200px;
+    display: flex; align-items: center; justify-content: center;
+    border-bottom: var(--frame-width) solid var(--border-frame);
+  }
+  .plate-body { padding: var(--space-5) var(--space-6) var(--space-6); }
+  .plate-body h3 { margin: 0 0 var(--space-2); }
+  .plate-body p { margin: 0 0 var(--space-4); line-height: 1.55; }
+</style>

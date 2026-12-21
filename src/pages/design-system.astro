@@ -3,6 +3,9 @@
 // A reference page for reviewing the system against the Concept E canvas.
 // Production page, unlinked and marked noindex. P3-4 adds the primitives.
 import BaseLayout from "~/layouts/BaseLayout.astro";
+import ContactForm from "~/components/ds/ContactForm";
+import GlobeExhibit from "~/components/ds/GlobeExhibit";
+import Marker from "~/components/ds/Marker.astro";
 import Button from "~/components/ds/Button.astro";
 import Chip from "~/components/ds/Chip.astro";
 import Frame from "~/components/ds/Frame.astro";
@@ -111,13 +114,14 @@ const contents = [
   ["01", "colour", "Colour"], ["02", "type", "Type"], ["03", "spacing", "Spacing"],
   ["04", "frames", "Frames and shadows"], ["05", "grid", "Working grid"], ["06", "chips", "Chips"],
   ["07", "links", "Links and focus"], ["08", "buttons", "Buttons"], ["09", "frame-components", "Frames as components"],
-  ["10", "pictures", "Picture slots"], ["11", "chrome", "Site chrome"],
+  ["10", "pictures", "Picture slots"], ["11", "chrome", "Site chrome"], ["12", "form", "Form fields"],
+  ["13", "exhibit", "Interactive exhibit"],
 ].map(([n, id, title]) => ({ n, id, title }));
 ---
 
 <BaseLayout
   title="Design system"
-  description="Reference page for the site's design system: colour, type, spacing, frames, chips, buttons and site chrome."
+  description="Reference page for the site's design system: colour, type, spacing, frames, chips, buttons, site chrome, forms and exhibits."
   noindex
   surface="ds"
 >
@@ -131,6 +135,7 @@ const contents = [
         comes from <code>src/styles/tokens.css</code>; contrast ratios are calculated from the hex values when
         the site is built.
       </p>
+      <p class="type-body">The homepage sections are assembled on their own page: <a href="/design-system/homepage/">homepage composition</a>.</p>
     </header>
 
     <nav class="wrap toc" aria-labelledby="index-h">
@@ -179,6 +184,10 @@ const contents = [
             <p class={t.cls}>{t.sample}</p>
           </li>
         ))}
+        <li class="type-row" data-mode="expressive">
+          <p class="type-meta type-ui"><code>Marker</code><br />Display type, expressive mode only, at most two<br /><span class="muted">Decision D17</span></p>
+          <p class="type-heading-feature">I make sense of <Marker colour="blue">complicated things</Marker> &amp; <Marker colour="yellow">build things that work.</Marker></p>
+        </li>
         <li class="type-row">
           <p class="type-meta type-ui"><code>code</code><br />0.9em · system monospace<br /><span class="muted">Technical samples only</span></p>
           <p class="type-body">Run <code>pnpm test:visual</code> before committing.</p>
@@ -271,7 +280,15 @@ const contents = [
         <Chip as="li" kind="callout">Index · 01–04</Chip>
         <Chip as="li" kind="neutral" size="sm">6 min read</Chip>
       </ul>
-      <p class="type-body-sm note">Number, format, neutral, callout, and the 11px size for dense metadata. Topic chip colours wait on decision D12.</p>
+      <p class="type-body-sm note">Number, format, neutral, callout, and the 11px size for dense metadata.</p>
+      <h3 class="type-title">Topics</h3>
+      <ul class="chips" role="list">
+        <Chip as="li" kind="topic" destination="practice">Documentation</Chip>
+        <Chip as="li" kind="topic" destination="lab">Field note · QUIRE</Chip>
+        <Chip as="li" kind="topic" destination="journal">AI governance</Chip>
+        <Chip as="li" kind="topic">Public policy</Chip>
+      </ul>
+      <p class="type-body-sm note">Decision D12: a topic takes the colour of the destination it belongs to; a topic with no destination is yellow.</p>
     </section>
 
     <!-- 07 Links and focus -->
@@ -356,6 +373,26 @@ const contents = [
         current projects page, and About and Contact to the current homepage. The footer is an ink surface, so its
         text is cream and its focus ring turns cream.
       </p>
+    </section>
+    <!-- 12 Form fields -->
+    <section class="wrap section" aria-labelledby="form">
+      <SectionHeading number="12" id="form" title="Form fields" />
+      <p class="type-body note">
+        The contact form restyled: labels always shown, cream fields with a 3px ink border, the standard focus
+        ring, and Formspree's errors shown beside the field and in a summary. This is the same form the live
+        homepage uses, so a message sent here is a real message.
+      </p>
+      <ContactForm client:visible formId="xovdbaze" />
+    </section>
+
+    <!-- 13 Interactive exhibit -->
+    <section class="wrap section" aria-labelledby="exhibit">
+      <SectionHeading number="13" id="exhibit" title="Interactive exhibit" />
+      <p class="type-body note">
+        The Wireframe Globe from the original site, as an opt-in exhibit: an on-screen pause and play control. It
+        starts paused when your system asks for reduced motion, and otherwise stops by itself after five seconds.
+      </p>
+      <GlobeExhibit client:visible />
     </section>
   </div>
 </BaseLayout>
