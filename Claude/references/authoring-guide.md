@@ -46,7 +46,7 @@ The entry pages themselves are built in Phase 6. Until then, entries are checked
 
 1. **Copy the template** for the collection into its folder.
 2. **Name the file.** The name becomes the address: lower-case letters, numbers and single hyphens, up to 60 characters, ending in `.md`. `accessible-release-notes.md` works; `Release Notes.md` and `release_notes.md` don't. Don't rename a file once it's published: the old address would break.
-3. **Replace every `<<placeholder>>`.** Search the file for `<<` when you think you're done. A template copied without editing fails the build, but only some placeholders cause that on their own.
+3. **Replace every `<<placeholder>>`.** Any placeholder left in a field or in the body fails the build, and the message names it. Placeholders shown inside code, such as a code sample about templates, are allowed.
 4. **Delete the optional fields you don't use**, and remove the `#` from any commented-out field you want.
 5. **Write the body** below the closing `---`, starting any headings at `##`.
 6. **Check it:** run `pnpm build`. If it fails, [section 10](#10-when-the-build-fails) explains the messages.
@@ -231,7 +231,7 @@ The build rejects the commonest vague phrases ("click here", "here", "read more"
 
 ### Lists
 
-Use real Markdown lists: start lines with `- ` or `1. `. Don't type bullets (•), start paragraphs with dashes, or use emoji as bullets. Use a numbered list only when order matters.
+Use real Markdown lists: start lines with `- ` or `1. `. Don't type bullets (•), start paragraphs with dashes, or use emoji as bullets. The build rejects a line that starts with •, ·, ▪, – or an emoji followed by a space. An em dash is allowed, for an attribution such as "— A. Writer". Use a numbered list only when order matters.
 
 ### Tables
 
@@ -308,16 +308,19 @@ Run `pnpm build`. The message names the file and the field. The common ones:
 | "Don't skip heading levels" | Use the next level down |
 | "Link text … doesn't say where it goes" / "is a bare web address" | Rewrite the link text ([section 8](#links)) |
 | "A diagram needs `textEquivalent`" | Add the text equivalent ([section 6.4](#64-diagrams-charts-and-screenshots-need-a-text-equivalent)) |
-| "Set `aiGenerated: false`" | Add the declaration. If the file is AI-generated, it can't be used |
+| "aiGenerated: Expected `false`, received `true`" / "aiGenerated: Required" | Set `aiGenerated: false`. If the file is AI-generated, it can't be used |
 | "Media that isn't your own work needs `credit`" (or `licence`) | Add them |
 | "…file names must be lower-case words joined by hyphens…" | Rename the file |
+| "…is used as the id of more than one item" | Two items in `topics.yaml` or `media.yaml` share an id. Give one a different id |
+| "…still holds the placeholder <<…>>" / "The placeholder <<…>> is still in the body" | Replace the placeholder with your text |
+| "Line … starts with … as a typed bullet" | Make the lines a Markdown list, each starting with `- ` ([section 8](#lists)) |
 
 A warning that an image "has empty alt text" doesn't stop the build. Confirm the image is decorative, or give it alt text.
 
 The content checks can also be run on their own, without a build:
 
 ```bash
-pnpm exec playwright test tests/content-schema.spec.ts tests/content-markdown.spec.ts tests/content-templates.spec.ts
+pnpm exec playwright test tests/content-schema.spec.ts tests/content-markdown.spec.ts tests/content-ids.spec.ts tests/content-templates.spec.ts
 ```
 
 ## 11. Before you publish: checklist

@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { defineCollection, reference, z } from "astro:content";
 import { file, glob } from "astro/loaders";
+import { duplicateIds, yamlItemIds } from "./lib/content/ids";
 import { isSlug, makeSchemas, SLUG_MAX } from "./lib/content/schemas";
 
 /**
@@ -40,8 +41,7 @@ const dataFiles: Record<string, string> = { topics: "src/content/topics.yaml", m
 function existingIds(collection: string): Set<string> {
   const dataFile = dataFiles[collection];
   if (dataFile) {
-    const yaml = readFileSync(dataFile, "utf8");
-    return new Set([...yaml.matchAll(/^-\s+id:\s*["']?([^"'\s#]+)["']?\s*(?:#.*)?$/gm)].map((m) => m[1]));
+    return new Set(yamlItemIds(readFileSync(dataFile, "utf8")));
   }
   const ids = new Set<string>();
   try {
@@ -52,6 +52,20 @@ function existingIds(collection: string): Set<string> {
     // The folder doesn't exist, so the collection is empty.
   }
   return ids;
+}
+
+/**
+ * Ids in the YAML collections must be unique (V9). Astro's file loader keeps
+ * the last item with a repeated id and drops the others without a word, so
+ * a repeat stops the build here instead (audit finding G1).
+ */
+for (const dataFile of Object.values(dataFiles)) {
+  const repeated = duplicateIds(yamlItemIds(readFileSync(dataFile, "utf8")));
+  if (repeated.length) {
+    throw new Error(
+      `${dataFile}: ${repeated.map((id) => `"${id}"`).join(", ")} ${repeated.length === 1 ? "is" : "are"} used as the id of more than one item. Each id must be unique (V9).`,
+    );
+  }
 }
 
 /** Astro's reference(), after checking that the entry exists. */

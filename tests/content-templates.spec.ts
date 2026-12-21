@@ -125,6 +125,11 @@ for (const template of markdownTemplates) {
       expect(issues(schema, frontmatter)).not.toEqual([]);
     });
 
+    test("its unedited body fails the placeholder check (P5-0, G4)", async () => {
+      const result = checkTree(await treeOf(body), { collection: template.collection, frontmatter: {} });
+      expect(result.errors.some((e) => /\(W3\)/.test(e))).toBe(true);
+    });
+
     test("every field shown commented out is a real field", () => {
       const unknown = commentedFields(source).filter((name) => !knownFields.has(name));
       expect(unknown).toEqual([]);

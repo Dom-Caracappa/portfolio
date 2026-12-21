@@ -385,7 +385,7 @@ P4-2's schema and tests implement this list. **S** schema, **A** automated, **M*
 | V6 | Laboratory lists present; empty only as allowed | ● | | | ● |
 | V7 | Case studies have the six sections | | ● | | ● |
 | V8 | An entry with `linkTo` has no body | ● | | | |
-| V9 | Slugs well formed and unique | ● | | | |
+| V9 | Slugs well formed and unique; ids in `topics.yaml` and `media.yaml` unique (P5-0) | ● | | | |
 | V10 | Image uses say informative or decorative; alt present or absent to match | ● | | | ● |
 | V11 | Media provenance complete; `aiGenerated` is false | ● | | | ● |
 | V12 | Diagrams, charts and screenshots have a text equivalent | ● | | | ● |
@@ -484,7 +484,7 @@ The numbers in brackets are the questions in [P4-0 §7](../reports/2026-12-21-ph
 |---|---|---|---|
 | W1 | Where the authoring guide lives | `Claude/references/authoring-guide.md`, with a short `src/content/README.md` pointing to it | Decided 2026-12-21 |
 | W2 | Where the templates live | `Claude/templates/content/`, outside `src/`, so they're never loaded, published or scanned by Tailwind | Decided 2026-12-21 |
-| W3 | Placeholders | Marked `<<like this>>`. A template copied without editing fails the build; filled in, it passes. A test checks both | Decided 2026-12-21 |
+| W3 | Placeholders | Marked `<<like this>>`. A template copied without editing fails the build; filled in, it passes. A test checks both. Since P5-0, any placeholder left in a field or the body fails the build | Decided 2026-12-21 |
 | W4 | Examples in the guide | Generic and labelled as examples, never text about real work (Q9) | Decided 2026-12-21 |
 | W5 | The guide's checklist | Covers the editorial rules; screen-reader, keyboard and zoom checks (V22) belong to the Phase 6 page templates | Decided 2026-12-21 |
 
@@ -503,6 +503,13 @@ The numbers in brackets are the questions in [P4-0 §7](../reports/2026-12-21-ph
 - JournalLead and JournalEntry take a topic id. The two gallery pages use real topics (U1–U4).
 - `tests/topic-chips.spec.ts`: every topic chip on the gallery pages matches the list in label and colour.
 - Only the two gallery pages change. Every other built file is the same as before.
+
+**P5-0 (audit fixes), as built:** the fixes for [Phase 4 audit](../reports/2026-12-21-phase-4-audit.md) findings G1–G4, approved with the Phase 5 plan (Y5).
+- **G1:** a repeated id in `topics.yaml` or `media.yaml` stops the build (V9). `src/lib/content/ids.ts`, used by `src/content.config.ts`.
+- **G2:** a body line that starts with •, ·, ▪, – or an emoji and a space stops the build (A11). An em dash, ©, ® and ™ are allowed.
+- **G3:** the authoring guide quotes the `aiGenerated` messages the build actually shows.
+- **G4:** a `<<placeholder>>` left in any text field, video or audio path, or the body stops the build, with a message naming it (W3). Code may show one.
+- Tests: `tests/content-ids.spec.ts`, and new cases in the schema, Markdown and template tests. The built site is unchanged.
 
 **P4-5 (authoring guide), as built:** the [authoring guide](authoring-guide.md), templates in `Claude/templates/content/`, `src/content/README.md`, and `tests/content-templates.spec.ts`, which checks that each template, filled in, passes its schema and the Markdown checks, and that copied without editing it fails (W1–W5). The guide covers what the specification asked of it:
 - **Images:** deciding between informative and decorative, with examples; writing alt text; when a text equivalent is needed and how to write one for a diagram, a chart and a screenshot; captions and credits.

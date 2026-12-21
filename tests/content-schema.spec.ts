@@ -59,6 +59,12 @@ const cases: { rule: string; schema: keyof typeof schemas; value: unknown; error
   // V17: language tags (A15)
   { rule: "V17 valid language tag", schema: "journal", value: { ...base, format: "essay", lang: "es-MX" } },
   { rule: "V17 invalid language tag", schema: "journal", value: { ...base, format: "essay", lang: "spanish!" }, error: /^lang:/ },
+  // W3: placeholders left from a template (P5-0, audit finding G4)
+  { rule: "W3 placeholder in a title", schema: "work", value: { ...workBase, title: "<<Title, up to 120 characters>>" }, error: /^title: `title` still holds the placeholder <<Title, up to 120 characters>>/ },
+  { rule: "W3 placeholder in a list item", schema: "work", value: { ...workBase, tools: ["<<A tool>>"] }, error: /^tools\.0:.*placeholder/ },
+  { rule: "W3 placeholder in a topic label", schema: "topics", value: { id: "sample", label: "<<As shown on the chip>>" }, error: /^label:.*placeholder/ },
+  { rule: "W3 placeholder in a video path", schema: "media", value: { id: "v", kind: "video", file: "/media/<<file-name.mp4>>", creator: "Me", ownWork: true, aiGenerated: false, silent: true, transcript: "Words." }, error: /^file:.*placeholder/ },
+  { rule: "W3 angle brackets that aren't a placeholder", schema: "work", value: { ...workBase, summary: "Shifts x << 2 and y >> 3, then compares a << b with b >> a." } },
   // Practice and topics
   { rule: "Practice needs no date or topics", schema: "practice", value: { title: "Area", summary: "An area.", kind: "area", order: 1 } },
   { rule: "Practice order is a whole number", schema: "practice", value: { title: "Area", summary: "An area.", kind: "area", order: 1.5 }, error: /^order:/ },
