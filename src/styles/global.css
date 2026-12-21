@@ -10,6 +10,10 @@
     color: #fff;
   }
 
-  html {
-    scroll-behavior: smooth;
+  /* Smooth scrolling only for visitors who haven't asked for reduced motion
+     (WCAG 2.3.3; design-system spec §9.3). */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
