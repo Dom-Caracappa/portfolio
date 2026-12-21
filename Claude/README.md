@@ -40,6 +40,7 @@ Neither assistant commits, merges, pushes, tags, deploys, installs dependencies,
 | `reports/` | Plans, baselines, results, and status reports | Dated. Each one says what was verified and where: locally, on GitHub, or in Netlify. |
 | `reports/evidence/` | Measurements and screenshots behind a report, one folder per report, named after it | Kept with the report and not edited afterwards. Generated files only: no secrets, local paths or personal details. |
 | `references/` | Stable facts: the design canvas and the production environment | Kept current. Names and identifiers only, never secret values. |
+| `templates/` | Templates to copy when writing content | Kept in step with the content schemas by `tests/content-templates.spec.ts`. |
 
 Conversation transcripts are not stored. Only durable assignments, decisions, and reports are.
 
@@ -129,7 +130,11 @@ Every report and reference says who verified each fact:
 - [Production environment](references/production-environment.md)
 - [Design system specification (as built)](references/design-system-specification.md)
 - [Design system components (as built)](references/design-system-components.md)
-- [Content model specification](references/content-model.md) (draft for review)
+- [Content model specification](references/content-model.md) (approved)
+- [Authoring guide](references/authoring-guide.md): how to write entries, with the accessibility rules in practical terms
+
+### Templates
+- [Content templates](templates/content/): one per collection, plus topic and media items. See the authoring guide
 
 ## Adding records
 
