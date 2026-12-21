@@ -24,7 +24,7 @@ Every choice that is Dom's to make is listed in the [decision register](#13-deci
 11. [Existing content mapped to entries](#11-existing-content-mapped-to-entries)
 12. [Validation checklist](#12-validation-checklist)
 13. [Decision register](#13-decision-register)
-14. [What P4-2 and P4-5 take from this](#14-what-p4-2-and-p4-5-take-from-this)
+14. [What P4-2, P4-4 and P4-5 take from this](#14-what-p4-2-p4-4-and-p4-5-take-from-this)
 
 ---
 
@@ -469,7 +469,16 @@ The numbers in brackets are the questions in [P4-0 §7](../reports/2026-12-21-ph
 | T3 | Limit what Tailwind scans | `tailwind.config.mjs` skips `src/content/` and `src/lib/content/`, so words in entries never add CSS to the old pages | Decided 2026-12-21 |
 | T4 | Entries that need Dom's text | The three project entries in P4-3; CivicGrid, Thermal Battery, the Globe and the diagram follow when Dom sends their text | Decided 2026-12-21 |
 
-## 14. What P4-2 and P4-5 take from this
+### Raised in P4-4 planning
+
+| # | Question | Decision | Status |
+|---|---|---|---|
+| U1 | The gallery's topic examples | Real topics from `topics.yaml`, so their labels and colours follow the list instead of the canvas examples: Technical documentation (Work), AI adoption and governance (Practice), Public policy and technology (Journal), QUIRE (Lab) | Decided 2026-12-21 |
+| U2 | The "DITA" topic chip on the case-study example | Replaced with the Structured authoring topic. DITA is a tool (Q30), shown as plain text once pages show tools (Phase 6) | Decided 2026-12-21 |
+| U3 | How components take topics | `TopicChip` takes a topic id; JournalLead and JournalEntry take an id; `Chip kind="topic"` stays as the lower-level primitive | Decided 2026-12-21 |
+| U4 | The gallery's Topics section | Lists all twelve topics from the list, in list order | Decided 2026-12-21 |
+
+## 14. What P4-2, P4-4 and P4-5 take from this
 
 **P4-2 (schemas), as built:**
 - `src/lib/content/schemas.ts`: the Zod schemas for the six collections, carrying the rules marked **S** in §12. They are written once and take Astro's `reference()` and `image()` as inputs, so tests can check them without a build.
@@ -478,6 +487,12 @@ The numbers in brackets are the questions in [P4-0 §7](../reports/2026-12-21-ph
 - `src/lib/content/markdown-checks.mjs`: the body checks V7, V8, V14 and V15, run while Astro loads each entry, plus V16 as a warning. Astro only logs errors raised while loading entries, so an integration registered in `astro.config.mjs` fails `astro build` at the end if any were found.
 - `tests/content-schema.spec.ts` and `tests/content-markdown.spec.ts`: valid and invalid samples for each rule, kept in the test folder so none is published.
 - No pages, no changes to existing pages, no new dependencies.
+
+**P4-4 (topic chips), as built:**
+- `src/components/ds/TopicChip.astro` and `src/lib/content/topics.ts`: a topic chip drawn from a topic id. An id that isn't in `topics.yaml` stops the build.
+- JournalLead and JournalEntry take a topic id. The two gallery pages use real topics (U1–U4).
+- `tests/topic-chips.spec.ts`: every topic chip on the gallery pages matches the list in label and colour.
+- Only the two gallery pages change. Every other built file is the same as before.
 
 **P4-5 (authoring guide):** must explain every requirement in §2 in practical terms. At least:
 - **Images:** deciding between informative and decorative, with examples; writing alt text; when a text equivalent is needed and how to write one for a diagram, a chart and a screenshot; captions and credits.
