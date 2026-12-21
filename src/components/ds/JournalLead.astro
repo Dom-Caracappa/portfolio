@@ -3,15 +3,17 @@
 // The lead piece: a blue left edge, format and topic chips with reading
 // time, a Literata title and excerpt, and "Continue reading" when the
 // piece has a page. Without an href it renders without the button.
+// The topic is an id from the controlled topic list (P4-4).
 import Button from "./Button.astro";
 import Chip from "./Chip.astro";
-import type { Destination } from "./palette";
+import TopicChip from "./TopicChip.astro";
 
 interface Props {
   title: string;
   excerpt: string;
   format: string;
-  topic: { label: string; destination?: Destination };
+  /** A topic id from src/content/topics.yaml. */
+  topic: string;
   minutes: number;
   href?: string;
 }
@@ -20,7 +22,7 @@ const { title, excerpt, format, topic, minutes, href } = Astro.props;
 
 <article class="journal-lead">
   <p class="lead-meta">
-    <Chip kind="format">{format}</Chip><Chip kind="topic" destination={topic.destination}>{topic.label}</Chip><span class="minutes">{minutes} min</span>
+    <Chip kind="format">{format}</Chip><TopicChip id={topic} /><span class="minutes">{minutes} min</span>
   </p>
   <h3 class="type-title-serif-lead">{title}</h3>
   <p class="type-body-reading">{excerpt}</p>

@@ -2,12 +2,13 @@
 // B5 Journal entry (Phase 3 step P3-6; decision D12).
 // A list entry: topic chip and reading time at 11px, then a Literata
 // title. A whole-card link when the piece has a page; plain otherwise.
-import Chip from "./Chip.astro";
-import type { Destination } from "./palette";
+// The topic is an id from the controlled topic list (P4-4).
+import TopicChip from "./TopicChip.astro";
 
 interface Props {
   title: string;
-  topic: { label: string; destination?: Destination };
+  /** A topic id from src/content/topics.yaml. */
+  topic: string;
   minutes: number;
   href?: string;
 }
@@ -17,7 +18,7 @@ const Tag = href ? "a" : "div";
 
 <li class="journal-entry">
   <Tag href={href} class="entry">
-    <span class="entry-meta"><Chip kind="topic" destination={topic.destination} size="sm">{topic.label}</Chip><span class="minutes">{minutes} min</span></span>
+    <span class="entry-meta"><TopicChip id={topic} size="sm" /><span class="minutes">{minutes} min</span></span>
     <span class="type-title-sm-serif entry-title">{title}</span>
   </Tag>
 </li>

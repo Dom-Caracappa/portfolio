@@ -1,0 +1,24 @@
+---
+// Topic chip wired to the controlled topic list (Phase 4 step P4-4;
+// decisions 0022 and Q5).
+// Takes a topic id from src/content/topics.yaml and draws Chip kind="topic"
+// with that topic's label and destination colour. An id that isn't in the
+// list stops the build, so a page can't show a topic that doesn't exist.
+// Chip kind="topic" with a hand-typed destination stays available as the
+// lower-level primitive.
+import Chip from "./Chip.astro";
+import { topicById } from "~/lib/content/topics";
+
+interface Props {
+  /** A topic id from src/content/topics.yaml, e.g. "structured-authoring". */
+  id: string;
+  size?: "md" | "sm";
+  as?: "span" | "li" | "p";
+  class?: string;
+}
+
+const { id, size, as, class: className } = Astro.props;
+const topic = await topicById(id);
+---
+
+<Chip kind="topic" destination={topic.destination} size={size} as={as} class={className} data-topic={topic.id}>{topic.label}</Chip>

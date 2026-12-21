@@ -4,6 +4,7 @@
 // components, for review against the canvas. A noindex reference page:
 // the live homepage changes in Phase 6 (D22). Copy in square brackets and
 // "lorem ipsum" are the canvas placeholders, kept until Phase 6 content.
+// Topic chips use real topics from src/content/topics.yaml (P4-4, U1–U2).
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import Button from "~/components/ds/Button.astro";
 import CaseStudyFeature from "~/components/ds/CaseStudyFeature.astro";
@@ -15,6 +16,7 @@ import JournalLead from "~/components/ds/JournalLead.astro";
 import LabPlate from "~/components/ds/LabPlate.astro";
 import Marker from "~/components/ds/Marker.astro";
 import SectionHeading from "~/components/ds/SectionHeading.astro";
+import TopicChip from "~/components/ds/TopicChip.astro";
 import TopicIndex from "~/components/ds/TopicIndex.astro";
 import WorkRow from "~/components/ds/WorkRow.astro";
 ---
@@ -57,7 +59,7 @@ import WorkRow from "~/components/ds/WorkRow.astro";
         ]}
       >
         <Fragment slot="chips">
-          <Chip kind="destination" destination="work">Case study</Chip><Chip kind="topic">DITA</Chip><Chip kind="neutral">2026</Chip>
+          <Chip kind="destination" destination="work">Case study</Chip><TopicChip id="structured-authoring" /><Chip kind="neutral">2026</Chip>
         </Fragment>
       </CaseStudyFeature>
       <ul class="work-rows" role="list">
@@ -96,13 +98,13 @@ import WorkRow from "~/components/ds/WorkRow.astro";
           title="[Lead essay title, up to two lines]"
           excerpt="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris."
           format="Essay"
-          topic={{ label: "AI governance", destination: "journal" }}
+          topic="ai-adoption-and-governance"
           minutes={12}
         />
         <ul class="journal-list" role="list">
-          <JournalEntry title="[Essay title]" topic={{ label: "Documentation", destination: "practice" }} minutes={6} />
-          <JournalEntry title="[Essay title]" topic={{ label: "Public policy" }} minutes={9} />
-          <JournalEntry title="[Short piece title]" topic={{ label: "Field note · QUIRE", destination: "lab" }} minutes={3} />
+          <JournalEntry title="[Essay title]" topic="technical-documentation" minutes={6} />
+          <JournalEntry title="[Essay title]" topic="public-policy-and-technology" minutes={9} />
+          <JournalEntry title="[Short piece title]" topic="quire" minutes={3} />
         </ul>
       </div>
     </section>

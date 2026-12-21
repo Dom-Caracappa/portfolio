@@ -12,6 +12,8 @@ import Frame from "~/components/ds/Frame.astro";
 import GridPaper from "~/components/ds/GridPaper.astro";
 import Picture from "~/components/ds/Picture.astro";
 import SectionHeading from "~/components/ds/SectionHeading.astro";
+import TopicChip from "~/components/ds/TopicChip.astro";
+import { allTopics } from "~/lib/content/topics";
 import type { Destination, Status } from "~/components/ds/palette";
 
 // ── Contrast (WCAG 2.2), calculated from the hex values ──────────────────
@@ -32,6 +34,8 @@ function textVerdict(ratio: number): string {
   if (ratio >= 3) return "Large text only";
   return "Fail";
 }
+
+const topics = await allTopics();
 
 const INK = "#17131B";
 const CREAM = "#FFF9F1";
@@ -283,12 +287,9 @@ const contents = [
       <p class="type-body-sm note">Number, format, neutral, callout, and the 11px size for dense metadata.</p>
       <h3 class="type-title">Topics</h3>
       <ul class="chips" role="list">
-        <Chip as="li" kind="topic" destination="practice">Documentation</Chip>
-        <Chip as="li" kind="topic" destination="lab">Field note · QUIRE</Chip>
-        <Chip as="li" kind="topic" destination="journal">AI governance</Chip>
-        <Chip as="li" kind="topic">Public policy</Chip>
+        {topics.map((t) => <TopicChip as="li" id={t.id} />)}
       </ul>
-      <p class="type-body-sm note">Decision D12: a topic takes the colour of the destination it belongs to; a topic with no destination is yellow.</p>
+      <p class="type-body-sm note">Decision D12: a topic takes the colour of the destination it belongs to; a topic with no destination is yellow. These are all {topics.length} topics in the controlled list, src/content/topics.yaml.</p>
     </section>
 
     <!-- 07 Links and focus -->

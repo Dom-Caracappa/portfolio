@@ -11,7 +11,7 @@ The props listed are the ones a page passes; `class` (extra classes) is accepted
 | Page | Purpose | Components |
 |---|---|---|
 | `/design-system/` | The gallery: every primitive in every variant, state and colour, plus the two islands. `noindex`, unlinked ([0029](../decisions/0029-gallery-production-noindex.md)) | All of them |
-| `/design-system/homepage/` | The Concept E homepage composed from the components, as a gallery page. `noindex`, unlinked ([0030](../decisions/0030-phase-3-stops-at-components.md)) | Site chrome, Hero, TopicIndex, SectionHeading, CaseStudyFeature, WorkRow, GridPaper, LabPlate, JournalLead, JournalEntry, Chip, Button, Marker. Ships no JavaScript |
+| `/design-system/homepage/` | The Concept E homepage composed from the components, as a gallery page. `noindex`, unlinked ([0030](../decisions/0030-phase-3-stops-at-components.md)) | Site chrome, Hero, TopicIndex, SectionHeading, CaseStudyFeature, WorkRow, GridPaper, LabPlate, JournalLead, JournalEntry, Chip, TopicChip, Button, Marker. Ships no JavaScript |
 
 No public page uses them yet. The public pages move in Phase 6.
 
@@ -54,6 +54,13 @@ No public page uses them yet. The public pages move in Phase 6.
 - **Kinds:** `number` (the section number, in the destination or accent colour), `destination`, `status`, `topic`, `format`, `neutral`, `callout` (ink, cream text).
 - **States:** Archived status has a hatched leading strip so it doesn't rely on colour.
 - **Decisions:** [0021](../decisions/0021-status-chip-colours.md), [0022](../decisions/0022-topic-chip-colours.md).
+- **For topics, use TopicChip.** `Chip kind="topic"` with a hand-typed destination is the lower-level primitive.
+
+### TopicChip
+- **File:** `TopicChip.astro` (Phase 4 step P4-4). A topic chip wired to the controlled topic list, `src/content/topics.yaml`.
+- **Props:** `id` (a topic id from the list); `size`; `as`.
+- **Behaviour:** takes the topic's label and its destination's colour from the list, or yellow when the topic has no destination ([0022](../decisions/0022-topic-chip-colours.md)). An id that isn't in the list stops the build. The chip carries `data-topic` with the id, for tests.
+- **Lookup:** `src/lib/content/topics.ts` (`topicById`, `allTopics`).
 
 ### Button
 - **File:** `Button.astro`. Renders an `<a>` when given `href`, otherwise a `<button>`.
@@ -121,7 +128,7 @@ These are the Concept E homepage parts, used on `/design-system/homepage/`.
 
 ### JournalLead and JournalEntry
 - **Files:** `JournalLead.astro`, `JournalEntry.astro`.
-- **JournalLead props:** `title`; `excerpt`; `format` (a format chip); `topic` (`label` and optional `destination`, for the topic chip's colour); `minutes`; `href`.
+- **JournalLead props:** `title`; `excerpt`; `format` (a format chip); `topic` (a topic id from `src/content/topics.yaml`, drawn with TopicChip); `minutes`; `href`.
 - **JournalEntry props:** `title`; `topic`; `minutes`; `href`.
 - Literata titles. The lead sits at 7fr beside a 5fr list of entries from 960px. Without `href`, an entry renders as text and the lead leaves out its "Continue reading" button.
 
