@@ -1,0 +1,38 @@
+# The controlled topic list (Phase 4 decision Q5, approved 2026-12-21).
+# Topics are subjects. Tools and formats (DITA, Sphinx, Markdown…) go in a
+# work entry's `tools` list instead (Q30).
+# `destination` sets the chip colour (decision 0022); without one it is yellow.
+# See Claude/references/content-model.md §5.5.
+
+- id: technical-documentation
+  label: Technical documentation
+  destination: work
+- id: structured-authoring
+  label: Structured authoring
+  destination: work
+- id: docs-as-code
+  label: Docs-as-code
+  destination: work
+- id: information-architecture
+  label: Information architecture
+  destination: practice
+- id: ai-adoption-and-governance
+  label: AI adoption and governance
+  destination: practice
+- id: technical-project-management
+  label: Technical project management
+  destination: practice
+- id: organizational-systems
+  label: Organizational systems
+- id: process-automation
+  label: Process automation
+- id: public-policy-and-technology
+  label: Public policy and technology
+  destination: journal
+- id: human-centered-engineering
+  label: Human-centered engineering
+- id: quire
+  label: QUIRE
+  destination: lab
+- id: network-security
+  label: Network security
