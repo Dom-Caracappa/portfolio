@@ -1,0 +1,71 @@
+{
+ "/design-system/": {
+  "lang": "en",
+  "title": "Design system — Dom Caracappa",
+  "h1": [
+   "Design system"
+  ],
+  "headings": 24,
+  "skips": [],
+  "landmarks": [
+   "header",
+   "nav \"Primary\"",
+   "main",
+   "header",
+   "nav \"Contents\"",
+   "section \"Colour\"",
+   "section \"Type\"",
+   "section \"Spacing\"",
+   "section \"Frames and shadows\"",
+   "section \"Working grid\"",
+   "section \"Chips\"",
+   "section \"Links and focus\"",
+   "section \"Buttons\"",
+   "section \"Frames as components\"",
+   "section \"Picture slots\"",
+   "section \"Site chrome\"",
+   "section \"Form fields\"",
+   "form",
+   "section \"Interactive exhibit\"",
+   "footer",
+   "nav \"Footer\""
+  ],
+  "links": 36,
+  "ambiguous": [
+   "Contact -> /#contact, #buttons"
+  ],
+  "imgs": [
+   {
+    "tag": "div",
+    "role": "img",
+    "alt": null,
+    "label": "A wireframe globe made of black lines, rotating slowly when playing.",
+    "hidden": false
+   }
+  ]
+ },
+ "/design-system/homepage/": {
+  "lang": "en",
+  "title": "Homepage composition — Dom Caracappa",
+  "h1": [
+   "I make sense of complicated things & build things that work."
+  ],
+  "headings": 10,
+  "skips": [],
+  "landmarks": [
+   "header",
+   "nav \"Primary\"",
+   "main",
+   "section \"I make sense of complicated things & bui\"",
+   "section \"Four ways in\"",
+   "section \"Selected work\"",
+   "section \"In the laboratory\"",
+   "section \"From the journal\"",
+   "footer",
+   "nav \"Footer\""
+  ],
+  "links": 18,
+  "ambiguous": [],
+  "imgs": []
+ }
+}

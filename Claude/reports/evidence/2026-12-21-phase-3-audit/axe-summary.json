@@ -1,0 +1,332 @@
+{
+ "axeVersion": "4.14.1",
+ "tags": [
+  "wcag2a",
+  "wcag2aa",
+  "wcag21a",
+  "wcag21aa",
+  "wcag22aa"
+ ],
+ "runs": [
+  {
+   "path": "/design-system/",
+   "width": 390,
+   "reducedMotion": "reduce",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x7"
+   ],
+   "passedRules": 32
+  },
+  {
+   "path": "/design-system/",
+   "width": 760,
+   "reducedMotion": "reduce",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x7"
+   ],
+   "passedRules": 32
+  },
+  {
+   "path": "/design-system/",
+   "width": 761,
+   "reducedMotion": "reduce",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x7"
+   ],
+   "passedRules": 32
+  },
+  {
+   "path": "/design-system/",
+   "width": 880,
+   "reducedMotion": "reduce",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x7"
+   ],
+   "passedRules": 32
+  },
+  {
+   "path": "/design-system/",
+   "width": 959,
+   "reducedMotion": "reduce",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x7"
+   ],
+   "passedRules": 32
+  },
+  {
+   "path": "/design-system/",
+   "width": 960,
+   "reducedMotion": "reduce",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x7"
+   ],
+   "passedRules": 32
+  },
+  {
+   "path": "/design-system/",
+   "width": 961,
+   "reducedMotion": "reduce",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x7"
+   ],
+   "passedRules": 32
+  },
+  {
+   "path": "/design-system/",
+   "width": 1440,
+   "reducedMotion": "reduce",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x7"
+   ],
+   "passedRules": 32
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 390,
+   "reducedMotion": "reduce",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x12"
+   ],
+   "passedRules": 26
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 760,
+   "reducedMotion": "reduce",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x12"
+   ],
+   "passedRules": 26
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 761,
+   "reducedMotion": "reduce",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x12"
+   ],
+   "passedRules": 26
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 880,
+   "reducedMotion": "reduce",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x12"
+   ],
+   "passedRules": 26
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 959,
+   "reducedMotion": "reduce",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x12"
+   ],
+   "passedRules": 26
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 960,
+   "reducedMotion": "reduce",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x13"
+   ],
+   "passedRules": 26
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 961,
+   "reducedMotion": "reduce",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x13"
+   ],
+   "passedRules": 26
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 1440,
+   "reducedMotion": "reduce",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x13"
+   ],
+   "passedRules": 26
+  },
+  {
+   "path": "/design-system/",
+   "width": 390,
+   "reducedMotion": "no-preference",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x7"
+   ],
+   "passedRules": 32
+  },
+  {
+   "path": "/design-system/",
+   "width": 760,
+   "reducedMotion": "no-preference",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x7"
+   ],
+   "passedRules": 32
+  },
+  {
+   "path": "/design-system/",
+   "width": 761,
+   "reducedMotion": "no-preference",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x7"
+   ],
+   "passedRules": 32
+  },
+  {
+   "path": "/design-system/",
+   "width": 880,
+   "reducedMotion": "no-preference",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x7"
+   ],
+   "passedRules": 32
+  },
+  {
+   "path": "/design-system/",
+   "width": 959,
+   "reducedMotion": "no-preference",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x7"
+   ],
+   "passedRules": 32
+  },
+  {
+   "path": "/design-system/",
+   "width": 960,
+   "reducedMotion": "no-preference",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x7"
+   ],
+   "passedRules": 32
+  },
+  {
+   "path": "/design-system/",
+   "width": 961,
+   "reducedMotion": "no-preference",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x7"
+   ],
+   "passedRules": 32
+  },
+  {
+   "path": "/design-system/",
+   "width": 1440,
+   "reducedMotion": "no-preference",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x7"
+   ],
+   "passedRules": 32
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 390,
+   "reducedMotion": "no-preference",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x12"
+   ],
+   "passedRules": 26
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 760,
+   "reducedMotion": "no-preference",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x12"
+   ],
+   "passedRules": 26
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 761,
+   "reducedMotion": "no-preference",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x12"
+   ],
+   "passedRules": 26
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 880,
+   "reducedMotion": "no-preference",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x12"
+   ],
+   "passedRules": 26
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 959,
+   "reducedMotion": "no-preference",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x12"
+   ],
+   "passedRules": 26
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 960,
+   "reducedMotion": "no-preference",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x13"
+   ],
+   "passedRules": 26
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 961,
+   "reducedMotion": "no-preference",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x13"
+   ],
+   "passedRules": 26
+  },
+  {
+   "path": "/design-system/homepage/",
+   "width": 1440,
+   "reducedMotion": "no-preference",
+   "violations": 0,
+   "needsReview": [
+    "color-contrast x13"
+   ],
+   "passedRules": 26
+  }
+ ]
+}

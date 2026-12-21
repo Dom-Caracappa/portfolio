@@ -1,0 +1,144 @@
+{
+ "/design-system/": {
+  "html": {
+   "raw": 59308,
+   "gz": 10726,
+   "br": 8881
+  },
+  "inlineStyleChars": 2642,
+  "css": {
+   "raw": 41937,
+   "gz": 9309,
+   "br": 8107
+  },
+  "fonts": {
+   "raw": 166020,
+   "gz": 166060,
+   "br": 166030
+  },
+  "fontFiles": [
+   "/fonts/archivo/archivo-variable-latin.woff2 88740",
+   "/fonts/literata/literata-roman-variable-latin.woff2 77280"
+  ],
+  "jsInitial": {
+   "raw": 0,
+   "gz": 0,
+   "br": 0
+  },
+  "jsAfterScroll": {
+   "raw": 1052916,
+   "gz": 294591,
+   "br": 246858
+  },
+  "jsFiles": [
+   "after-scroll /_astro/ContactForm.ChrTlb_F.js raw 2351 gz 1074",
+   "after-scroll /_astro/jsx-runtime.D_zvdyIk.js raw 725 gz 460",
+   "after-scroll /_astro/index.jlOgSy6C.js raw 16563 gz 6581",
+   "after-scroll /_astro/index.C3DBt1ew.js raw 8012 gz 3109",
+   "after-scroll /_astro/client.BmDWS9B1.js raw 179400 gz 56477",
+   "after-scroll /_astro/GlobeExhibit.CGHrFhTz.js raw 845865 gz 226890"
+  ],
+  "images": {
+   "raw": 0,
+   "gz": 0,
+   "br": 0
+  }
+ },
+ "/design-system/homepage/": {
+  "html": {
+   "raw": 26643,
+   "gz": 5088,
+   "br": 4173
+  },
+  "inlineStyleChars": 2583,
+  "css": {
+   "raw": 47765,
+   "gz": 10262,
+   "br": 8949
+  },
+  "fonts": {
+   "raw": 241568,
+   "gz": 241578,
+   "br": 241583
+  },
+  "fontFiles": [
+   "/fonts/archivo/archivo-variable-latin.woff2 88740",
+   "/fonts/literata/literata-roman-variable-latin.woff2 77280",
+   "/fonts/literata/literata-italic-variable-latin.woff2 75548"
+  ],
+  "jsInitial": {
+   "raw": 0,
+   "gz": 0,
+   "br": 0
+  },
+  "jsAfterScroll": {
+   "raw": 0,
+   "gz": 0,
+   "br": 0
+  },
+  "jsFiles": [],
+  "images": {
+   "raw": 0,
+   "gz": 0,
+   "br": 0
+  }
+ },
+ "/": {
+  "html": {
+   "raw": 18139,
+   "gz": 5892,
+   "br": 4825
+  },
+  "inlineStyleChars": 1561,
+  "css": {
+   "raw": 29204,
+   "gz": 6546,
+   "br": 5727
+  },
+  "fonts": {
+   "raw": 0,
+   "gz": 0,
+   "br": 0
+  },
+  "fontFiles": [],
+  "jsInitial": {
+   "raw": 192500,
+   "gz": 62227,
+   "br": 53826
+  },
+  "jsAfterScroll": {
+   "raw": 23931,
+   "gz": 9664,
+   "br": 8517
+  },
+  "jsFiles": [
+   "initial /_astro/Home.BB_BFkfU.js raw 1006 gz 572",
+   "initial /_astro/About.C1Dt1Gdn.js raw 1898 gz 956",
+   "initial /_astro/Hero.D76PQ2g9.js raw 1459 gz 653",
+   "initial /_astro/client.BmDWS9B1.js raw 179400 gz 56477",
+   "initial /_astro/jsx-runtime.D_zvdyIk.js raw 725 gz 460",
+   "initial /_astro/index.C3DBt1ew.js raw 8012 gz 3109",
+   "after-scroll /_astro/WorkSection.DqlAI38z.js raw 3346 gz 1440",
+   "after-scroll /_astro/Contact.Z1r3BFD_.js raw 2226 gz 794",
+   "after-scroll /_astro/index.jlOgSy6C.js raw 16563 gz 6581",
+   "after-scroll /_astro/Footer.BLeB7y3w.js raw 1796 gz 849"
+  ],
+  "images": {
+   "raw": 197259,
+   "gz": 132722,
+   "br": 131364
+  }
+ },
+ "fontBudget": {
+  "files": [],
+  "total": 0,
+  "budget": 256000
+ },
+ "cssFiles": [
+  "civicgrid.BneES0ax.css raw 29204 gz 6546",
+  "design-system.-LB0YrHK.css raw 2566 gz 681",
+  "design-system.DwxBf3Me.css raw 7681 gz 1544",
+  "homepage.DLYKCiL3.css raw 13509 gz 2497",
+  "homepage.DdCHkoHg.css raw 5052 gz 1219"
+ ]
+}

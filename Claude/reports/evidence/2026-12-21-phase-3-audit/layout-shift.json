@@ -1,0 +1,80 @@
+[
+ {
+  "fontDelayMs": 0,
+  "width": 390,
+  "path": "/design-system/",
+  "cls": 0,
+  "shiftedNodes": []
+ },
+ {
+  "fontDelayMs": 0,
+  "width": 390,
+  "path": "/design-system/homepage/",
+  "cls": 0.0072,
+  "shiftedNodes": [
+   "#text",
+   "div.hero-actions"
+  ]
+ },
+ {
+  "fontDelayMs": 0,
+  "width": 1440,
+  "path": "/design-system/",
+  "cls": 0,
+  "shiftedNodes": []
+ },
+ {
+  "fontDelayMs": 0,
+  "width": 1440,
+  "path": "/design-system/homepage/",
+  "cls": 0.0001,
+  "shiftedNodes": [
+   "#text"
+  ]
+ },
+ {
+  "fontDelayMs": 1500,
+  "width": 390,
+  "path": "/design-system/",
+  "cls": 0.1208,
+  "shiftedNodes": [
+   "nav.wrap",
+   "p.type-lead",
+   "p.type-body",
+   "#text"
+  ]
+ },
+ {
+  "fontDelayMs": 1500,
+  "width": 390,
+  "path": "/design-system/homepage/",
+  "cls": 0.1029,
+  "shiftedNodes": [
+   "#text",
+   "p.type-lead",
+   "div.hero-actions"
+  ]
+ },
+ {
+  "fontDelayMs": 1500,
+  "width": 1440,
+  "path": "/design-system/",
+  "cls": 0.0069,
+  "shiftedNodes": [
+   "nav.primary",
+   "#text"
+  ]
+ },
+ {
+  "fontDelayMs": 1500,
+  "width": 1440,
+  "path": "/design-system/homepage/",
+  "cls": 0.1312,
+  "shiftedNodes": [
+   "#text",
+   "figure.picture",
+   "span.shape",
+   "p.type-lead"
+  ]
+ }
+]
