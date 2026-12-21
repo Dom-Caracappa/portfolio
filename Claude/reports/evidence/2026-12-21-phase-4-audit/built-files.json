@@ -1,0 +1,21 @@
+{
+  "method": "Every file in dist/ hashed after replacing 8-character file-name hashes in .js and .css names with HASH, so renamed but identical chunks compare equal. Before Phase 4: 86f5349 (main just before PR #17). After: 75cefdd (main after PR #22).",
+  "files_before": 252,
+  "files_after": 252,
+  "added": [],
+  "removed": [],
+  "changed": [
+    "./_astro/WorkSection.HASH.js",
+    "./design-system/homepage/index.html",
+    "./design-system/index.html",
+    "./index.html",
+    "./projects/index.html"
+  ],
+  "notes": {
+    "./index.html": "Only the astro-island uid attributes and script file names differ (checked by also removing uid attributes).",
+    "./projects/index.html": "As index.html.",
+    "./_astro/WorkSection.HASH.js": "The work-card date code: toLocaleDateString replaced by Intl.DateTimeFormat with timeZone UTC (P4-3).",
+    "./design-system/index.html": "Topics section lists the twelve topics (P4-4).",
+    "./design-system/homepage/index.html": "Topic chips from topics.yaml (P4-4)."
+  }
+}

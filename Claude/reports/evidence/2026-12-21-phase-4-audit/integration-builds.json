@@ -1,0 +1,104 @@
+{
+  "method": "Each case is one temporary entry added to src/content/ (a work entry unless named otherwise; media cases replace src/content/media.yaml, with a temporary image in src/assets/), then a full `pnpm build`. exit 0 = build passed; 1 = build failed. The message is the first matching line of the build log. All temporary files were removed afterwards.",
+  "code": "main at 75cefdd",
+  "cases": {
+    "ok": {
+      "exit": 0,
+      "message": ""
+    },
+    "unquoted-date": {
+      "exit": 1,
+      "message": "Put the date in quotes, for example date: "
+    },
+    "impossible-date": {
+      "exit": 1,
+      "message": "is not a real calendar date"
+    },
+    "unknown-topic": {
+      "exit": 1,
+      "message": "There is no \"no-such-topic\" in topics"
+    },
+    "h1-in-body": {
+      "exit": 1,
+      "message": "Heading \"A heading\" is level 1"
+    },
+    "skipped-level": {
+      "exit": 1,
+      "message": "Heading \"Three\" is level 4 after level 2"
+    },
+    "vague-link": {
+      "exit": 1,
+      "message": "Link text \"click here\" doesn't say where it goes "
+    },
+    "bare-url-link": {
+      "exit": 1,
+      "message": "Link text \"https://example.org/\" is a bare web address. Describe the destination instead "
+    },
+    "linkto-with-body": {
+      "exit": 1,
+      "message": "can't also have a body"
+    },
+    "case-study-missing-section": {
+      "exit": 1,
+      "message": "\"My role\" is missing or out of order"
+    },
+    "unknown-field": {
+      "exit": 1,
+      "message": "Unrecognized key(s) in object: 'colour'"
+    },
+    "typed-bullets": {
+      "exit": 0,
+      "message": "(none) The build passed. Body was two paragraphs starting with \"\u2022\"."
+    },
+    "bad-file-name": {
+      "exit": 1,
+      "message": "file names must be lower-case words joined by hyphens"
+    },
+    "empty-alt-image": {
+      "exit": 0,
+      "message": "has empty alt text, so it is treated as decorative",
+      "note": "Warning only, by design (R2); the build passed."
+    },
+    "lab-dormant-empty-works": {
+      "exit": 1,
+      "message": "Say what works; only a planned entry may leave this empty"
+    },
+    "media-ai-generated": {
+      "exit": 1,
+      "message": "aiGenerated: Expected `false`, received `true`"
+    },
+    "diagram-without-text-equivalent": {
+      "exit": 1,
+      "message": "A diagram needs `textEquivalent`"
+    },
+    "not-own-work-without-credit": {
+      "exit": 1,
+      "message": "Media that isn't your own work needs `credit`"
+    },
+    "video-without-captions": {
+      "exit": 1,
+      "message": "A video with sound needs captions (WebVTT)"
+    },
+    "decorative-image-with-alt": {
+      "exit": 1,
+      "message": "Unrecognized key(s) in object: 'alt'"
+    },
+    "empty-topics": {
+      "exit": 1,
+      "message": "Give at least one topic"
+    },
+    "missing-title": {
+      "exit": 1,
+      "message": "title: Required"
+    },
+    "unknown-kind": {
+      "exit": 1,
+      "message": "kind: Invalid enum value. Expected 'case-study' | 'project' | 'publication' | 'research' | 'artifact', received 'blog'"
+    },
+    "duplicate-topic-id": {
+      "exit": 0,
+      "message": "(none) The build passed; the gallery chip for \"quire\" showed the second item's label, \"Duplicate QUIRE\".",
+      "setup": "A second item with id quire appended to src/content/topics.yaml"
+    }
+  }
+}
