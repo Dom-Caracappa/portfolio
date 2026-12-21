@@ -121,6 +121,7 @@ Every report and reference says who verified each fact:
 - [Phase 2 status](reports/2026-12-19-phase-2-status.md)
 - [Phase 3 audit](reports/2026-12-21-phase-3-audit.md), with its evidence in `reports/evidence/2026-12-21-phase-3-audit/`
 - [Phase 3 implementation](reports/2026-12-21-phase-3-implementation.md)
+- [Phase 4 P4-0: content inventory](reports/2026-12-21-phase-4-content-inventory.md)
 
 ### References
 - [Design canvas: Concept E, the approved visual authority](references/design-canvas.md)
