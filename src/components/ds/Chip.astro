@@ -1,0 +1,100 @@
+---
+// C3 Chip / label (Phase 3 step P3-4; decision D11).
+// A boxed label: 3px ink border, ink text, always with words, so colour is
+// never the only signal. Never wraps internally; put chip rows in a wrapping
+// flex container with an 8px gap.
+//
+// Topic chips wait on decision D12 (topic colours) and are added in P3-6.
+import { destinationVar, statusLabels, type Destination, type Status } from "./palette";
+
+type Kind = "number" | "destination" | "status" | "format" | "neutral" | "callout";
+
+interface Props {
+  kind: Kind;
+  /** destination: which destination. number: fills with that destination's colour. */
+  destination?: Destination;
+  /** status: which status; the label defaults to the status name. */
+  status?: Status;
+  /** number: "colour" when the chip sits on a colour field (fills cream). */
+  on?: "cream" | "colour";
+  /** 11px, for dense metadata only. */
+  size?: "md" | "sm";
+  as?: "span" | "li" | "p";
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { kind, destination, status, on = "cream", size = "md", as: Tag = "span", class: className, ...rest } = Astro.props;
+
+if ((kind === "destination") && !destination) throw new Error("Chip: kind=\"destination\" needs a destination.");
+if (kind === "status" && !status) throw new Error("Chip: kind=\"status\" needs a status.");
+
+let fill: string;
+switch (kind) {
+  case "number":
+    fill = on === "colour" ? "var(--color-cream)" : destination ? destinationVar(destination) : "var(--accent)";
+    break;
+  case "destination":
+    fill = destinationVar(destination!);
+    break;
+  case "status":
+    fill = `var(--status-${status})`;
+    break;
+  case "format":
+    fill = "var(--color-ink)";
+    break;
+  case "callout":
+    fill = "var(--color-yellow)";
+    break;
+  default:
+    fill = "var(--color-cream)";
+}
+
+const hasLabel = Astro.slots.has("default");
+const fallback = kind === "status" ? statusLabels[status!] : "";
+---
+
+<Tag
+  class:list={["chip", `chip--${kind}`, size === "sm" && "chip--sm", status === "archived" && "chip--archived", className]}
+  style={`--chip-fill:${fill}`}
+  {...rest}
+>{hasLabel ? <slot /> : fallback}</Tag>
+
+<style>
+  .chip {
+    display: inline-block;
+    box-sizing: border-box;
+    border: var(--frame-width-md) solid var(--border-frame);
+    padding: var(--space-1) var(--space-2);
+    background: var(--chip-fill);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--fs-label);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .chip--sm { font-size: var(--fs-label-sm); }
+  .chip--format { color: var(--text-inverse); }
+
+  /* Archived (D11): cream, with a hatched strip at the leading edge only.
+     The hatch never sits behind the text. */
+  .chip--archived {
+    position: relative;
+    padding-left: calc(var(--space-3) + var(--space-2));
+  }
+  .chip--archived::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--space-3);
+    border-right: var(--frame-width-sm) solid var(--border-frame);
+    background: repeating-linear-gradient(-45deg, var(--color-ink) 0 2px, transparent 2px 5px);
+  }
+  @media (forced-colors: active) {
+    .chip--archived { padding-left: var(--space-2); }
+    .chip--archived::before { display: none; }
+  }
+</style>

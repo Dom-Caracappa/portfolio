@@ -1,5 +1,5 @@
 /*
- * Design tokens (Phase 3 step P3-2; decisions D1, D3, D8, D9, D13, D14).
+ * Design tokens (Phase 3 steps P3-2 and P3-4; decisions D1, D3, D8, D9, D11, D13, D14).
  *
  * The single source of design values for the redesign. Components read them
  * with var(--…) in Astro scoped CSS (D1). Values come from the approved
@@ -48,7 +48,8 @@
   --status-in-development: var(--color-yellow);
   --status-dormant:        var(--color-blue);
   --status-planned:        var(--color-cream);
-  /* Further statuses: PENDING D11 */
+  --status-complete:       var(--color-leaf);  /* D11 */
+  --status-archived:       var(--color-cream); /* D11: plus a hatched leading strip (Chip) */
 
   /* ── Font families and width axis ───────────────────────────── */
   /* D3: Archivo variable, verified wdth 62–125, wght 100–900. Use percentages,

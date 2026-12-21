@@ -1,8 +1,16 @@
 ---
 // Design-system gallery (Phase 3 step P3-3; decision D21).
 // A reference page for reviewing the system against the Concept E canvas.
-// Production page, unlinked and marked noindex. Later steps add components here.
+// Production page, unlinked and marked noindex. P3-4 adds the primitives.
 import BaseLayout from "~/layouts/BaseLayout.astro";
+import Button from "~/components/ds/Button.astro";
+import Chip from "~/components/ds/Chip.astro";
+import ColourKey from "~/components/ds/ColourKey.astro";
+import Frame from "~/components/ds/Frame.astro";
+import GridPaper from "~/components/ds/GridPaper.astro";
+import Picture from "~/components/ds/Picture.astro";
+import SectionHeading from "~/components/ds/SectionHeading.astro";
+import type { Destination, Status } from "~/components/ds/palette";
 
 // ── Contrast (WCAG 2.2), calculated from the hex values ──────────────────
 function luminance(hex: string): number {
@@ -90,17 +98,13 @@ const frameWidths = [
   { token: "--frame-width-sm", px: 2, use: "List and definition-list rules" },
 ];
 
-const destinations = [
-  { label: "Practice", token: "--dest-practice" },
-  { label: "Work", token: "--dest-work" },
-  { label: "Laboratory", token: "--dest-lab" },
-  { label: "Journal", token: "--dest-journal" },
+const destinations: { label: string; key: Destination }[] = [
+  { label: "Practice", key: "practice" },
+  { label: "Work", key: "work" },
+  { label: "Laboratory", key: "lab" },
+  { label: "Journal", key: "journal" },
 ];
-const statuses = [
-  { label: "In development", token: "--status-in-development" },
-  { label: "Dormant", token: "--status-dormant" },
-  { label: "Planned", token: "--status-planned" },
-];
+const statuses: Status[] = ["in-development", "dormant", "planned", "complete", "archived"];
 
 const fmt = (n: number) => n.toFixed(2);
 ---
@@ -112,7 +116,7 @@ const fmt = (n: number) => n.toFixed(2);
   surface="ds"
 >
   <div class="gallery">
-    <div class="key-band" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <ColourKey />
 
     <header class="wrap intro">
       <p class="type-label">Reference · not linked from the site</p>
@@ -126,10 +130,7 @@ const fmt = (n: number) => n.toFixed(2);
 
     <!-- 01 Colour -->
     <section class="wrap section" aria-labelledby="colour">
-      <div class="section-head">
-        <span class="chip num" aria-hidden="true">01</span>
-        <h2 id="colour" class="type-heading-section">Colour</h2>
-      </div>
+      <SectionHeading number="01" id="colour" title="Colour" />
       <ul class="swatches" role="list">
         {palette.map((c) => (
           <li class="swatch">
@@ -157,10 +158,7 @@ const fmt = (n: number) => n.toFixed(2);
 
     <!-- 02 Type -->
     <section class="wrap section" aria-labelledby="type">
-      <div class="section-head">
-        <span class="chip num" aria-hidden="true">02</span>
-        <h2 id="type" class="type-heading-section">Type</h2>
-      </div>
+      <SectionHeading number="02" id="type" title="Type" />
       <p class="type-body note">Archivo (variable width and weight) for display and interface; Literata (variable optical size) for reading. Code uses the system monospace stack.</p>
       <ol class="type-list" role="list">
         {typeRoles.map((t) => (
@@ -178,10 +176,7 @@ const fmt = (n: number) => n.toFixed(2);
 
     <!-- 03 Spacing -->
     <section class="wrap section" aria-labelledby="spacing">
-      <div class="section-head">
-        <span class="chip num" aria-hidden="true">03</span>
-        <h2 id="spacing" class="type-heading-section">Spacing</h2>
-      </div>
+      <SectionHeading number="03" id="spacing" title="Spacing" />
       <p class="type-body note">A 4px base. Only the steps components share are tokens; one-off values stay inside their component.</p>
       <ul class="spaces" role="list">
         {spaces.map((s) => (
@@ -195,10 +190,7 @@ const fmt = (n: number) => n.toFixed(2);
 
     <!-- 04 Frames and shadows -->
     <section class="wrap section" aria-labelledby="frames">
-      <div class="section-head">
-        <span class="chip num" aria-hidden="true">04</span>
-        <h2 id="frames" class="type-heading-section">Frames and shadows</h2>
-      </div>
+      <SectionHeading number="04" id="frames" title="Frames and shadows" />
       <h3 class="type-title">Border widths</h3>
       <ul class="frames" role="list">
         {frameWidths.map((f) => (
@@ -229,60 +221,121 @@ const fmt = (n: number) => n.toFixed(2);
     <!-- 05 Graph paper -->
     <section class="section" aria-labelledby="grid">
       <div class="wrap">
-        <div class="section-head">
-          <span class="chip num" aria-hidden="true">05</span>
-          <h2 id="grid" class="type-heading-section">Working grid</h2>
-        </div>
+        <SectionHeading number="05" id="grid" title="Working grid" />
       </div>
       <div class="wrap"><p class="type-body note">Graph paper marks navigation and investigation: the topic index and the Laboratory. Text never sits on the lines; headings sit on a solid patch, everything else in raised frames.</p></div>
-      <div class="band band-cream">
+      <GridPaper as="div" on="cream" class="band">
         <div class="wrap band-inner">
-          <p class="type-heading-feature patch">On cream</p>
-          <div class="raised"><p class="type-ui">Blue lines, <code>--grid-line-on-cream</code>. 40px cells, 2px lines.</p></div>
+          <p class="type-heading-feature grid-patch">On cream</p>
+          <Frame shadow="lg" class="raised"><p class="type-ui">Blue lines, <code>--grid-line-on-cream</code>. 40px cells, 2px lines.</p></Frame>
         </div>
-      </div>
-      <div class="band band-leaf">
+      </GridPaper>
+      <GridPaper as="div" on="leaf" class="band">
         <div class="wrap band-inner">
-          <p class="type-heading-feature patch patch-leaf">On leaf</p>
-          <div class="raised"><p class="type-ui">Cream lines at 38%, <code>--grid-line-on-leaf</code>.</p></div>
+          <SectionHeading on="leaf" number="03" destination="lab" title="On leaf" level={3} class="band-heading" />
+          <Frame shadow="lg" class="raised"><p class="type-ui">Cream lines at 38%, <code>--grid-line-on-leaf</code>. The heading row is a solid leaf strip.</p></Frame>
         </div>
-      </div>
+      </GridPaper>
     </section>
 
     <!-- 06 Chips -->
     <section class="wrap section" aria-labelledby="chips">
-      <div class="section-head">
-        <span class="chip num" aria-hidden="true">06</span>
-        <h2 id="chips" class="type-heading-section">Chips</h2>
-      </div>
-      <p class="type-body note">Boxed labels: 3px ink border, ink text, always with words, so colour is never the only signal.</p>
+      <SectionHeading number="06" id="chips" title="Chips" />
+      <p class="type-body note">Boxed labels: 3px ink border, ink text, always with words, so colour is never the only signal. A chip never wraps; a row of chips does.</p>
       <h3 class="type-title">Destinations</h3>
       <ul class="chips" role="list">
-        {destinations.map((d) => <li class="chip type-label" style={`background:var(${d.token})`}>{d.label}</li>)}
+        {destinations.map((d) => <Chip as="li" kind="destination" destination={d.key}>{d.label}</Chip>)}
       </ul>
-      <h3 class="type-title">Laboratory statuses</h3>
+      <h3 class="type-title">Statuses</h3>
       <ul class="chips" role="list">
-        {statuses.map((s) => <li class="chip type-label" style={`background:var(${s.token})`}>{s.label}</li>)}
+        {statuses.map((st) => <Chip as="li" kind="status" status={st} />)}
       </ul>
-      <p class="type-body-sm note">More statuses (for example Complete and Archived) wait on decision D11; topic chip colours on D12.</p>
+      <p class="type-body-sm note">Decision D11: Complete is leaf; Archived is cream with a hatched strip at its leading edge, never behind the text.</p>
+      <h3 class="type-title">Other kinds</h3>
+      <ul class="chips" role="list">
+        <Chip as="li" kind="number" destination="work">02</Chip>
+        <Chip as="li" kind="format">Essay</Chip>
+        <Chip as="li" kind="neutral">2026</Chip>
+        <Chip as="li" kind="callout">Index · 01–04</Chip>
+        <Chip as="li" kind="neutral" size="sm">6 min read</Chip>
+      </ul>
+      <p class="type-body-sm note">Number, format, neutral, callout, and the 11px size for dense metadata. Topic chip colours wait on decision D12.</p>
     </section>
 
     <!-- 07 Links and focus -->
     <section class="wrap section" aria-labelledby="links">
-      <div class="section-head">
-        <span class="chip num" aria-hidden="true">07</span>
-        <h2 id="links" class="type-heading-section">Links and focus</h2>
-      </div>
+      <SectionHeading number="07" id="links" title="Links and focus" />
       <p class="type-body-reading">
         Links are <a href="#links">underlined at rest</a>, and the underline thickens on hover; the colour never
         changes. Tab through this page to see the focus ring: 3px, offset 4px, ink on light surfaces.
       </p>
     </section>
 
+    <!-- 08 Buttons -->
+    <section class="wrap section" aria-labelledby="buttons">
+      <SectionHeading number="08" id="buttons" title="Buttons" />
+      <p class="type-body note">
+        Hover lifts a button toward the light; pressing lands it on its shadow (decision D10). With reduced
+        motion nothing moves: the shadow turns ink, and the label underlines. Links navigate; buttons act on
+        the page.
+      </p>
+      <div class="button-row">
+        <Button href="#buttons" arrow>See the work</Button>
+        <Button variant="secondary" href="#buttons">Read the journal</Button>
+        <Button variant="outline" href="#buttons" arrow>Continue reading</Button>
+        <Button variant="contact" href="#buttons">Contact</Button>
+        <Button variant="menu">Menu</Button>
+      </div>
+      <h3 class="type-title">Accent and disabled</h3>
+      <div class="button-row" data-destination="lab">
+        <Button variant="outline" href="#buttons" arrow>Outline in the Laboratory</Button>
+        <Button type="submit" disabled>Sending…</Button>
+      </div>
+      <p class="type-body-sm note">The outline button's shadow follows the destination accent. A disabled button keeps its place in the tab order, loses its shadow and says what is happening. The nav Contact button keeps the canvas height while decision D15 is open.</p>
+    </section>
+
+    <!-- 09 Frame components -->
+    <section class="wrap section" aria-labelledby="frame-components" data-mode="expressive">
+      <SectionHeading number="09" id="frame-components" title="Frames as components" />
+      <p class="type-body note">A frame takes a fill, a hard shadow and, in expressive mode, a tilt. The shadow colour always differs from the fill. A frame that links lifts and lands like a button, and its call to action underlines.</p>
+      <ul class="frame-grid" role="list">
+        <Frame as="li" shadow="md" class="card">
+          <p class="type-label">Static · md ink</p>
+          <p class="type-title">A plain frame</p>
+          <p class="type-body-sm">No link, so no lift.</p>
+        </Frame>
+        <li>
+          <Frame href="#frame-components" shadow="lg" shadowColor="pink" fill="cream" class="card">
+            <p class="type-label">Link · lg pink</p>
+            <p class="type-title">A frame that links</p>
+            <p class="type-body-sm"><span class="frame-cta">Read the case study<span aria-hidden="true"> →</span></span></p>
+          </Frame>
+        </li>
+        <li>
+          <Frame href="#frame-components" shadow="lg" fill="leaf" tilt="ccw" class="card">
+            <p class="type-label">Link · leaf · tilted</p>
+            <p class="type-title">Wireframe globe</p>
+            <p class="type-body-sm"><Chip kind="status" status="dormant" /></p>
+          </Frame>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 10 Pictures -->
+    <section class="wrap section" aria-labelledby="pictures" data-mode="expressive">
+      <SectionHeading number="10" id="pictures" title="Picture slots" />
+      <p class="type-body note">A framed image at a fixed ratio. Until real pictures exist, slots show a plain geometric placeholder, labelled as one. No AI-generated imagery; anything not made by the owner carries a credit and licence.</p>
+      <div class="picture-row">
+        <Picture alt="" ratio="portrait" shadow="lg" shadowColor="pink" tilt="cw" caption="Portrait, 4:5, tilted (hero)" />
+        <Picture alt="" ratio="diagram" placeholderFill="teal" caption="Diagram, 16:10" />
+      </div>
+    </section>
+
     <footer class="inverse" data-surface="inverse">
       <div class="wrap inverse-inner">
         <p class="type-display-cta">We should <span class="emphasis">talk.</span></p>
         <p class="type-body">On ink, text is cream and emphasis is yellow. The focus ring turns cream here: <a href="#main">back to top</a>.</p>
+        <Button variant="contact-inverse" href="#main">Contact</Button>
       </div>
       <div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
     </footer>
@@ -296,29 +349,8 @@ const fmt = (n: number) => n.toFixed(2);
   .intro > * + * { margin-top: var(--space-6); }
   .section { padding-block: var(--space-12); }
   .section > * + * { margin-top: var(--space-6); }
-  .section-head {
-    display: flex; align-items: center; gap: var(--space-4);
-    border-top: var(--frame-width) solid var(--border-frame);
-    padding-top: var(--space-6);
-  }
   .note { max-width: var(--measure-reading); }
   .muted { font-weight: 500; }
-
-  .chip {
-    display: inline-block;
-    border: var(--frame-width-md) solid var(--border-frame);
-    padding: var(--space-1) var(--space-2);
-    background: var(--color-cream);
-    color: var(--text-primary);
-  }
-  .num { font-family: var(--font-sans); font-size: var(--fs-label); font-weight: 800; letter-spacing: var(--tracking-label); background: var(--accent); }
-
-  .key-band { display: flex; height: 8px; }
-  .key-band span { flex: 1; }
-  .key-band span:nth-child(1) { background: var(--color-teal); }
-  .key-band span:nth-child(2) { background: var(--color-pink); }
-  .key-band span:nth-child(3) { background: var(--color-leaf); }
-  .key-band span:nth-child(4) { background: var(--color-blue); }
 
   /* Colour */
   .swatches { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
@@ -354,36 +386,30 @@ const fmt = (n: number) => n.toFixed(2);
   [data-mode="expressive"] .tilt-ccw { transform: rotate(var(--tilt-ccw)); }
 
   /* Graph paper */
-  .band {
-    border-block: var(--frame-width) solid var(--border-frame);
-    background-size: var(--grid-cell) var(--grid-cell);
-    background-position: -1px -1px;
-    margin-top: var(--space-8);
-  }
-  .band-cream {
-    background-color: var(--surface-page);
-    background-image:
-      linear-gradient(var(--grid-line-on-cream) var(--grid-line), transparent var(--grid-line)),
-      linear-gradient(90deg, var(--grid-line-on-cream) var(--grid-line), transparent var(--grid-line));
-  }
-  .band-leaf {
-    background-color: var(--color-leaf);
-    background-image:
-      linear-gradient(var(--grid-line-on-leaf) var(--grid-line), transparent var(--grid-line)),
-      linear-gradient(90deg, var(--grid-line-on-leaf) var(--grid-line), transparent var(--grid-line));
-  }
-  .band-inner { padding-block: var(--space-12); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-6); }
-  .patch { background: var(--surface-page); padding: 4px 10px; margin-left: -10px; }
-  .patch-leaf { background: var(--color-leaf); }
-  .raised { border: var(--frame-width) solid var(--border-frame); background: var(--surface-page); padding: var(--space-4) var(--space-6); box-shadow: var(--shadow-lg) var(--shadow-lg) 0 var(--shadow-color); max-width: 40ch; }
+  .gallery :global(.band) { margin-top: var(--space-8); }
+  .band-inner { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-6); }
+  .band-inner :global(.band-heading) { align-self: stretch; margin-bottom: 0; }
+  .gallery :global(.raised) { padding: var(--space-4) var(--space-6); max-width: 40ch; }
 
   /* Chips */
-  .chips { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+  /* Buttons */
+  .button-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); }
+
+  /* Frame components */
+  .frame-grid { display: grid; gap: var(--space-10) var(--space-8); grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); padding-right: var(--space-4); }
+  .gallery :global(.card) { padding: var(--space-6); height: 100%; }
+  .gallery :global(.card > * + *) { margin-top: var(--space-3); }
+
+  /* Pictures */
+  .picture-row { display: grid; gap: var(--space-10); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); align-items: start; max-width: 760px; padding: var(--space-2); }
 
   /* Inverse footer */
   .inverse { margin-top: var(--space-12); }
   .inverse-inner { padding-block: var(--space-18); }
   .inverse-inner > * + * { margin-top: var(--space-6); }
+  .inverse-inner > :global(.btn) { margin-top: var(--space-8); }
   .emphasis { color: var(--emphasis-inverse); }
   .stripe { display: flex; height: 16px; border-bottom: var(--frame-width) solid var(--border-frame); }
   .stripe span { flex: 1; }
@@ -395,7 +421,6 @@ const fmt = (n: number) => n.toFixed(2);
   .stripe span:nth-child(6) { background: var(--color-purple); }
 
   @media (forced-colors: active) {
-    .band { background-image: none; }
-    .shadow-sample, .raised, .tilt-sample { box-shadow: none; }
+    .shadow-sample, .tilt-sample { box-shadow: none; }
   }
 </style>

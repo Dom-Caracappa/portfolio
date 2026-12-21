@@ -1,0 +1,57 @@
+---
+// C1 Section heading (Phase 3 step P3-4).
+// A 4px top rule, then a row: number chip, heading, optional link.
+// The number chip sits outside the heading, so the heading's accessible
+// name is the title alone. Give the heading an id and point the section's
+// aria-labelledby at it.
+import Chip from "./Chip.astro";
+import type { Destination } from "./palette";
+
+interface Props {
+  title: string;
+  id?: string;
+  /** Two digits, e.g. "02". Omit for no number chip. */
+  number?: string;
+  /** Fills the number chip; without it the chip uses the contextual accent. */
+  destination?: Destination;
+  link?: { href: string; label: string };
+  /** "leaf" paints a solid leaf strip so the heading never sits on graph-paper lines. */
+  on?: "cream" | "leaf";
+  level?: 2 | 3;
+  class?: string;
+}
+
+const { title, id, number, destination, link, on = "cream", level = 2, class: className } = Astro.props;
+const H = `h${level}`;
+---
+
+<div class:list={["section-heading", on === "leaf" && "section-heading--leaf", className]}>
+  {number && <Chip kind="number" destination={destination} on={on === "leaf" ? "colour" : "cream"} aria-hidden="true">{number}</Chip>}
+  <H id={id} class="type-heading-section">{title}</H>
+  {link && (
+    <a class="section-link" href={link.href}>{link.label}<span aria-hidden="true"> →</span></a>
+  )}
+</div>
+
+<style>
+  .section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3) var(--space-4);
+    border-top: var(--frame-width) solid var(--border-frame);
+    padding-top: var(--space-4);
+    margin-bottom: var(--space-10);
+  }
+  .section-heading--leaf {
+    background: var(--color-leaf);
+    padding-bottom: var(--space-3);
+  }
+  .section-heading :global(.chip) { align-self: center; }
+  .section-link {
+    margin-left: auto;
+    font-family: var(--font-sans);
+    font-size: var(--fs-ui);
+    font-weight: 700;
+  }
+</style>

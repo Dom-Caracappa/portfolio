@@ -1,0 +1,21 @@
+---
+// A1 Colour key band (Phase 3 step P3-4). Decorative: the four destination
+// colours in their fixed order, Practice, Work, Laboratory, Journal.
+// Appears once per page, above the masthead (placed by the layout in P3-5).
+---
+
+<div class="colour-key" aria-hidden="true">
+  <span class="practice"></span><span class="work"></span><span class="lab"></span><span class="journal"></span>
+</div>
+
+<style>
+  .colour-key { display: flex; height: 8px; }
+  .colour-key span { flex: 1; }
+  .practice { background: var(--dest-practice); }
+  .work { background: var(--dest-work); }
+  .lab { background: var(--dest-lab); }
+  .journal { background: var(--dest-journal); }
+  @media (forced-colors: active) {
+    .colour-key { display: none; }
+  }
+</style>

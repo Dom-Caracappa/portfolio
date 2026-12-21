@@ -1,0 +1,57 @@
+---
+// C6 Working Grid surface (Phase 3 step P3-4; spec §5.2).
+// A band of graph paper with 4px ink rules top and bottom. Decorative: it
+// is anchored to the band's corner and doesn't align to the layout grid.
+// Text never sits on the lines: put headings on a solid patch (SectionHeading
+// with on="leaf", or the cream .grid-patch) and everything else in frames.
+// Use only for the topic index, Laboratory bands and lab pages, and
+// technical diagrams.
+
+interface Props {
+  on?: "cream" | "leaf";
+  as?: "section" | "div";
+  id?: string;
+  /** Band padding: the canvas constants for the index (cream) or lab (leaf) band; "none" to set it yourself. */
+  padding?: "band" | "none";
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { on = "cream", as: Tag = "section", id, padding = "band", class: className, ...rest } = Astro.props;
+---
+
+<Tag id={id} class:list={["grid-paper", `grid-paper--${on}`, padding === "band" && "grid-paper--padded", className]} {...rest}>
+  <slot />
+</Tag>
+
+<style>
+  .grid-paper {
+    --line: var(--grid-line-on-cream);
+    border-block: var(--frame-width) solid var(--border-frame);
+    background-color: var(--surface-page);
+    background-image:
+      linear-gradient(var(--line) var(--grid-line), transparent var(--grid-line)),
+      linear-gradient(90deg, var(--line) var(--grid-line), transparent var(--grid-line));
+    background-size: var(--grid-cell) var(--grid-cell);
+    background-position: -1px -1px;
+  }
+  .grid-paper--leaf {
+    --line: var(--grid-line-on-leaf);
+    background-color: var(--color-leaf);
+  }
+  /* Canvas constants (component inventory B2 and B4) */
+  .grid-paper--cream.grid-paper--padded { padding-block: clamp(56px, 7vw, 96px) clamp(72px, 8vw, 112px); }
+  .grid-paper--leaf.grid-paper--padded { padding-block: clamp(64px, 7vw, 96px) clamp(80px, 9vw, 120px); }
+
+  /* The cream heading patch: the heading itself, filled, pulled left so its text still aligns. */
+  .grid-paper :global(.grid-patch) {
+    display: inline-block;
+    background: var(--surface-page);
+    padding: 4px 10px;
+    margin-left: -10px;
+  }
+
+  @media (forced-colors: active) {
+    .grid-paper { background-image: none; }
+  }
+</style>
