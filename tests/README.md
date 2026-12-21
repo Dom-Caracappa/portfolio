@@ -19,6 +19,7 @@ pnpm exec playwright install chromium
 | `pnpm test:responsive` | No page scrolls sideways at any of those widths |
 | `pnpm test:a11y` | axe-core scan for WCAG 2.2 A and AA rules at 390 and 1440px |
 | `pnpm exec playwright test tests/interaction.spec.ts` | Hover, press, reduced-motion, touch, keyboard-focus and forced-colours states of the design-system primitives on the gallery (decision D10) |
+| `pnpm exec playwright test tests/chrome.spec.ts` | Site chrome on the gallery: landmarks, skip link, navigation switch at 760/761px, the phone Menu link, and the cream footer focus ring at 390 and 1440px |
 | `pnpm test:visual:update` | Re-records the screenshot baselines. Use it only for an intended visual change, and review the new images before committing them |
 
 After a run, `pnpm exec playwright show-report` opens the HTML report, which shows screenshot differences side by side. Each accessibility test saves the full axe results as `test-results/<test>/axe-results.json`.
@@ -29,6 +30,6 @@ Fonts render differently on each operating system, so baseline file names end in
 
 ## Current state
 
-The accessibility scan doesn't pass yet for the old pages: it records the site as it was before the Phase 3 redesign. The homepage and `/projects/` fail colour contrast on the work-card tags. The design-system gallery must pass. The screenshot, overflow and interaction checks pass.
+The accessibility scan doesn't pass yet for the old pages: it records the site as it was before the Phase 3 redesign. The homepage and `/projects/` fail colour contrast on the work-card tags. The design-system gallery must pass. The screenshot, overflow, interaction and chrome checks pass.
 
 These tests don't run in CI.

@@ -5,7 +5,6 @@
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import Button from "~/components/ds/Button.astro";
 import Chip from "~/components/ds/Chip.astro";
-import ColourKey from "~/components/ds/ColourKey.astro";
 import Frame from "~/components/ds/Frame.astro";
 import GridPaper from "~/components/ds/GridPaper.astro";
 import Picture from "~/components/ds/Picture.astro";
@@ -107,16 +106,22 @@ const destinations: { label: string; key: Destination }[] = [
 const statuses: Status[] = ["in-development", "dormant", "planned", "complete", "archived"];
 
 const fmt = (n: number) => n.toFixed(2);
+
+const contents = [
+  ["01", "colour", "Colour"], ["02", "type", "Type"], ["03", "spacing", "Spacing"],
+  ["04", "frames", "Frames and shadows"], ["05", "grid", "Working grid"], ["06", "chips", "Chips"],
+  ["07", "links", "Links and focus"], ["08", "buttons", "Buttons"], ["09", "frame-components", "Frames as components"],
+  ["10", "pictures", "Picture slots"], ["11", "chrome", "Site chrome"],
+].map(([n, id, title]) => ({ n, id, title }));
 ---
 
 <BaseLayout
   title="Design system"
-  description="Reference page for the site's design system: colour, type, spacing, frames, graph paper and chips."
+  description="Reference page for the site's design system: colour, type, spacing, frames, chips, buttons and site chrome."
   noindex
   surface="ds"
 >
   <div class="gallery">
-    <ColourKey />
 
     <header class="wrap intro">
       <p class="type-label">Reference · not linked from the site</p>
@@ -127,6 +132,13 @@ const fmt = (n: number) => n.toFixed(2);
         the site is built.
       </p>
     </header>
+
+    <nav class="wrap toc" aria-labelledby="index-h">
+      <h2 id="index-h" class="type-title" tabindex="-1">Contents</h2>
+      <ol class="type-ui" role="list">
+        {contents.map((c) => <li><a href={`#${c.id}`}><span class="toc-num">{c.n}</span> {c.title}</a></li>)}
+      </ol>
+    </nav>
 
     <!-- 01 Colour -->
     <section class="wrap section" aria-labelledby="colour">
@@ -291,7 +303,7 @@ const fmt = (n: number) => n.toFixed(2);
         <Button variant="outline" href="#buttons" arrow>Outline in the Laboratory</Button>
         <Button type="submit" disabled>Sending…</Button>
       </div>
-      <p class="type-body-sm note">The outline button's shadow follows the destination accent. A disabled button keeps its place in the tab order, loses its shadow and says what is happening. The nav Contact button keeps the canvas height while decision D15 is open.</p>
+      <p class="type-body-sm note">The outline button's shadow follows the destination accent. A disabled button keeps its place in the tab order, loses its shadow and says what is happening. The nav Contact button keeps the canvas height (decision D15).</p>
     </section>
 
     <!-- 09 Frame components -->
@@ -331,14 +343,20 @@ const fmt = (n: number) => n.toFixed(2);
       </div>
     </section>
 
-    <footer class="inverse" data-surface="inverse">
-      <div class="wrap inverse-inner">
-        <p class="type-display-cta">We should <span class="emphasis">talk.</span></p>
-        <p class="type-body">On ink, text is cream and emphasis is yellow. The focus ring turns cream here: <a href="#main">back to top</a>.</p>
-        <Button variant="contact-inverse" href="#main">Contact</Button>
-      </div>
-      <div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-    </footer>
+    <!-- 11 Site chrome -->
+    <section class="wrap section" aria-labelledby="chrome">
+      <SectionHeading number="11" id="chrome" title="Site chrome" />
+      <p class="type-body note">
+        The colour key, masthead and footer on this page are the real site chrome, drawn by the layout. From 761px the
+        masthead shows the full navigation; at 760px and below it shows Menu, which jumps to this page's contents.
+        About and Contact are then in the footer (decision D19).
+      </p>
+      <p class="type-body note">
+        Practice, Laboratory and Journal aren't links yet: they become links when their pages exist. Work goes to the
+        current projects page, and About and Contact to the current homepage. The footer is an ink surface, so its
+        text is cream and its focus ring turns cream.
+      </p>
+    </section>
   </div>
 </BaseLayout>
 
@@ -405,20 +423,10 @@ const fmt = (n: number) => n.toFixed(2);
   /* Pictures */
   .picture-row { display: grid; gap: var(--space-10); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); align-items: start; max-width: 760px; padding: var(--space-2); }
 
-  /* Inverse footer */
-  .inverse { margin-top: var(--space-12); }
-  .inverse-inner { padding-block: var(--space-18); }
-  .inverse-inner > * + * { margin-top: var(--space-6); }
-  .inverse-inner > :global(.btn) { margin-top: var(--space-8); }
-  .emphasis { color: var(--emphasis-inverse); }
-  .stripe { display: flex; height: 16px; border-bottom: var(--frame-width) solid var(--border-frame); }
-  .stripe span { flex: 1; }
-  .stripe span:nth-child(1) { background: var(--color-teal); }
-  .stripe span:nth-child(2) { background: var(--color-pink); }
-  .stripe span:nth-child(3) { background: var(--color-yellow); }
-  .stripe span:nth-child(4) { background: var(--color-leaf); }
-  .stripe span:nth-child(5) { background: var(--color-blue); }
-  .stripe span:nth-child(6) { background: var(--color-purple); }
+  /* Table of contents */
+  .toc { padding-block: 0 var(--space-6); }
+  .toc ol { display: grid; gap: var(--space-2) var(--space-8); grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); margin: var(--space-4) 0 0; padding: 0; list-style: none; font-weight: 700; }
+  .toc-num { font-weight: 800; letter-spacing: var(--tracking-label); }
 
   @media (forced-colors: active) {
     .shadow-sample, .tilt-sample { box-shadow: none; }

@@ -4,8 +4,7 @@
 // (in-page actions only: form submit, pause/play, the phone Menu).
 // Hover and press follow D10 (lift and land; see .press in base.css).
 //
-// The nav Contact button keeps the canvas size (about 38px tall) while
-// decision D15 is open.
+// The nav Contact button keeps the canvas size, about 38px tall (decision D15).
 import { colourVar, type PaletteName } from "./palette";
 
 type Variant = "primary" | "secondary" | "outline" | "contact" | "contact-inverse" | "menu";
@@ -88,7 +87,7 @@ const classes = ["btn", `btn--${variant}`, "press", className];
     border-width: var(--frame-width-md);
     padding: var(--space-2) var(--space-3);
   }
-  .btn--contact { min-height: 0; } /* canvas size; D15 open */
+  .btn--contact { min-height: 0; } /* canvas size (D15) */
   .btn--menu { min-height: var(--control-min-height-sm); }
   .btn--contact-inverse { background: var(--color-yellow); border-color: var(--text-inverse); }
 
