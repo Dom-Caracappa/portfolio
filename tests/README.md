@@ -22,6 +22,7 @@ pnpm exec playwright install chromium
 | `pnpm exec playwright test tests/chrome.spec.ts` | Site chrome on the gallery: landmarks, skip link, navigation switch at 760/761px, the phone Menu link, and the cream footer focus ring at 390 and 1440px |
 | `pnpm exec playwright test tests/home.spec.ts` | The homepage composition: the topic index at 959/960px (D6), the 300px hero picture at 390px (D7), decorative hero chips (D18), marker bands only in expressive mode (D17), the index links and focus ring, the Menu target and noindex; and on the gallery, the globe exhibit's pause control and reduced-motion start, and the contact form's labels |
 | `pnpm exec playwright test tests/content-schema.spec.ts tests/content-markdown.spec.ts` | The content schemas and Markdown checks (Phase 4 step P4-2): valid and invalid sample entries for each rule in `Claude/references/content-model.md` §12. These need no browser; the samples live only in the test files |
+| `pnpm exec playwright test tests/dates.spec.ts` | Dates (Phase 4 step P4-3): the date helpers, and the old work cards' dates on `/` and `/projects/` in Los Angeles and Auckland time, after their scripts load |
 | `pnpm test:visual:update` | Re-records the screenshot baselines. Use it only for an intended visual change, and review the new images before committing them |
 
 After a run, `pnpm exec playwright show-report` opens the HTML report, which shows screenshot differences side by side. Each accessibility test saves the full axe results as `test-results/<test>/axe-results.json`.

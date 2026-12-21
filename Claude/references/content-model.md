@@ -353,7 +353,9 @@ URLs end with a slash, as `/civicgrid/` and `/projects/` do now. Redirects from 
 
 ## 11. Existing content mapped to entries
 
-These are the entries P4-3 would create. Entries marked **provisional** follow defaults in the [decision register](#13-decision-register). Existing pages aren't changed: an entry whose content still lives on a page points to it with `linkTo`, and its long-form text moves into the entry when Phase 6 rebuilds the page.
+**As of P4-3:** docs-as-code-starter, fastapi-docs-example and pi-hole-setup exist in `src/content/work/`, with titles, summaries, dates and links copied unchanged from `workItems.json` and topics and tools as decided in T2. The other four wait for Dom's text (T4): CivicGrid's `role`, Thermal Battery's date, the Globe's `works` and `limitations`, and the diagram's creator and text equivalent.
+
+The old homepage and `/projects/` keep reading `workItems.json` until Phase 6 replaces them (T1), so their cards don't change. Existing pages aren't changed: an entry whose content still lives on a page points to it with `linkTo`, and its long-form text moves into the entry when Phase 6 rebuilds the page.
 
 | Entry | Collection, kind | Fields from | `linkTo` | Notes |
 |---|---|---|---|---|
@@ -365,7 +367,7 @@ These are the entries P4-3 would create. Entries marked **provisional** follow d
 | `wireframe-globe` | `lab` | `Globe.tsx` and the gallery's exhibit | None yet | Status, `works`, `planned` and `limitations` need Dom (provisional status: `dormant`, Q29) |
 | `civicgrid-system-diagram` | `media`, `diagram` | `public/civicgrid/operator/media/civicgrid_system_diagram.png` and the page's caption | — | `creator`, `ownWork` and a `textEquivalent` need Dom; the page's current caption describes the line styles but not the components |
 
-`practice` and `journal` start empty. So do the `topics` list, until Dom approves it, and the rest of `lab`.
+`practice` and `journal` start empty, and so does the rest of `lab`. The `topics` list holds the twelve topics Dom approved (Q5).
 
 **Not entries:** the About and homepage introduction text (Q22), the contact form, the logos (replaced by the wordmark in Phase 6), `.history/` and the PowerPoint file (Q18, Q19).
 
@@ -457,6 +459,15 @@ The numbers in brackets are the questions in [P4-0 §7](../reports/2026-12-21-ph
 | Q28 | Video and audio hosting | Self-hosted files, or a third-party player only if it shows the site's captions and doesn't autoplay | Open; not needed until media exists |
 | Q29 | The Wireframe Globe's Laboratory status and lists | `dormant`; `works`, `planned` and `limitations` for Dom to write | Decided 2026-12-21 |
 | Q30 | Topics versus tools | Two vocabularies, as in §5.5 | Decided 2026-12-21 |
+
+### Raised in P4-3 planning
+
+| # | Question | Decision | Status |
+|---|---|---|---|
+| T1 | What the old homepage and `/projects/` read | `workItems.json`, until Phase 6 replaces those pages. The collection is the source for everything new | Decided 2026-12-21 |
+| T2 | How the existing tags map to topics and tools | As in the three P4-3 entries and §11; CivicGrid: topics Structured authoring and Technical documentation, tools DITA and Oxygen XML Editor | Decided 2026-12-21 |
+| T3 | Limit what Tailwind scans | `tailwind.config.mjs` skips `src/content/` and `src/lib/content/`, so words in entries never add CSS to the old pages | Decided 2026-12-21 |
+| T4 | Entries that need Dom's text | The three project entries in P4-3; CivicGrid, Thermal Battery, the Globe and the diagram follow when Dom sends their text | Decided 2026-12-21 |
 
 ## 14. What P4-2 and P4-5 take from this
 
