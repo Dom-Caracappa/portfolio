@@ -1,0 +1,319 @@
+// Content collection schemas (Phase 4 step P4-2).
+// The rules come from Claude/references/content-model.md; the "V" numbers
+// are its validation checklist (§12) and the "A" numbers its accessibility
+// requirements (§2). Astro's `reference()` and `image()` helpers are passed
+// in, so tests can check these schemas without running a build.
+import { z, type ZodTypeAny } from "astro/zod";
+
+export interface SchemaHelpers {
+  /** Astro's `reference(collection)`, or a stand-in in tests. */
+  reference: (collection: string) => ZodTypeAny;
+  /** Astro's `image()` from the schema context, or a stand-in in tests. */
+  image: () => ZodTypeAny;
+}
+
+// ---------------------------------------------------------------------------
+// Shared building blocks
+
+/** Lower-case letters, numbers and single hyphens, up to 60 characters (Q13, V9). */
+export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const SLUG_MAX = 60;
+
+export function isSlug(value: string): boolean {
+  return value.length <= SLUG_MAX && SLUG.test(value);
+}
+
+/**
+ * A calendar date written "YYYY-MM-DD", kept as text so it is never shifted
+ * through a time zone (Q6, V3, A14).
+ *
+ * It must be in quotes. Unquoted, the YAML parser turns 2026-12-21 into a
+ * Date before this schema sees it, and silently rolls an impossible date
+ * over (2026-02-30 becomes 2 March), so the check below could never run.
+ */
+export const plainDate = z
+  .any()
+  .superRefine((value, ctx) => {
+    const issue = (message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+    if (value instanceof Date) return issue('Put the date in quotes, for example date: "2026-12-21"');
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return issue('Use a date in quotes in the form "YYYY-MM-DD"');
+    }
+    const [y, m, d] = value.split("-").map(Number);
+    const date = new Date(Date.UTC(y, m - 1, d));
+    if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) {
+      issue(`${value} is not a real calendar date`);
+    }
+  })
+  .transform((value) => value as string);
+
+/** A BCP 47 language tag such as "en", "fr" or "es-MX" (V17, A15). */
+export const languageTag = z.string().refine((value) => {
+  try {
+    return Intl.getCanonicalLocales(value).length === 1;
+  } catch {
+    return false;
+  }
+}, "Not a valid language tag (for example en, fr or es-MX)");
+
+/** An absolute http(s) address. */
+export const webAddress = z
+  .string()
+  .url()
+  .refine((value) => /^https?:\/\//.test(value), "Use an http or https address");
+
+/** An absolute http(s) address, or a path on this site starting with "/". */
+export const siteOrWebAddress = z
+  .string()
+  .refine(
+    (value) => (value.startsWith("/") && !value.startsWith("//")) || webAddress.safeParse(value).success,
+    "Use a path on this site (starting with /) or an http or https address",
+  );
+
+const text = (max?: number) => (max ? z.string().trim().min(1).max(max) : z.string().trim().min(1));
+const textList = z.array(text());
+
+// ---------------------------------------------------------------------------
+// Value lists
+
+export const destinations = ["practice", "work", "lab", "journal"] as const;
+export const workKinds = ["case-study", "project", "publication", "research", "artifact"] as const;
+export const labStatuses = ["in-development", "dormant", "planned", "complete", "archived"] as const;
+export const journalFormats = ["essay", "research", "note"] as const;
+export const practiceKinds = ["area", "discipline", "philosophy"] as const;
+export const imageKinds = ["photo", "illustration", "diagram", "chart", "screenshot", "logo"] as const;
+/** Kinds that carry substantive information and need a text equivalent (A3, V12). */
+export const informationKinds = ["diagram", "chart", "screenshot"] as const;
+
+/** Sections a case study's body must have, in this order (Q8, V7). */
+export const caseStudySections = ["Problem", "My role", "Approach", "Work performed", "Artifact", "Outcomes"] as const;
+
+// ---------------------------------------------------------------------------
+// Schemas
+
+export function makeSchemas({ reference, image }: SchemaHelpers) {
+  /**
+   * One use of an image (§6.2): informative with alt text, or decorative
+   * with no alt at all, rendered as alt="" (A1, A2, V10).
+   */
+  const imageUse = z.discriminatedUnion("purpose", [
+    z
+      .object({
+        purpose: z.literal("informative"),
+        media: reference("media"),
+        alt: text(250),
+        caption: text().optional(),
+        showCredit: z.boolean().optional(),
+        describedInText: z.boolean().optional(),
+      })
+      .strict(),
+    z
+      .object({
+        purpose: z.literal("decorative"),
+        media: reference("media"),
+        caption: text().optional(),
+        showCredit: z.boolean().optional(),
+      })
+      .strict(),
+  ]);
+
+  /** Fields shared by practice, work, lab and journal (§4). */
+  const entryFields = {
+    title: text(120),
+    summary: text(240),
+    updated: plainDate.optional(),
+    draft: z.boolean().default(false),
+    lang: languageTag.optional(),
+    cover: imageUse.optional(),
+    figures: z.array(imageUse).optional(),
+  };
+
+  const topicList = z.array(reference("topics"));
+
+  /** `updated` may not be earlier than `date` (V3). */
+  const datesInOrder = (data: { date?: string; updated?: string }, ctx: z.RefinementCtx) => {
+    if (data.date && data.updated && data.updated < data.date) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["updated"], message: "`updated` is earlier than `date`" });
+    }
+  };
+
+  const artifact = z
+    .object({
+      label: text(),
+      href: siteOrWebAddress,
+      format: text(),
+      size: text().optional(),
+      lang: languageTag.optional(),
+    })
+    .strict()
+    .superRefine((value, ctx) => {
+      // A download says its format and size in the link text (A10).
+      if (value.format.toUpperCase() !== "HTML" && !value.size) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["size"], message: "A download needs its size, for example \"1.2 MB\"" });
+      }
+    });
+
+  const work = z
+    .object({
+      ...entryFields,
+      kind: z.enum(workKinds),
+      date: plainDate,
+      topics: topicList.min(1, "Give at least one topic"),
+      role: text().optional(),
+      context: text().optional(),
+      practice: z.array(reference("practice")).optional(),
+      tools: textList.optional(),
+      linkTo: siteOrWebAddress.optional(),
+      artifacts: z.array(artifact).optional(),
+      featured: z.boolean().default(false),
+      venue: text().optional(),
+      citation: text().optional(),
+    })
+    .strict()
+    .superRefine((data, ctx) => {
+      datesInOrder(data, ctx);
+      if (data.kind === "case-study" && !data.role) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["role"], message: "A case study needs `role` (Charter §5.2)" });
+      }
+      if (data.kind === "publication" && !data.venue) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["venue"], message: "A publication needs `venue`" });
+      }
+    });
+
+  const lab = z
+    .object({
+      ...entryFields,
+      date: plainDate,
+      topics: topicList.min(1, "Give at least one topic"),
+      status: z.enum(labStatuses),
+      works: textList,
+      planned: textList,
+      limitations: textList,
+      linkTo: siteOrWebAddress.optional(),
+      repository: webAddress.optional(),
+    })
+    .strict()
+    .superRefine((data, ctx) => {
+      datesInOrder(data, ctx);
+      // Empty only for planned work (Q12, V6).
+      if (data.status !== "planned") {
+        if (data.works.length === 0) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["works"], message: "Say what works; only a planned entry may leave this empty" });
+        }
+        if (data.limitations.length === 0) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["limitations"], message: "State the limitations; only a planned entry may leave this empty" });
+        }
+      }
+    });
+
+  const journal = z
+    .object({
+      ...entryFields,
+      date: plainDate,
+      topics: topicList.min(1, "Give at least one topic"),
+      format: z.enum(journalFormats),
+    })
+    .strict()
+    .superRefine(datesInOrder);
+
+  const practice = z
+    .object({
+      ...entryFields,
+      date: plainDate.optional(),
+      topics: topicList.optional(),
+      kind: z.enum(practiceKinds),
+      order: z.number().int().min(1),
+      competencies: textList.optional(),
+      methods: textList.optional(),
+    })
+    .strict()
+    .superRefine(datesInOrder);
+
+  const topics = z
+    .object({
+      id: z.string().refine(isSlug, "Topic ids are lower-case words joined by hyphens"),
+      label: text(),
+      destination: z.enum(destinations).optional(),
+      description: text().optional(),
+    })
+    .strict();
+
+  /** Provenance every media file shares (§6.1, Charter §7, V11). */
+  const provenance = {
+    id: z.string().refine(isSlug, "Media ids are lower-case words joined by hyphens"),
+    creator: text(),
+    ownWork: z.boolean(),
+    credit: text().optional(),
+    licence: text().optional(),
+    sourceUrl: webAddress.optional(),
+    aiGenerated: z.literal(false, {
+      errorMap: () => ({ message: "Set `aiGenerated: false`. AI-generated media can't be used (Charter §7)" }),
+    }),
+  };
+
+  const mediaPath = z.string().regex(/^\/media\/[^\s]+$/, "Put video and audio in public/media/ and give the path as /media/…");
+
+  const media = z
+    .discriminatedUnion("kind", [
+      ...imageKinds.map((kind) =>
+        z
+          .object({
+            ...provenance,
+            kind: z.literal(kind),
+            file: image(),
+            textEquivalent: text().optional(),
+          })
+          .strict(),
+      ),
+      z
+        .object({
+          ...provenance,
+          kind: z.literal("video"),
+          file: mediaPath,
+          /** A video with no sound at all needs no captions or audio description, only a transcript (1.2.1). */
+          silent: z.boolean().default(false),
+          captions: mediaPath.optional(),
+          transcript: text(),
+          audioDescription: z.union([mediaPath, z.literal("visuals-in-audio")]).optional(),
+        })
+        .strict(),
+      z
+        .object({
+          ...provenance,
+          kind: z.literal("audio"),
+          file: mediaPath,
+          transcript: text(),
+        })
+        .strict(),
+    ] as unknown as [z.ZodDiscriminatedUnionOption<"kind">, ...z.ZodDiscriminatedUnionOption<"kind">[]])
+    .superRefine((data: Record<string, unknown>, ctx) => {
+      if (data.ownWork === false) {
+        for (const field of ["credit", "licence"]) {
+          if (!data[field]) {
+            ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message: `Media that isn't your own work needs \`${field}\`` });
+          }
+        }
+      }
+      if ((informationKinds as readonly string[]).includes(data.kind as string) && !data.textEquivalent) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["textEquivalent"],
+          message: `A ${data.kind} needs \`textEquivalent\`: the information it shows, in words (A3)`,
+        });
+      }
+      if (data.kind === "video" && data.silent !== true) {
+        if (!data.captions) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["captions"], message: "A video with sound needs captions (WebVTT)" });
+        }
+        if (!data.audioDescription) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["audioDescription"],
+            message: "Give an audio-described version, or `visuals-in-audio` if the soundtrack already conveys everything shown",
+          });
+        }
+      }
+    });
+
+  return { work, lab, journal, practice, topics, media, imageUse };
+}

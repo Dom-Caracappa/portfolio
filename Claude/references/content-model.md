@@ -1,6 +1,6 @@
 # Content model specification
 
-- **Status:** draft for the owner's review. Nothing here is built. No schema, page or other code changes until Dom has reviewed and approved this specification ([assignment](../assignments/2026-12-21-phase-4-p4-1-approval.md)).
+- **Status:** approved. Dom approved the decisions in groups 1–3 as recommended on 2026-12-21; the five in group 4 (Q17, Q18, Q19, Q23, Q28) stay open. Built as Astro Content Collections in step P4-2 (`src/content.config.ts`, `src/lib/content/`).
 - **Step:** P4-1 of Phase 4 (content architecture)
 - **Date:** 2026-12-21
 - **Author:** Claude Code
@@ -216,7 +216,8 @@ Images are described in two places, because the two questions are different:
 | `textEquivalent` | Markdown | `diagram`, `chart`, `screenshot`: yes | A full text version of the information (§6.3) | Schema (present); Editorial (adequate) |
 | `captions` | path to a WebVTT file | `video` with speech or meaningful sound: yes | | Schema (present); Editorial (accurate) |
 | `transcript` | Markdown or path | `video` and `audio`: yes | | Schema (present); Editorial |
-| `audioDescription` | path, or the value `visuals-in-audio` | `video`: yes | Either a described version, or a statement that the soundtrack already conveys everything shown | Schema (present); Editorial (true) |
+| `silent` | true or false | No, default false | A video with no sound at all needs no captions or audio description, only the transcript (1.2.1). Added in P4-2 | Schema |
+| `audioDescription` | path, or the value `visuals-in-audio` | `video` with sound: yes | Either a described version, or a statement that the soundtrack already conveys everything shown | Schema (present); Editorial (true) |
 
 ### 6.2 Image uses
 
@@ -314,7 +315,7 @@ Colour may reinforce a distinction but never carries it alone (A13, WCAG 1.4.1).
 
 ### 9.1 Dates (A14)
 
-**Stored (Q6):** `YYYY-MM-DD`, with no time or time zone. The schema accepts only real calendar dates in that form. Dates are treated as calendar days, never converted through a time zone, which fixes the current bug that shows work-item dates a day early west of UTC (P4-0 §6).
+**Stored (Q6):** `YYYY-MM-DD`, with no time or time zone, **written in quotes**: `date: "2026-12-21"`. The schema accepts only real calendar dates in that form. The quotes are needed because the YAML parser turns an unquoted date into a time-zone date before the schema sees it, and silently rolls an impossible date over (`2026-02-30` becomes 2 March); the schema refuses an unquoted date with a message saying so (found in P4-2). Dates are treated as calendar days, never converted through a time zone, which fixes the current bug that shows work-item dates a day early west of UTC (P4-0 §6).
 
 **Shown (Q25):**
 - Month as a word, no abbreviations or ordinals: "December 21, 2026" (provisional default: US order, as the current site uses). Never `12/21/2026`, which reads differently in other countries.
@@ -402,7 +403,7 @@ P4-2's schema and tests implement this list. **S** schema, **A** automated, **M*
 
 ## 13. Decision register
 
-Status: **Open** (Dom's decision, recommendation given), **Provisional** (the draft uses the default shown until Dom decides), **Decided**.
+Status: **Open** (Dom's decision, recommendation given), **Provisional** (the draft uses the default shown until Dom decides), **Decided**. Dom approved every recommendation and default marked Decided on 2026-12-21, after reviewing them in four groups.
 
 ### Decided
 
@@ -414,20 +415,20 @@ Status: **Open** (Dom's decision, recommendation given), **Provisional** (the dr
 
 | # | Question | Recommendation | Status |
 |---|---|---|---|
-| Q1 | Collections | The six in §3 | Open |
-| Q2 | Markdown or MDX | Markdown now. MDX is a new dependency, to be approved on its own when a page needs components or complex tables in its body | Open |
-| Q3 | URL scheme | §10 | Open |
-| Q4 | Lifecycle states | `draft` plus published; Laboratory `status` | Open |
-| Q5 | Taxonomy | Controlled topics, at most one destination each; tools kept separate; the starting list in §5.5 | Open |
-| Q6 | Date storage | Plain `YYYY-MM-DD`, no time zone | Open |
-| Q7 | Image provenance | The `media` fields in §6.1 | Open |
-| Q8 | Case-study structure | Six required sections (§5.1) | Open |
-| Q9 | Who writes content | Dom. Claude moves existing text unchanged and writes nothing in Dom's voice | Open |
-| Q10 | Drafts in a public repository | Unfinished writing stays out of the repository until it may be read | Open |
-| Q11 | External-only entries | Allowed, with `linkTo` and no body | Open |
-| Q12 | Laboratory honesty fields | `works`, `planned`, `limitations` required (§5.2) | Open |
-| Q13 | Slugs | §10 | Open |
-| Q14 | Work → Practice links | Optional until Practice entries exist, then required for case studies | Open |
+| Q1 | Collections | The six in §3 | Decided 2026-12-21 |
+| Q2 | Markdown or MDX | Markdown now. MDX is a new dependency, to be approved on its own when a page needs components or complex tables in its body | Decided 2026-12-21 |
+| Q3 | URL scheme | §10 | Decided 2026-12-21 |
+| Q4 | Lifecycle states | `draft` plus published; Laboratory `status` | Decided 2026-12-21 |
+| Q5 | Taxonomy | Controlled topics, at most one destination each; tools kept separate; the starting list in §5.5 | Decided 2026-12-21 |
+| Q6 | Date storage | Plain `YYYY-MM-DD`, no time zone | Decided 2026-12-21 |
+| Q7 | Image provenance | The `media` fields in §6.1 | Decided 2026-12-21 |
+| Q8 | Case-study structure | Six required sections (§5.1) | Decided 2026-12-21 |
+| Q9 | Who writes content | Dom. Claude moves existing text unchanged and writes nothing in Dom's voice | Decided 2026-12-21 |
+| Q10 | Drafts in a public repository | Unfinished writing stays out of the repository until it may be read | Decided 2026-12-21 |
+| Q11 | External-only entries | Allowed, with `linkTo` and no body | Decided 2026-12-21 |
+| Q12 | Laboratory honesty fields | `works`, `planned`, `limitations` required (§5.2) | Decided 2026-12-21 |
+| Q13 | Slugs | §10 | Decided 2026-12-21 |
+| Q14 | Work → Practice links | Optional until Practice entries exist, then required for case studies | Decided 2026-12-21 |
 
 ### From the P4-0 inventory
 
@@ -435,41 +436,43 @@ The numbers in brackets are the questions in [P4-0 §7](../reports/2026-12-21-ph
 
 | # | Question | Provisional default | Status |
 |---|---|---|---|
-| Q15 | (1) Thermal Battery PDF: supply it, or remove the link? | The entry has no download until the PDF is supplied. The current page is unchanged | Provisional |
-| Q16 | (2) Docs-as-Code page: finish it, or let the GitHub Pages site be the entry? | One `work` entry, `linkTo` the GitHub Pages address already in `workItems.json` | Provisional |
+| Q15 | (1) Thermal Battery PDF: supply it, or remove the link? | The entry has no download until the PDF is supplied. The current page is unchanged | Decided 2026-12-21 |
+| Q16 | (2) Docs-as-Code page: finish it, or let the GitHub Pages site be the entry? | One `work` entry, `linkTo` the GitHub Pages address already in `workItems.json` | Decided 2026-12-21 |
 | Q17 | (3) Is the contact form live? | No default needed: it isn't content. Stays open for Phase 6 | Open |
 | Q18 | (4) Keep the PowerPoint file? | No default needed: untouched | Open |
 | Q19 | (5) Keep `.history/`; stop committing new snapshots? | Kept untouched | Open |
-| Q20 | (6) FastAPI and Pi-Hole: Work, Laboratory, or neither? | `work`, kind `project` | Provisional |
-| Q21 | (7) External project docs: stay external, or move here? | Stay external, linked with `linkTo` | Provisional |
-| Q22 | (8) The existing About and introduction text | Not a collection entry. It stays where it is until the About page is built in Phase 6, then carries over unless Dom rewrites it | Provisional |
+| Q20 | (6) FastAPI and Pi-Hole: Work, Laboratory, or neither? | `work`, kind `project` | Decided 2026-12-21 |
+| Q21 | (7) External project docs: stay external, or move here? | Stay external, linked with `linkTo` | Decided 2026-12-21 |
+| Q22 | (8) The existing About and introduction text | Not a collection entry. It stays where it is until the About page is built in Phase 6, then carries over unless Dom rewrites it | Decided 2026-12-21 |
 | Q23 | (9) Material outside the repository (Rondo, publications, research, QUIRE, Practice) | The model covers all the Charter's types whether or not material exists; fields can be adjusted when it arrives | Provisional |
-| Q24 | (10) CivicGrid source: compiled output only? | Yes. The WebHelp editions are `artifacts` of the case study | Provisional |
+| Q24 | (10) CivicGrid source: compiled output only? | Yes. The WebHelp editions are `artifacts` of the case study | Decided 2026-12-21 |
 
 ### Raised while drafting
 
 | # | Question | Recommendation or default | Status |
 |---|---|---|---|
-| Q25 | Date display format | "December 21, 2026" (US order, month as a word) | Provisional |
-| Q26 | Site language tag | `en`, as now. (`en-US` is the alternative if US spelling should be declared) | Provisional |
-| Q27 | Where text equivalents for diagrams appear | In the page after the figure, or in a "Text description" disclosure directly after it (§6.3) | Open |
+| Q25 | Date display format | "December 21, 2026" (US order, month as a word) | Decided 2026-12-21 |
+| Q26 | Site language tag | `en`, as now. (`en-US` is the alternative if US spelling should be declared) | Decided 2026-12-21 |
+| Q27 | Where text equivalents for diagrams appear | In the page after the figure, or in a "Text description" disclosure directly after it (§6.3) | Decided 2026-12-21 |
 | Q28 | Video and audio hosting | Self-hosted files, or a third-party player only if it shows the site's captions and doesn't autoplay | Open; not needed until media exists |
-| Q29 | The Wireframe Globe's Laboratory status and lists | `dormant`; `works`, `planned` and `limitations` for Dom to write | Provisional |
-| Q30 | Topics versus tools | Two vocabularies, as in §5.5 | Open |
+| Q29 | The Wireframe Globe's Laboratory status and lists | `dormant`; `works`, `planned` and `limitations` for Dom to write | Decided 2026-12-21 |
+| Q30 | Topics versus tools | Two vocabularies, as in §5.5 | Decided 2026-12-21 |
 
 ## 14. What P4-2 and P4-5 take from this
 
-**P4-2 (schemas), after Dom approves this specification:**
-- `src/content.config.ts` with the six collections and the schema rules marked **S** in §12.
-- A content check for the rules marked **A** that read Markdown (V7, V14–V16), without a new dependency. P4-2 will propose how.
-- Tests with valid and invalid sample entries kept inside the test folder, so no sample is published.
-- No pages and no changes to existing pages.
+**P4-2 (schemas), as built:**
+- `src/lib/content/schemas.ts`: the Zod schemas for the six collections, carrying the rules marked **S** in §12. They are written once and take Astro's `reference()` and `image()` as inputs, so tests can check them without a build.
+- `src/content.config.ts`: the six collections. Entry ids come from file names and a name that isn't a valid slug stops the build (V9). Every reference is checked against the entries that exist (V4), because Astro 5.6 doesn't check references until a page looks one up.
+- `src/content/topics.yaml`: the twelve approved topics (Q5). `src/content/media.yaml`: empty until media details are confirmed.
+- `src/lib/content/markdown-checks.mjs`: the body checks V7, V8, V14 and V15, run while Astro loads each entry, plus V16 as a warning. Astro only logs errors raised while loading entries, so an integration registered in `astro.config.mjs` fails `astro build` at the end if any were found.
+- `tests/content-schema.spec.ts` and `tests/content-markdown.spec.ts`: valid and invalid samples for each rule, kept in the test folder so none is published.
+- No pages, no changes to existing pages, no new dependencies.
 
 **P4-5 (authoring guide):** must explain every requirement in §2 in practical terms. At least:
 - **Images:** deciding between informative and decorative, with examples; writing alt text; when a text equivalent is needed and how to write one for a diagram, a chart and a screenshot; captions and credits.
 - **Video and audio:** captions, transcripts and audio description, and how to check them.
 - **Structure:** headings, link text, lists and tables, each with a right and a wrong example.
 - **Statuses:** how to fill in `works`, `planned` and `limitations` honestly.
-- **Dates and language:** how to write dates, when to set `lang`, how to mark a foreign phrase.
+- **Dates and language:** how to write dates (in quotes, and why), when to set `lang`, how to mark a foreign phrase.
 - **Checklist:** a short pre-publication checklist covering every **E** rule in §12.
 - **Templates:** one per collection, with every required field.
