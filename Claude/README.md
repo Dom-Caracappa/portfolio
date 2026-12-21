@@ -110,6 +110,7 @@ Every report and reference says who verified each fact:
 - [Governance revision and E6 brief](assignments/2026-12-19-governance-revision-and-e6-brief.md) (one item redacted)
 - [Phase 3 Assignment 01: design system](assignments/2026-12-20-phase-3-assignment-01.md)
 - [Phase 3 decisions D1–D9 and acceptance requirements AR1–AR3](assignments/2026-12-20-phase-3-d1-d9-decisions.md)
+- [P4-1 approval, with accessibility requirements](assignments/2026-12-21-phase-4-p4-1-approval.md)
 
 ### Reports
 - [Phase 0 technical reconnaissance](reports/2026-12-18-phase-0-reconnaissance-report.md)
@@ -128,6 +129,7 @@ Every report and reference says who verified each fact:
 - [Production environment](references/production-environment.md)
 - [Design system specification (as built)](references/design-system-specification.md)
 - [Design system components (as built)](references/design-system-components.md)
+- [Content model specification](references/content-model.md) (draft for review)
 
 ## Adding records
 
