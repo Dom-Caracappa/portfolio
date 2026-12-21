@@ -65,8 +65,8 @@ for (const width of [390, 1440]) {
       const a = targets.nth(i);
       await a.focus();
       await page.keyboard.press("Shift");
-      // Measure the link and the footer in one step: global.css still scrolls
-      // smoothly, so separate reads could land at different scroll positions.
+      // Measure the link and the footer in one step, so both reads come from the
+      // same scroll position even where smooth scrolling is on.
       const m = await a.evaluate((e) => {
         const c = getComputedStyle(e);
         const f = e.closest("footer")!.getBoundingClientRect();
