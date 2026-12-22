@@ -1,6 +1,6 @@
 # Workbench screens: patterns the design system doesn't cover yet
 
-- **Status:** proposal for Dom's approval. Dom approved the list of six screens on 2026-12-22 (architecture H7). Nothing here is built until Dom approves these patterns. Where Dom changes one, this document is changed first.
+- **Status:** approved. Dom approved the list of six screens (architecture H7) and the patterns S1–S11 on 2026-12-22. Where Dom changes one later, this document is changed first.
 - **Step:** P5-3c of Phase 5 (authoring workbench)
 - **Date:** 2026-12-22
 - **Author:** Claude Code
@@ -87,7 +87,7 @@ A list. Each item has the file's path in the code style and its change as a word
 
 A block in the code style (`--font-mono`, 0.9em), inside a Frame with an ink border, the same as code samples on the site. There is no window frame or terminal styling. A secondary Button, "Copy commands", follows the block; a polite live region says "Copied". The workbench never runs the commands (R23).
 
-## 3. What Dom is asked to approve
+## 3. What Dom approved
 
 1. The two patterns that use existing colours in a new place: S1 (yellow for unfinished, the pink inset strip for errors, no colour for a pass) and S2 (a yellow inset strip and a circle mark for warnings).
 2. Native form controls (S4, S5, S6, S9) in place of custom ones.
