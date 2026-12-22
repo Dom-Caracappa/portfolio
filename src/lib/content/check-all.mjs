@@ -1,0 +1,303 @@
+// Check every content entry at once (Phase 5 step P5-3a; workbench
+// architecture §5.2, requirements R2 and R13–R16).
+//
+// The build stops at the first entry whose fields fail, and only checks
+// bodies once every entry's fields pass (friction log C1, C4). This module
+// reads every file in src/content/ and applies the same rules as the build
+// in one pass: the schemas (src/lib/content/schemas.ts), that references and
+// images exist, unique YAML ids (ids.ts), file names as slugs, and the
+// Markdown checks (markdown-checks.mjs). It returns every problem with its
+// file, field and line, so `pnpm content:check` and, later, the workbench
+// can show them all together.
+//
+// It needs nothing beyond what Astro already installs: js-yaml and
+// @astrojs/markdown-remark, the parsers Astro itself uses. It runs under
+// Node with type stripping (for schemas.ts), under Vite and in the tests.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join, relative, resolve } from "node:path";
+import { z } from "astro/zod";
+import { duplicateIds, yamlItemIds } from "./ids.ts";
+import { checkTree, PLACEHOLDER } from "./markdown-checks.mjs";
+import { isSlug, makeSchemas, SLUG_MAX } from "./schemas.ts";
+
+const fromAstro = createRequire(createRequire(import.meta.url).resolve("astro/package.json"));
+const yaml = fromAstro("js-yaml");
+const { createMarkdownProcessor } = await import(fromAstro.resolve("@astrojs/markdown-remark"));
+
+/** Collections that are folders of Markdown files. */
+export const MARKDOWN_COLLECTIONS = ["practice", "work", "lab", "journal"];
+/** Collections stored as one YAML list each. Kept in step with src/content.config.ts. */
+export const DATA_COLLECTIONS = { topics: "topics.yaml", media: "media.yaml" };
+
+/**
+ * @typedef {object} Problem
+ * @property {"error" | "warning"} severity
+ * @property {string} file    path from the project root, such as src/content/work/civicgrid-500.md
+ * @property {string} [entry] the entry's id
+ * @property {string} [field] the field, such as "title" or "works.0"
+ * @property {number} [line]  1-based line in the file, where it is known
+ * @property {string} message what is wrong and what to do, in plain words
+ */
+
+/** Split a Markdown file into its front matter and body, as the tests do. */
+function splitFrontmatter(source) {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(source);
+  if (!match) return { frontmatterText: "", body: source, bodyLine: 1, hasFrontmatter: false };
+  const bodyLine = match[1].split("\n").length + 3;
+  return { frontmatterText: match[1], body: match[2], bodyLine, hasFrontmatter: true };
+}
+
+/**
+ * The 1-based line of a front-matter field, counting from `offset`. For an
+ * item of a list written one item per line ("works:" then "  - …"), the
+ * item's own line.
+ */
+function fieldLine(text, path, offset) {
+  const [key, index] = path;
+  if (typeof key !== "string") return undefined;
+  const lines = text.split("\n");
+  const at = lines.findIndex((line) => line.startsWith(`${key}:`));
+  if (at === -1) return undefined;
+  if (typeof index === "number") {
+    let item = -1;
+    for (let i = at + 1; i < lines.length && !/^\S/.test(lines[i]); i++) {
+      if (/^\s+-\s/.test(lines[i]) && ++item === index) return i + offset;
+    }
+  }
+  return at + offset;
+}
+
+/** The 1-based line of the YAML list item whose id is `id`. */
+function itemLine(text, id) {
+  const lines = text.split("\n");
+  const pattern = new RegExp(`^-\\s+id:\\s*["']?${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']?\\s*(#.*)?$`);
+  const at = lines.findIndex((line) => pattern.test(line));
+  return at === -1 ? undefined : at + 1;
+}
+
+/** The 1-based line of `key:` inside the YAML list item that starts on `start`. */
+function fieldLineInItem(text, start, key) {
+  const lines = text.split("\n");
+  for (let i = start; i < lines.length; i++) {
+    if (/^-\s/.test(lines[i])) break;
+    if (new RegExp(`^\\s+${key}:`).test(lines[i])) return i + 1;
+  }
+  return start;
+}
+
+/** The value at an issue's path in the entry, if there is one. */
+function valueAt(data, path) {
+  return path.reduce((value, key) => (value == null ? undefined : value[key]), data);
+}
+
+/**
+ * The message for one schema issue, naming its field once. Some messages
+ * already start with the field in backticks (the placeholder check, P5-0);
+ * the rest get it in front. A placeholder left in a field that isn't text,
+ * such as a date or true-or-false, otherwise fails as the wrong type, so
+ * the message says it is a placeholder (friction log C2, C3).
+ */
+function issueMessage(issue, data) {
+  const field = issue.path.join(".");
+  if (!field || issue.message.startsWith(`\`${field}\``)) return issue.message;
+  const value = valueAt(data, issue.path);
+  const placeholder = typeof value === "string" ? PLACEHOLDER.exec(value) : null;
+  if (placeholder) return `\`${field}\` still holds the placeholder ${placeholder[0]}. Replace it with your text`;
+  return `${field}: ${issue.message}`;
+}
+
+/** Curly quotes and dashes back to the plain characters an author types. */
+const plain = (text) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/–/g, "--").replace(/—/g, "---");
+
+/**
+ * Body messages quote placeholders as Markdown renders them, with curly
+ * apostrophes, which can't be found in the file (C6). Quote each one as
+ * written instead, and give the line it is on.
+ */
+function asWritten(message, body, bodyLine) {
+  const quoted = PLACEHOLDER.exec(message);
+  if (!quoted) return { message };
+  const lines = body.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    for (const match of lines[i].matchAll(new RegExp(PLACEHOLDER, "g"))) {
+      if (plain(match[0]) === plain(quoted[0])) {
+        return { message: message.replace(quoted[0], match[0]), line: bodyLine + i };
+      }
+    }
+  }
+  return { message };
+}
+
+/** The ids that exist in each collection, read from the files. */
+function existingIds(contentDir) {
+  const ids = {};
+  for (const collection of MARKDOWN_COLLECTIONS) {
+    const folder = join(contentDir, collection);
+    ids[collection] = new Set(
+      existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith(".md")).map((name) => name.slice(0, -3)) : [],
+    );
+  }
+  for (const [collection, fileName] of Object.entries(DATA_COLLECTIONS)) {
+    const path = join(contentDir, fileName);
+    ids[collection] = new Set(existsSync(path) ? yamlItemIds(readFileSync(path, "utf8")) : []);
+  }
+  return ids;
+}
+
+/** Schemas whose references and images are checked against the files, for an entry in `entryDir`. */
+function schemasFor(ids, entryDir) {
+  return makeSchemas({
+    reference: (collection) =>
+      z.string().superRefine((id, ctx) => {
+        if (!ids[collection]?.has(id)) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, message: `There is no "${id}" in ${collection}` });
+        }
+      }),
+    image: () =>
+      z.string().superRefine((path, ctx) => {
+        if (!existsSync(resolve(entryDir, path))) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, message: `There is no image file at ${path}` });
+        }
+      }),
+  });
+}
+
+/** The Markdown tree Astro produces for a body. */
+async function treeOf(processor, captured, body) {
+  await processor.render(body);
+  return captured.tree;
+}
+
+/**
+ * Check every entry under `root`/src/content/.
+ * @param {string} [root] the project root; the current folder by default
+ * @returns {Promise<Problem[]>} every problem, errors and warnings, in file order
+ */
+export async function checkAll(root = process.cwd()) {
+  const contentDir = join(root, "src", "content");
+  const problems = [];
+  const add = (problem) => problems.push({ ...problem, file: relative(root, problem.file) });
+  const ids = existingIds(contentDir);
+
+  const captured = { tree: undefined };
+  const processor = await createMarkdownProcessor({
+    remarkPlugins: [() => (tree) => void (captured.tree = tree)],
+    syntaxHighlight: false,
+  });
+
+  // Markdown collections.
+  for (const collection of MARKDOWN_COLLECTIONS) {
+    const folder = join(contentDir, collection);
+    if (!existsSync(folder)) continue;
+    for (const name of readdirSync(folder).sort()) {
+      if (!name.endsWith(".md")) continue;
+      const file = join(folder, name);
+      const entry = name.slice(0, -3);
+      const source = readFileSync(file, "utf8");
+
+      if (!isSlug(entry)) {
+        add({
+          severity: "error",
+          file,
+          entry,
+          message: `The file name must be lower-case words joined by hyphens, up to ${SLUG_MAX} characters (for example civicgrid-500.md).`,
+        });
+      }
+
+      const { frontmatterText, body, bodyLine, hasFrontmatter } = splitFrontmatter(source);
+      let frontmatter = {};
+      if (!hasFrontmatter) {
+        add({ severity: "error", file, entry, line: 1, message: "The file has no front matter. Start it with a line of three hyphens (---), as the templates do." });
+      } else {
+        try {
+          frontmatter = yaml.load(frontmatterText) ?? {};
+        } catch (error) {
+          const line = typeof error.mark?.line === "number" ? error.mark.line + 2 : undefined;
+          add({ severity: "error", file, entry, line, message: `The front matter isn't valid YAML: ${error.reason ?? error.message}.` });
+          continue;
+        }
+      }
+
+      const schema = schemasFor(ids, folder)[collection];
+      const result = schema.safeParse(frontmatter);
+      if (!result.success) {
+        for (const issue of result.error.issues) {
+          add({
+            severity: "error",
+            file,
+            entry,
+            field: issue.path.join(".") || undefined,
+            line: fieldLine(frontmatterText, issue.path, 2),
+            message: issueMessage(issue, frontmatter),
+          });
+        }
+      }
+
+      const tree = await treeOf(processor, captured, body);
+      const { errors, warnings } = checkTree(tree, { collection, frontmatter });
+      for (const message of errors) {
+        const written = asWritten(message, body, bodyLine);
+        add({ severity: "error", file, entry, line: written.line ?? (body.trim() ? bodyLine : undefined), message: written.message });
+      }
+      for (const message of warnings) add({ severity: "warning", file, entry, line: bodyLine, message });
+    }
+  }
+
+  // YAML collections.
+  for (const [collection, fileName] of Object.entries(DATA_COLLECTIONS)) {
+    const file = join(contentDir, fileName);
+    if (!existsSync(file)) continue;
+    const text = readFileSync(file, "utf8");
+
+    for (const id of duplicateIds(yamlItemIds(text))) {
+      add({
+        severity: "error",
+        file,
+        entry: id,
+        line: itemLine(text, id),
+        message: `"${id}" is used as the id of more than one item. Each id must be unique (V9).`,
+      });
+    }
+
+    let items;
+    try {
+      items = yaml.load(text) ?? [];
+    } catch (error) {
+      const line = typeof error.mark?.line === "number" ? error.mark.line + 1 : undefined;
+      add({ severity: "error", file, line, message: `The file isn't valid YAML: ${error.reason ?? error.message}.` });
+      continue;
+    }
+    if (!Array.isArray(items)) {
+      add({ severity: "error", file, line: 1, message: "The file must be a list of items, each starting with \"- id:\"." });
+      continue;
+    }
+
+    const schema = schemasFor(ids, dirname(file))[collection];
+    for (const item of items) {
+      const id = typeof item?.id === "string" ? item.id : undefined;
+      const result = schema.safeParse(item);
+      if (result.success) continue;
+      const start = id ? itemLine(text, id) : undefined;
+      for (const issue of result.error.issues) {
+        const top = issue.path[0];
+        add({
+          severity: "error",
+          file,
+          entry: id,
+          field: issue.path.join(".") || undefined,
+          line: start && typeof top === "string" ? fieldLineInItem(text, start, top) : start,
+          message: issueMessage(issue, item),
+        });
+      }
+    }
+  }
+
+  return problems;
+}
+
+/** One problem as a line of text: "file:line  entry  message". */
+export function formatProblem(problem) {
+  const where = problem.line ? `${problem.file}:${problem.line}` : problem.file;
+  return `${where}  ${problem.severity === "warning" ? "warning: " : ""}${problem.message}`;
+}

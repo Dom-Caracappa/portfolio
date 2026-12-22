@@ -10,6 +10,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "content:check": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/content-check.mjs",
     "astro": "astro",
     "test": "playwright test",
     "test:visual": "playwright test tests/visual.spec.ts",

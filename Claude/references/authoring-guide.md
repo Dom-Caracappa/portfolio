@@ -49,7 +49,7 @@ The entry pages themselves are built in Phase 6. Until then, entries are checked
 3. **Replace every `<<placeholder>>`.** Any placeholder left in a field or in the body fails the build, and the message names it. Placeholders shown inside code, such as a code sample about templates, are allowed.
 4. **Delete the optional fields you don't use**, and remove the `#` from any commented-out field you want.
 5. **Write the body** below the closing `---`, starting any headings at `##`.
-6. **Check it:** run `pnpm build`. If it fails, [section 10](#10-when-the-build-fails) explains the messages.
+6. **Check it:** run `pnpm content:check`. It lists every problem in every entry at once, each with its file, line and field, and takes a few seconds. Then run `pnpm build`, which must pass before you publish. If either fails, [section 10](#10-when-the-build-fails) explains the messages.
 7. **Go through the [checklist](#11-before-you-publish-checklist).** The build can't judge whether alt text is meaningful or a link is clear; the checklist covers what only a person can check.
 
 ## 3. Fields every entry has
@@ -286,7 +286,7 @@ The site shows dates with the month as a word ("December 21, 2026"), the same fo
 
 ## 10. When the build fails
 
-Run `pnpm build`. The message names the file and the field. The common ones:
+Run `pnpm content:check` to see every problem at once, with its line. `pnpm build` stops at the first entry with a problem, and its messages don't always name the field. The messages below are the build's; `pnpm content:check` gives the same problems, and says when a field still holds a placeholder. The common ones:
 
 | Message says | What to do |
 |---|---|
