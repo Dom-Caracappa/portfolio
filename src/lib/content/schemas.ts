@@ -100,6 +100,50 @@ export const informationKinds = ["diagram", "chart", "screenshot"] as const;
 export const caseStudySections = ["Problem", "My role", "Approach", "Work performed", "Artifact", "Outcomes"] as const;
 
 // ---------------------------------------------------------------------------
+// Drafts (workbench architecture H4, approved by Dom on 2026-12-22)
+//
+// A draft is still being written. It may hold <<placeholders>> and leave
+// required fields out, so a copied template can be committed and merged
+// without breaking the build (friction log C14). Every other rule still
+// applies: unknown fields, wrong values that aren't placeholders, and
+// aiGenerated: true all fail. A draft isn't built. Once `draft` is false,
+// every rule applies in full, as before.
+
+/** The value at a path in an entry. */
+function valueAt(data: unknown, path: (string | number)[]): unknown {
+  return path.reduce<unknown>((value, key) => (value == null ? undefined : (value as Record<string | number, unknown>)[key]), data);
+}
+
+/**
+ * Whether a schema issue is only unfinished work: a field left out or
+ * empty, a value that is still a placeholder, or a use of a draft media
+ * item. Anything else is a real mistake, even in a draft.
+ */
+export function isUnfinished(issue: z.ZodIssue, entry: unknown): boolean {
+  const value = valueAt(entry, issue.path);
+  if (value === undefined || value === "" || (Array.isArray(value) && value.length === 0)) return true;
+  if (typeof value === "string" && PLACEHOLDER.test(value)) return true;
+  return issue.message.includes("is a draft");
+}
+
+/** Whether an entry is marked as a draft. */
+export const isDraft = (entry: unknown): boolean =>
+  typeof entry === "object" && entry !== null && (entry as { draft?: unknown }).draft === true;
+
+/** A schema that lets a draft's unfinished fields through, and applies every other rule. */
+function draftAware(schema: ZodTypeAny): ZodTypeAny {
+  return z.unknown().transform((value, ctx) => {
+    const result = schema.safeParse(value);
+    if (result.success) return result.data;
+    const draft = isDraft(value);
+    const problems = result.error.issues.filter((issue) => !(draft && isUnfinished(issue, value)));
+    if (problems.length === 0) return value;
+    for (const issue of problems) ctx.addIssue(issue as z.IssueData);
+    return z.NEVER;
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Schemas
 
 export function makeSchemas({ reference, image }: SchemaHelpers) {
@@ -252,6 +296,8 @@ export function makeSchemas({ reference, image }: SchemaHelpers) {
   /** Provenance every media file shares (§6.1, Charter §7, V11). */
   const provenance = {
     id: z.string().refine(isSlug, "Media ids are lower-case words joined by hyphens"),
+    /** A media item still being written (H4). A page can't use it until it is finished (R12). */
+    draft: z.boolean().default(false),
     creator: text(),
     ownWork: z.boolean(),
     credit: text().optional(),
@@ -329,5 +375,17 @@ export function makeSchemas({ reference, image }: SchemaHelpers) {
       }
     });
 
-  return { work, lab, journal, practice, topics, media, imageUse };
+  /** Every rule in full, whatever `draft` says. The content tests and `pnpm content:check` use these to list a draft's unfinished fields. */
+  const strict = { work, lab, journal, practice, topics, media };
+
+  return {
+    work: draftAware(work),
+    lab: draftAware(lab),
+    journal: draftAware(journal),
+    practice: draftAware(practice),
+    topics,
+    media: draftAware(media),
+    imageUse,
+    strict,
+  };
 }

@@ -2,12 +2,15 @@
 # the [] that is there while the list is empty). Keep `id` as the first
 # line of each item. Delete the examples you don't need.
 # Images go in src/assets/; video and audio in public/media/.
+# Each item starts as a draft: no page can use it, and it may keep
+# <<placeholders>> while you write. Set draft to false when it is finished (H4).
 # Replace every <<placeholder>>. The authoring guide explains each field:
 # Claude/references/authoring-guide.md
 
 # A photo or illustration that is your own work.
 - id: "<<photo-id>>"
   kind: photo
+  draft: true
   file: "../assets/<<file-name.jpg>>"
   creator: "<<Who made it>>"
   ownWork: true
@@ -17,6 +20,7 @@
 # it shows, in words. Someone else's work needs credit and licence.
 - id: "<<diagram-id>>"
   kind: diagram
+  draft: true
   file: "../assets/<<file-name.svg>>"
   creator: "<<Who made it>>"
   ownWork: false
@@ -31,6 +35,7 @@
 # A video with no sound at all: set silent: true and keep only the transcript.
 - id: "<<video-id>>"
   kind: video
+  draft: true
   file: "/media/<<file-name.mp4>>"
   creator: "<<Who made it>>"
   ownWork: true
@@ -42,6 +47,7 @@
 # Audio needs a transcript.
 - id: "<<audio-id>>"
   kind: audio
+  draft: true
   file: "/media/<<file-name.mp3>>"
   creator: "<<Who made it>>"
   ownWork: true

@@ -12,10 +12,13 @@ kind: "<<project, publication, research or artifact>>"
 date: "<<YYYY-MM-DD, in quotes>>"
 topics: ["<<topic-id from src/content/topics.yaml>>"]
 
+# A draft isn't built, and may keep <<placeholders>> while you write.
+# Set this to false when every placeholder is replaced (H4).
+draft: true
+
 # Optional. Delete what you don't need.
 tools: ["<<A tool or format, as plain text>>"]
 featured: false
-draft: false
 
 # Optional, commented out. Remove the # to use one.
 # linkTo: https://example.org/   (the content lives elsewhere; then delete everything below the closing ---)

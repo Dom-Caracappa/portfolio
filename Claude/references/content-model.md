@@ -104,7 +104,7 @@ These apply to `practice`, `work`, `lab` and `journal`.
 | `date` | date | `work`, `lab`, `journal` | `YYYY-MM-DD` (§9) | Schema |
 | `updated` | date | No | `YYYY-MM-DD`; not earlier than `date` | Schema |
 | `topics` | list of topic references | `work`, `lab`, `journal`: at least one | Every topic must exist in `topics` (Q5) | Schema |
-| `draft` | true or false | No, default false | A draft isn't built; it is still public in the repository (Q10) | Schema |
+| `draft` | true or false | No, default false | A draft isn't built; it is still public in the repository (Q10). A draft may keep `<<placeholders>>` and leave required fields out; every other rule still applies (H4, P5-3b). Templates start with `draft: true` | Schema |
 | `lang` | language tag | No | BCP 47 tag, such as `fr` or `es-MX`. Set only when the whole entry isn't in the site's language (§9.2) | Schema (format) |
 | `cover` | image use (§6.2) | No | Shown on cards and at the top of the entry | Schema |
 
@@ -212,6 +212,7 @@ Images are described in two places, because the two questions are different:
 | `credit` | text | When `ownWork` is false | As it should appear | Schema |
 | `licence` | text | When `ownWork` is false | Licence name, and link if there is one | Schema |
 | `sourceUrl` | URL | No | Where it came from | Schema (format) |
+| `draft` | true or false | No, default false | A media item still being written. It may keep placeholders and leave required fields out (H4), and no published entry can use it (R12). `aiGenerated: true` is refused even in a draft | Schema |
 | `aiGenerated` | must be `false` | Yes | A declaration that the file isn't AI-generated (Charter §7). Any other value fails the build | Schema; Editorial (true) |
 | `textEquivalent` | Markdown | `diagram`, `chart`, `screenshot`: yes | A full text version of the information (§6.3) | Schema (present); Editorial (adequate) |
 | `captions` | path to a WebVTT file | `video` with speech or meaningful sound: yes | | Schema (present); Editorial (accurate) |
@@ -335,6 +336,7 @@ Colour may reinforce a distinction but never carries it alone (A13, WCAG 1.4.1).
 
 **Lifecycle (Q4):**
 - An entry is published unless `draft: true`. Drafts aren't built.
+- **Unfinished drafts (H4, P5-3b):** in a draft, a field may still hold a `<<placeholder>>` or be left out, and the body may keep placeholders and leave case-study sections out (W3 and V7 become warnings). Every other rule applies to drafts too: unknown fields, wrong values that aren't placeholders, broken headings, vague links, typed bullets and `aiGenerated: true` all fail. Once `draft` is false, every rule applies in full. `pnpm content:check` lists what a draft still lacks.
 - Laboratory entries also carry a `status`, which describes the work, not the entry.
 - **Drafts and the public repository (Q10):** a draft isn't on the site, but anyone can read it on GitHub. The recommendation is that unfinished writing stays out of the repository until it is fine to be read, and `draft` is used only for entries that are fine to be seen in progress.
 
@@ -484,7 +486,7 @@ The numbers in brackets are the questions in [P4-0 §7](../reports/2026-12-21-ph
 |---|---|---|---|
 | W1 | Where the authoring guide lives | `Claude/references/authoring-guide.md`, with a short `src/content/README.md` pointing to it | Decided 2026-12-21 |
 | W2 | Where the templates live | `Claude/templates/content/`, outside `src/`, so they're never loaded, published or scanned by Tailwind | Decided 2026-12-21 |
-| W3 | Placeholders | Marked `<<like this>>`. A template copied without editing fails the build; filled in, it passes. A test checks both. Since P5-0, any placeholder left in a field or the body fails the build | Decided 2026-12-21 |
+| W3 | Placeholders | Marked `<<like this>>`. A template copied without editing fails the build; filled in, it passes. A test checks both. Since P5-0, any placeholder left in a field or the body fails the build. Since P5-3b, a draft may keep them (H4), and templates start as drafts | Decided 2026-12-21 |
 | W4 | Examples in the guide | Generic and labelled as examples, never text about real work (Q9) | Decided 2026-12-21 |
 | W5 | The guide's checklist | Covers the editorial rules; screen-reader, keyboard and zoom checks (V22) belong to the Phase 6 page templates | Decided 2026-12-21 |
 
@@ -503,6 +505,14 @@ The numbers in brackets are the questions in [P4-0 §7](../reports/2026-12-21-ph
 - JournalLead and JournalEntry take a topic id. The two gallery pages use real topics (U1–U4).
 - `tests/topic-chips.spec.ts`: every topic chip on the gallery pages matches the list in label and colour.
 - Only the two gallery pages change. Every other built file is the same as before.
+
+**P5-3b (unfinished drafts), as built:** workbench architecture decision H4, approved by Dom on 2026-12-22.
+- `src/lib/content/schemas.ts`: the work, lab, journal, practice and media schemas let a draft's unfinished fields through (`isUnfinished`) and apply every other rule. `schemas.strict` applies every rule regardless, for listing what a draft lacks.
+- Media items have a `draft` field. A published entry that uses a draft media item fails the build (`src/content.config.ts`, `src/lib/content/ids.ts`).
+- `src/lib/content/markdown-checks.mjs`: W3 and V7 are warnings in a draft, and the build names each draft.
+- `pnpm content:check` lists a draft's unfinished fields as warnings, at their lines.
+- Every template starts with `draft: true`.
+- The T4 entries hold `<<placeholders>>` again, as drafts, in place of the Lorem ipsum and `FILLER` markers, and the diagram's media entry is back, as a draft.
 
 **P5-0 (audit fixes), as built:** the fixes for [Phase 4 audit](../reports/2026-12-21-phase-4-audit.md) findings G1–G4, approved with the Phase 5 plan (Y5).
 - **G1:** a repeated id in `topics.yaml` or `media.yaml` stops the build (V9). `src/lib/content/ids.ts`, used by `src/content.config.ts`.

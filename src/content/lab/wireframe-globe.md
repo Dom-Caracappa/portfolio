@@ -1,22 +1,20 @@
 ---
 # Prepared for P5-1 by Claude from src/components/Globe.tsx and the design-system exhibit.
-# Lines marked FILLER hold Lorem ipsum or stand-ins until Dom writes them (Dom, 2026-12-22).
-# draft: true keeps the entry off the site until then.
+# Dom: replace each <<placeholder>>, then set draft to false. While draft is true
+# the entry isn't built, and `pnpm content:check` lists what is unfinished (H4).
 # Status is dormant (Q29). Globe.tsx was added to the repository on 2025-04-06.
 title: Wireframe Globe
-summary: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor."  # FILLER (P5-1): replace with Dom's text
-date: "2025-04-06"  # FILLER (P5-1): the date Globe.tsx was added
-topics: [human-centered-engineering]  # FILLER (P5-1): provisional topic
+summary: "<<One or two sentences, up to 240 characters>>"
+date: "<<YYYY-MM-DD, in quotes>>"
+topics: ["<<topic-id from src/content/topics.yaml>>"]
 status: dormant
-draft: true  # FILLER (P5-1): set to false once the FILLER lines are replaced
+draft: true
 works:
-  - "Lorem ipsum dolor sit amet."  # FILLER (P5-1): replace with Dom's text
+  - "<<Something that works today>>"
 planned:
-  - "Consectetur adipiscing elit."  # FILLER (P5-1): replace with Dom's text
+  - "<<Something planned but not built>>"
 limitations:
-  - "Sed do eiusmod tempor incididunt."  # FILLER (P5-1): replace with Dom's text
+  - "<<A known limitation>>"
 ---
 
-<!-- FILLER (P5-1): replace with Dom's text -->
-
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+<<The body: what the experiment is, what you're testing and what you've learned. Start any headings at ##.>>

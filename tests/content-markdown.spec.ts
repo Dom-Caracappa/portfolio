@@ -131,3 +131,28 @@ test.describe("content Markdown checks", () => {
     expect(collectionOf("/site/src/content/work/nested/entry.md")).toBeUndefined();
   });
 });
+
+// Drafts (workbench architecture H4): placeholders and missing case-study
+// sections are warnings; every other body rule still fails a draft.
+test.describe("content Markdown checks in a draft (H4)", () => {
+  const draftWork = { collection: "work", frontmatter: { kind: "case-study", draft: true } };
+
+  test("a placeholder and missing sections are warnings in a draft", () => {
+    const result = checkTree(root(heading(2, "Problem"), paragraph(text("<<Write the problem here>>"))), draftWork);
+    expect(result.errors).toEqual([]);
+    expect(result.warnings.some((w) => /\(W3\)/.test(w))).toBe(true);
+    expect(result.warnings.some((w) => /\(V7\)/.test(w))).toBe(true);
+  });
+
+  test("other rules still fail a draft", () => {
+    const result = checkTree(caseStudy(paragraph(text("• Typed bullet")), paragraph(link("/x/", "click here"))), draftWork);
+    expect(result.errors.some((e) => /\(A11\)/.test(e))).toBe(true);
+    expect(result.errors.some((e) => /\(V15\)/.test(e))).toBe(true);
+  });
+
+  test("published, the same body fails", () => {
+    const result = checkTree(root(heading(2, "Problem"), paragraph(text("<<Write the problem here>>"))), work);
+    expect(result.errors.some((e) => /\(W3\)/.test(e))).toBe(true);
+    expect(result.errors.some((e) => /\(V7\)/.test(e))).toBe(true);
+  });
+});

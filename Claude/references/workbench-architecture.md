@@ -1,6 +1,6 @@
 # Workbench architecture
 
-- **Status:** draft for Dom's review. The decisions in §6 are recommendations. Dom decides each one, and the content-model changes in H4 need his approval as content-model changes.
+- **Status:** approved. Dom approved H1–H7 on 2026-12-22, the H4 content-model changes included. H4 is built in P5-3b; H1 and H3's checker in P5-3a.
 - **Step:** P5-2 of Phase 5 (authoring workbench)
 - **Date:** 2026-12-22
 - **Author:** Claude Code

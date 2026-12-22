@@ -12,11 +12,14 @@ date: "<<YYYY-MM-DD, in quotes>>"
 topics: ["<<topic-id from src/content/topics.yaml>>"]
 role: "<<What you did, in one sentence>>"
 
+# A draft isn't built, and may keep <<placeholders>> while you write.
+# Set this to false when every placeholder is replaced (H4).
+draft: true
+
 # Optional. Delete what you don't need.
 context: "<<The organisation or setting, as far as confidentiality allows>>"
 tools: ["<<A tool or format, as plain text>>"]
 featured: false
-draft: false
 
 # Optional, commented out. Remove the # to use one.
 # updated: "YYYY-MM-DD"

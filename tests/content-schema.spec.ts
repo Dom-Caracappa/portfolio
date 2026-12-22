@@ -114,3 +114,37 @@ test.describe("content schemas", () => {
     }
   });
 });
+
+// Drafts (workbench architecture H4, approved by Dom on 2026-12-22). A draft
+// may hold placeholders and leave required fields out; every other rule
+// still applies; once draft is false, every rule applies in full.
+test.describe("drafts (H4)", () => {
+  const draftCases: { rule: string; schema: "work" | "lab" | "media"; value: unknown; error?: RegExp }[] = [
+    { rule: "a draft may keep placeholders", schema: "work", value: { ...workBase, draft: true, title: "<<Title, up to 120 characters>>", date: "<<YYYY-MM-DD, in quotes>>" } },
+    { rule: "a draft may leave required fields out", schema: "work", value: { draft: true, kind: "case-study", topics: ["<<topic-id>>"] } },
+    { rule: "a draft lab entry may leave its lists empty", schema: "lab", value: { ...labBase, draft: true, status: "dormant", works: [], limitations: [] } },
+    { rule: "a draft media item may keep placeholders, aiGenerated included", schema: "media", value: { ...image, kind: "diagram", draft: true, creator: "<<Who made it>>", ownWork: "<<true or false>>", aiGenerated: "<<false: confirm>>", textEquivalent: "<<Parts>>" } },
+    { rule: "a draft still refuses an unknown field", schema: "work", value: { ...workBase, draft: true, colour: "pink" }, error: /Unrecognized key/ },
+    { rule: "a draft still refuses a real date that doesn't exist", schema: "work", value: { ...workBase, draft: true, date: "2026-02-30" }, error: /not a real calendar date/ },
+    { rule: "a draft still refuses a wrong value that isn't a placeholder", schema: "work", value: { ...workBase, draft: true, kind: "blog" }, error: /^kind:/ },
+    { rule: "a draft media item still refuses aiGenerated: true", schema: "media", value: { ...image, kind: "photo", draft: true, aiGenerated: true }, error: /aiGenerated/ },
+    { rule: "published, a placeholder fails", schema: "work", value: { ...workBase, draft: false, title: "<<Title>>" }, error: /still holds the placeholder <<Title>>/ },
+    { rule: "published, a missing field fails", schema: "work", value: { ...workBase, title: undefined }, error: /^title:/ },
+    { rule: "published media, a placeholder fails", schema: "media", value: { ...image, kind: "photo", creator: "<<Who made it>>" }, error: /still holds the placeholder/ },
+  ];
+  for (const c of draftCases) {
+    test(c.rule, () => {
+      const found = issues(schemas[c.schema], c.value);
+      if (c.error) {
+        expect(found.length, "expected the entry to be refused").toBeGreaterThan(0);
+        expect(found.join("\n")).toMatch(c.error);
+      } else {
+        expect(found).toEqual([]);
+      }
+    });
+  }
+
+  test("the strict schemas apply every rule to a draft, for listing what's unfinished", () => {
+    expect(issues(schemas.strict.work, { ...workBase, draft: true, title: "<<Title>>" })).not.toEqual([]);
+  });
+});

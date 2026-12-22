@@ -17,9 +17,9 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
 import { z } from "astro/zod";
-import { duplicateIds, yamlItemIds } from "./ids.ts";
+import { duplicateIds, yamlDraftIds, yamlItemIds } from "./ids.ts";
 import { checkTree, PLACEHOLDER } from "./markdown-checks.mjs";
-import { isSlug, makeSchemas, SLUG_MAX } from "./schemas.ts";
+import { isDraft, isSlug, isUnfinished, makeSchemas, SLUG_MAX } from "./schemas.ts";
 
 const fromAstro = createRequire(createRequire(import.meta.url).resolve("astro/package.json"));
 const yaml = fromAstro("js-yaml");
@@ -102,6 +102,7 @@ function issueMessage(issue, data) {
   const field = issue.path.join(".");
   if (!field || issue.message.startsWith(`\`${field}\``)) return issue.message;
   const value = valueAt(data, issue.path);
+  if (value === undefined && issue.code === "invalid_type") return `\`${field}\` is missing. Add it`;
   const placeholder = typeof value === "string" ? PLACEHOLDER.exec(value) : null;
   if (placeholder) return `\`${field}\` still holds the placeholder ${placeholder[0]}. Replace it with your text`;
   return `${field}: ${issue.message}`;
@@ -142,6 +143,8 @@ function existingIds(contentDir) {
     const path = join(contentDir, fileName);
     ids[collection] = new Set(existsSync(path) ? yamlItemIds(readFileSync(path, "utf8")) : []);
   }
+  const mediaFile = join(contentDir, DATA_COLLECTIONS.media);
+  ids.draftMedia = new Set(existsSync(mediaFile) ? yamlDraftIds(readFileSync(mediaFile, "utf8")) : []);
   return ids;
 }
 
@@ -152,6 +155,8 @@ function schemasFor(ids, entryDir) {
       z.string().superRefine((id, ctx) => {
         if (!ids[collection]?.has(id)) {
           ctx.addIssue({ code: z.ZodIssueCode.custom, message: `There is no "${id}" in ${collection}` });
+        } else if (collection === "media" && ids.draftMedia.has(id)) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, message: `"${id}" in media is a draft. Finish it, and set its draft to false, before using it` });
         }
       }),
     image: () =>
@@ -219,12 +224,13 @@ export async function checkAll(root = process.cwd()) {
         }
       }
 
-      const schema = schemasFor(ids, folder)[collection];
+      // Every rule in full; in a draft, unfinished fields are warnings (H4).
+      const schema = schemasFor(ids, folder).strict[collection];
       const result = schema.safeParse(frontmatter);
       if (!result.success) {
         for (const issue of result.error.issues) {
           add({
-            severity: "error",
+            severity: isDraft(frontmatter) && isUnfinished(issue, frontmatter) ? "warning" : "error",
             file,
             entry,
             field: issue.path.join(".") || undefined,
@@ -240,7 +246,10 @@ export async function checkAll(root = process.cwd()) {
         const written = asWritten(message, body, bodyLine);
         add({ severity: "error", file, entry, line: written.line ?? (body.trim() ? bodyLine : undefined), message: written.message });
       }
-      for (const message of warnings) add({ severity: "warning", file, entry, line: bodyLine, message });
+      for (const message of warnings) {
+        const written = asWritten(message, body, bodyLine);
+        add({ severity: "warning", file, entry, line: written.line ?? bodyLine, message: written.message });
+      }
     }
   }
 
@@ -273,7 +282,7 @@ export async function checkAll(root = process.cwd()) {
       continue;
     }
 
-    const schema = schemasFor(ids, dirname(file))[collection];
+    const schema = schemasFor(ids, dirname(file)).strict[collection];
     for (const item of items) {
       const id = typeof item?.id === "string" ? item.id : undefined;
       const result = schema.safeParse(item);
@@ -282,7 +291,7 @@ export async function checkAll(root = process.cwd()) {
       for (const issue of result.error.issues) {
         const top = issue.path[0];
         add({
-          severity: "error",
+          severity: isDraft(item) && isUnfinished(issue, item) ? "warning" : "error",
           file,
           entry: id,
           field: issue.path.join(".") || undefined,

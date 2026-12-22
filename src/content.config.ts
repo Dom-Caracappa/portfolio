@@ -5,7 +5,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { defineCollection, reference, z } from "astro:content";
 import { file, glob } from "astro/loaders";
-import { duplicateIds, yamlItemIds } from "./lib/content/ids";
+import { duplicateIds, yamlDraftIds, yamlItemIds } from "./lib/content/ids";
 import { isSlug, makeSchemas, SLUG_MAX } from "./lib/content/schemas";
 
 /**
@@ -68,13 +68,20 @@ for (const dataFile of Object.values(dataFiles)) {
   }
 }
 
-/** Astro's reference(), after checking that the entry exists. */
+/** Media items marked as drafts, which a page can't use yet (H4, R12). */
+function draftMediaIds(): Set<string> {
+  return new Set(yamlDraftIds(readFileSync(dataFiles.media, "utf8")));
+}
+
+/** Astro's reference(), after checking that the entry exists, and isn't a draft media item. */
 const checkedReference = (collection: string) =>
   z
     .string()
     .superRefine((id, ctx) => {
       if (!existingIds(collection).has(id)) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, message: `There is no "${id}" in ${collection}` });
+      } else if (collection === "media" && draftMediaIds().has(id)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: `"${id}" in media is a draft. Finish it, and set its draft to false, before using it` });
       }
     })
     .pipe(reference(collection as any));

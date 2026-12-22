@@ -12,6 +12,10 @@
 //        space (Phase 5 step P5-0; audit finding G2)
 //   W3   no <<placeholder>> left from a template (P5-0; audit finding G4)
 //
+// In a draft (draft: true), W3 and V7 are unfinished work, not mistakes, so
+// they are warnings: a draft may hold placeholders and leave sections out
+// (workbench architecture H4). The other rules apply to drafts too.
+//
 // Problems in V7, V8, V14, V15, A11 and W3 stop the build. Astro only logs an error
 // thrown while it loads an entry, so each problem is also recorded, and the
 // contentChecks() integration fails the build at the end if there were any.
@@ -149,6 +153,11 @@ export function checkTree(tree, { collection, frontmatter = {} } = {}) {
     }
   });
 
+  // H4: in a draft, placeholders and missing sections are unfinished work.
+  if (frontmatter.draft === true) {
+    const unfinished = errors.filter((message) => /\((W3|V7)\)\.$/.test(message));
+    return { errors: errors.filter((message) => !unfinished.includes(message)), warnings: [...unfinished, ...warnings] };
+  }
   return { errors, warnings };
 }
 
@@ -160,6 +169,9 @@ export default function markdownChecks() {
     if (!collection) return;
     const frontmatter = file.data?.astro?.frontmatter ?? {};
     const { errors, warnings } = checkTree(tree, { collection, frontmatter });
+    if (frontmatter.draft === true) {
+      console.warn(`[content] ${path}: a draft, so it isn't built. Run \`pnpm content:check\` to see what is unfinished.`);
+    }
     for (const warning of warnings) console.warn(`[content] ${path}: ${warning}`);
     if (errors.length) {
       for (const error of errors) problems.push(`${path}: ${error}`);
