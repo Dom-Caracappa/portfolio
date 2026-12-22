@@ -1,6 +1,6 @@
 # Workbench architecture
 
-- **Status:** approved. Dom approved H1–H7 on 2026-12-22, the H4 content-model changes included. H4 is built in P5-3b; H1 and H3's checker in P5-3a; H2's integration and the read-only entry list and problems screens in P5-3d, from the approved [screen patterns](workbench-screens.md).
+- **Status:** approved. Dom approved H1–H7 on 2026-12-22, the H4 content-model changes included. H4 is built in P5-3b; H1 and H3's checker in P5-3a; H2's integration and the read-only entry list and problems screens in P5-3d, from the approved [screen patterns](workbench-screens.md). P5-4a builds the H5 writer and the H6 endpoint (see §7.1).
 - **Step:** P5-2 of Phase 5 (authoring workbench)
 - **Date:** 2026-12-22
 - **Author:** Claude Code
@@ -117,6 +117,30 @@ The Phase 5 plan already gives the order. This architecture fits it as follows:
 | P5-5 Preview | The preview with the real components and axe | R18, R19 |
 | P5-6 Media and hand-off | Adding media; the pre-publish checklist; the changes and git commands | R20–R25 |
 | P5-7 Record and audit | Decision records, and the audit against R1–R32 | All |
+
+### 7.1 P5-4 decisions
+
+Dom approved these on 2026-12-22, and authorized P5-4a.
+
+| # | Question | Decision |
+|---|---|---|
+| P1 | Go ahead before the provisional requirements are revised? | P5-4a, the file writer and the endpoint, goes ahead: it doesn't depend on the provisional items. P5-4b (fields and help text from the schemas) and P5-4c (the form) wait until Dom has written one or more T4 entries and the requirements are revised |
+| P2 | `yaml` as a dependency? | No. The writer changes only the lines of simple fields; nested fields stay hand edits |
+| P3 | Nested fields and media provenance in the form? | Not in P5-4. The form shows them read-only, with the file and line to edit. Media is P5-6 |
+| P4 | Deleting entries? | No. Removing an entry stays a hand edit, visible in git |
+| P5 | Testing the screens in dev? | A second test setup that starts `astro dev`, so the workbench screens get axe at 390 and 1440 px. Built with the form in P5-4c |
+
+**P5-4a, as built:**
+- **Writer** (`src/workbench/write.mjs`):
+  - Changes only the lines of the fields that change, keeping a list's style (one line, or one item per line).
+  - Writes dates in quotes, and quotes any text YAML would misread.
+  - Refuses a nested field, or a field with a comment in it, and gives the line to edit by hand.
+  - Writes a new entry from its collection's template, as a draft.
+- **Endpoint** (`src/workbench/api.mjs`):
+  - Added by the integration's `astro:server:setup` hook, which only `astro dev` runs.
+  - Load, check, save and new.
+  - Applies every H6 rule, and refuses to save over a file that changed since it was loaded.
+- **Tests** (`tests/workbench-write.spec.ts`): every entry and template, saved unchanged, gives the same bytes; and each refusal is tested.
 
 ## 8. Risks
 

@@ -4,22 +4,35 @@
 // the workbench reaches the site or Netlify (K7, R30). A test checks the
 // built files for it.
 //
-// The pages so far only read (the entry list and the problems). Writing
-// files comes in P5-4, through a local endpoint with the safety rules in
-// architecture H6.
+// The pages so far only read (the entry list and the problems). From P5-4a
+// the dev server also has the local endpoint that writes files
+// (src/workbench/api.mjs), with the safety rules in architecture H6. Its
+// token is made here, at each dev start; the workbench's pages read it from
+// globalThis.__workbenchToken to send with each request.
+import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const page = (name) => fileURLToPath(new URL(`./pages/${name}.astro`, import.meta.url));
 
 export default function workbench() {
+  let root = process.cwd();
   return {
     name: "workbench",
     hooks: {
-      "astro:config:setup": ({ command, injectRoute, logger }) => {
+      "astro:config:setup": ({ command, config, injectRoute, logger }) => {
         if (command !== "dev") return;
+        if (config?.root) root = fileURLToPath(config.root);
         injectRoute({ pattern: "/_workbench", entrypoint: page("list") });
         injectRoute({ pattern: "/_workbench/problems", entrypoint: page("problems") });
         logger.info("Workbench at /_workbench/ (development only)");
+      },
+      // Only `astro dev` runs this hook; a build never starts a dev server.
+      // The endpoint is imported here, not at the top, so a build never loads it.
+      "astro:server:setup": async ({ server }) => {
+        const { createApi } = await import("./api.mjs");
+        const token = randomUUID();
+        globalThis.__workbenchToken = token;
+        server.middlewares.use(createApi({ root, token }));
       },
     },
   };
