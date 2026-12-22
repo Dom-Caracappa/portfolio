@@ -1,0 +1,72 @@
+---
+// Workbench: the entry list (P5-3d; requirements R1, R3; screen pattern S1).
+// Every entry and media item, by collection, with its check state.
+// Development only: the workbench integration adds this page in `astro dev`.
+import { checkAll, listEntries } from "../../lib/content/check-all.mjs";
+import WorkbenchLayout from "../WorkbenchLayout.astro";
+
+const root = process.cwd();
+const [entries, problems] = [listEntries(root), await checkAll(root)];
+
+const names: Record<string, string> = { work: "Work", lab: "Laboratory", journal: "Journal", practice: "Practice", media: "Media" };
+const order = ["work", "lab", "journal", "practice", "media"];
+
+/** Problems for one entry: those in its file, and for a media item, those with its id. */
+function problemsFor(entry: { collection: string; id: string; file: string }) {
+  return problems.filter((p) => p.file === entry.file && (entry.collection !== "media" || p.entry === entry.id) && !/a draft, so/.test(p.message));
+}
+function state(entry: Parameters<typeof problemsFor>[0]) {
+  const own = problemsFor(entry);
+  const errors = own.filter((p) => p.severity === "error").length;
+  const warnings = own.length - errors;
+  if (errors) return { kind: "errors", label: `Errors: ${errors}`, mark: "▲" };
+  if (warnings) return { kind: "unfinished", label: `Unfinished: ${warnings}`, mark: "○" };
+  return { kind: "passes", label: "Passes", mark: "✓" };
+}
+const anchor = (file: string) => `file-${file.replace(/[^a-z0-9]+/gi, "-")}`;
+
+const totalErrors = problems.filter((p) => p.severity === "error").length;
+const unfinished = entries.filter((e) => state(e).kind === "unfinished").length;
+const groups = order.map((c) => ({ collection: c, entries: entries.filter((e) => e.collection === c) }));
+---
+
+<WorkbenchLayout title="Entry list" current="list">
+  <p class="wb-summary">
+    {entries.length} entries and media items. {totalErrors === 0 ? "No errors." : `${totalErrors} ${totalErrors === 1 ? "error" : "errors"}.`} {unfinished} unfinished.
+  </p>
+  {groups.map((group) => (
+    <section class="wb-section" aria-labelledby={`h-${group.collection}`}>
+      <h2 id={`h-${group.collection}`}>{names[group.collection]}</h2>
+      {group.entries.length === 0 ? (
+        <p class="wb-none">No entries yet.</p>
+      ) : (
+        <ul class="wb-rows">
+          {group.entries.map((entry) => {
+            const s = state(entry);
+            return (
+              <li class="wb-row">
+                <div>
+                  <p class="wb-row-title">{entry.title}</p>
+                  <p class="wb-row-meta">
+                    <span class="wb-path">{entry.file}</span>
+                    {entry.address && <>{" · "}Address when published: <span class="wb-path">{entry.address}</span></>}
+                  </p>
+                </div>
+                <div class="wb-chips">
+                  {entry.draft && <span class="wb-state">Draft</span>}
+                  {s.kind === "passes" ? (
+                    <span class={`wb-state wb-state--${s.kind}`}><span aria-hidden="true">{s.mark}</span>{s.label}</span>
+                  ) : (
+                    <a class={`wb-state wb-state--${s.kind}`} href={`/_workbench/problems/#${anchor(entry.file)}`}>
+                      <span aria-hidden="true">{s.mark}</span>{s.label}<span class="wb-hidden">, {entry.title}</span>
+                    </a>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  ))}
+</WorkbenchLayout>

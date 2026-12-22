@@ -310,3 +310,55 @@ export function formatProblem(problem) {
   const where = problem.line ? `${problem.file}:${problem.line}` : problem.file;
   return `${where}  ${problem.severity === "warning" ? "warning: " : ""}${problem.message}`;
 }
+
+/**
+ * @typedef {object} EntrySummary
+ * @property {string} collection
+ * @property {string} id
+ * @property {string} file    path from the project root
+ * @property {string} title   the title, or the id when there is none yet
+ * @property {boolean} draft
+ * @property {string} [address] where a Markdown entry will be published, such as /work/civicgrid-500/
+ */
+
+/**
+ * Every entry and media item, for the workbench's entry list (R1). Reads
+ * only what the list shows; `checkAll` does the checking.
+ * @param {string} [root]
+ * @returns {EntrySummary[]}
+ */
+export function listEntries(root = process.cwd()) {
+  const contentDir = join(root, "src", "content");
+  const entries = [];
+  for (const collection of MARKDOWN_COLLECTIONS) {
+    const folder = join(contentDir, collection);
+    if (!existsSync(folder)) continue;
+    for (const name of readdirSync(folder).sort()) {
+      if (!name.endsWith(".md")) continue;
+      const file = join(folder, name);
+      const id = name.slice(0, -3);
+      let frontmatter = {};
+      try {
+        frontmatter = yaml.load(splitFrontmatter(readFileSync(file, "utf8")).frontmatterText) ?? {};
+      } catch {
+        // Unreadable front matter: listed by id; checkAll reports the problem.
+      }
+      const title = typeof frontmatter.title === "string" && frontmatter.title.trim() ? frontmatter.title : id;
+      entries.push({ collection, id, file: relative(root, file), title, draft: frontmatter.draft === true, address: `/${collection}/${id}/` });
+    }
+  }
+  const mediaFile = join(contentDir, DATA_COLLECTIONS.media);
+  if (existsSync(mediaFile)) {
+    let items = [];
+    try {
+      items = yaml.load(readFileSync(mediaFile, "utf8")) ?? [];
+    } catch {
+      items = [];
+    }
+    for (const item of Array.isArray(items) ? items : []) {
+      if (typeof item?.id !== "string") continue;
+      entries.push({ collection: "media", id: item.id, file: relative(root, mediaFile), title: item.id, draft: item.draft === true });
+    }
+  }
+  return entries;
+}

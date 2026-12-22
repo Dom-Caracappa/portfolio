@@ -6,6 +6,9 @@ export default {
       // add Tailwind classes to the old pages' CSS.
       "!./src/content/**",
       "!./src/lib/content/**",
+      // The workbench is development only and uses the design-system styles
+      // (Phase 5, H2); scanning it would change the built site's CSS.
+      "!./src/workbench/**",
     ],
     theme: {
       extend: {},

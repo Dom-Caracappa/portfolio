@@ -1,6 +1,6 @@
 # Workbench architecture
 
-- **Status:** approved. Dom approved H1–H7 on 2026-12-22, the H4 content-model changes included. H4 is built in P5-3b; H1 and H3's checker in P5-3a.
+- **Status:** approved. Dom approved H1–H7 on 2026-12-22, the H4 content-model changes included. H4 is built in P5-3b; H1 and H3's checker in P5-3a; H2's integration and the read-only entry list and problems screens in P5-3d, from the approved [screen patterns](workbench-screens.md).
 - **Step:** P5-2 of Phase 5 (authoring workbench)
 - **Date:** 2026-12-22
 - **Author:** Claude Code

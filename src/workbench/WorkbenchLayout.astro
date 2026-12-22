@@ -1,0 +1,53 @@
+---
+// Layout for the workbench's screens (P5-3d). The design-system tokens and
+// base styles, without the site's masthead, navigation or footer: the
+// workbench is a local tool, not part of the site (screen patterns §1).
+import "../styles/fonts.css";
+import "../styles/tokens.css";
+import "../styles/base.css";
+import "./workbench.css";
+import Button from "../components/ds/Button.astro";
+
+interface Props {
+  /** The screen's name, used in the page title and its h1. */
+  title: string;
+  /** Which screen this is, to mark its link as current. */
+  current: "list" | "problems";
+}
+
+const { title, current } = Astro.props;
+const screens = [
+  { id: "list", label: "Entry list", href: "/_workbench/" },
+  { id: "problems", label: "Problems", href: "/_workbench/problems/" },
+] as const;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>{title} — Workbench</title>
+  </head>
+  <body class="ds">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="wb-header">
+      <p class="wb-kicker">Workbench, local only</p>
+      <nav aria-label="Workbench screens">
+        <ul class="wb-screens">
+          {screens.map((screen) => (
+            <li>
+              <Button variant={screen.id === current ? "primary" : "secondary"} href={screen.href} aria-current={screen.id === current ? "page" : undefined}>
+                {screen.label}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+    <main id="main" class="wb-main">
+      <h1 class="wb-title">{title}</h1>
+      <slot />
+    </main>
+  </body>
+</html>
