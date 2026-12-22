@@ -140,6 +140,7 @@ Every report and reference says who verified each fact:
 - [Phase 4 P4-0: content inventory](reports/2026-12-21-phase-4-content-inventory.md)
 - [Phase 4 audit](reports/2026-12-21-phase-4-audit.md), with its evidence in `reports/evidence/2026-12-21-phase-4-audit/`
 - [Phase 4 implementation](reports/2026-12-21-phase-4-implementation.md)
+- [P5-1 friction log](reports/2026-12-22-p5-1-friction-log.md): writing the T4 entries with today's tools (on hold until Dom writes the text)
 
 ### References
 - [Design canvas: Concept E, the approved visual authority](references/design-canvas.md)
@@ -148,6 +149,7 @@ Every report and reference says who verified each fact:
 - [Design system components (as built)](references/design-system-components.md)
 - [Content model specification](references/content-model.md) (approved)
 - [Authoring guide](references/authoring-guide.md): how to write entries, with the accessibility rules in practical terms
+- [Workbench requirements](references/workbench-requirements.md): what the local content editor must do (draft for Dom's review)
 
 ### Templates
 - [Content templates](templates/content/): one per collection, plus topic and media items. See the authoring guide
