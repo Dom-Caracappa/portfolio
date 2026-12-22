@@ -189,6 +189,8 @@ C14 is the main source for R10, R11 and R24.
 
 ## 9. Open questions for P5-2 (architecture)
 
+The [workbench architecture](workbench-architecture.md) (P5-2) answers O1 in H4, O2 in H5 and O3 in §5.2.
+
 | # | Question | Why it matters |
 |---|---|---|
 | O1 | How is an unfinished entry held so that main's build still passes (R9–R11)? For example: a schema rule that lets a draft hold marked unfinished text; or unfinished entries kept out of `src/content/` until finished | The current rules make a draft with placeholders fail the build (C14), and filler passes unnoticed (C12) |

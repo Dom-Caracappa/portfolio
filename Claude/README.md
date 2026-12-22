@@ -150,6 +150,7 @@ Every report and reference says who verified each fact:
 - [Content model specification](references/content-model.md) (approved)
 - [Authoring guide](references/authoring-guide.md): how to write entries, with the accessibility rules in practical terms
 - [Workbench requirements](references/workbench-requirements.md): what the local content editor must do (draft for Dom's review)
+- [Workbench architecture](references/workbench-architecture.md): how the local content editor is built (draft for Dom's review)
 
 ### Templates
 - [Content templates](templates/content/): one per collection, plus topic and media items. See the authoring guide
