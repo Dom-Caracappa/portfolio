@@ -1,15 +1,4 @@
 # Media: every image, diagram, video or audio file, with its provenance and
 # accessibility text. See Claude/references/content-model.md §6.
-
-# Prepared for P5-1 by Claude. The file is a copy of
-# public/civicgrid/operator/media/civicgrid_system_diagram.png (the installer copy is identical).
-# Dom: replace each <<placeholder>>. The build fails until none is left.
-# The CivicGrid page's "System Relationships" section already describes the
-# diagram in words; the text equivalent may draw on it.
-- id: civicgrid-system-diagram
-  kind: diagram
-  file: "../assets/civicgrid/civicgrid-system-diagram.png"
-  creator: "<<Who made it>>"
-  ownWork: "<<true or false>>"
-  aiGenerated: "<<false: confirm it isn't AI-generated>>"
-  textEquivalent: "<<The parts and how they connect>>"
+# Empty until each file's creator and text are confirmed by the owner.
+[]
