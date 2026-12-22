@@ -1,6 +1,6 @@
 # P5-1 friction log: writing the T4 entries with today's tools
 
-**Status:** open. Started 2026-12-22. Closed when the four entries pass every check with Dom's text.
+**Status:** on hold. Started 2026-12-22. On 2026-12-22 Dom asked for Lorem ipsum in place of his text, to return to it later (D1). The log closes when the entries hold Dom's text.
 **Purpose:** record what gets in the way when an entry is written with the templates, the authoring guide and the build's checks. The editor's requirements (P5-1b, `Claude/references/workbench-requirements.md`) are traced to the items here (Phase 5 decision Y4; P5-1 decisions Z1–Z4).
 
 ## How to add an item
@@ -13,22 +13,22 @@ One row per thing that got in the way. Say what you were doing, what happened, a
 
 ## The four entries
 
-Prepared by Claude from the sources the content model names (§14). Each `<<placeholder>>` is text only Dom can supply; since P5-0 the build fails while any is left.
+Prepared by Claude from the sources the content model names (§14). Where only Dom can supply the text, the entry holds Lorem ipsum or a stand-in, marked on its line with `FILLER (P5-1)`. Each entry has `draft: true`, so it isn't built (decision 0037) until Dom replaces the filler and sets `draft: false`. To find what's left: `grep -rn "FILLER" src/content`.
 
-| Entry | File | Dom writes |
+| Entry | File | Filler for Dom to replace |
 |---|---|---|
 | CivicGrid 500 | `src/content/work/civicgrid-500.md` | `role` |
-| Thermal Battery Assembly Docs | `src/content/work/thermal-battery-docs.md` | `date` |
-| Wireframe Globe | `src/content/lab/wireframe-globe.md` | `summary`, `date`, `topics`, `works`, `planned`, `limitations`, the body |
-| CivicGrid system diagram | `src/content/media.yaml` | `creator`, `ownWork`, `aiGenerated` (confirm), `textEquivalent` |
+| Thermal Battery Assembly Docs | `src/content/work/thermal-battery-docs.md` | `date` (stand-in: 2025-05-18, when the page was added) |
+| Wireframe Globe | `src/content/lab/wireframe-globe.md` | `summary`, `date` (stand-in: 2025-04-06, when `Globe.tsx` was added), `topics` (provisional: human-centered-engineering), `works`, `planned`, `limitations`, the body |
+| CivicGrid system diagram | not added | `creator`, `ownWork`, `aiGenerated`, `textEquivalent` |
 
-The diagram file is a copy of `public/civicgrid/operator/media/civicgrid_system_diagram.png` at `src/assets/civicgrid/civicgrid-system-diagram.png`, because media entries for images need the file in `src/assets/`. The original is unchanged.
+**The diagram entry is left out.** Its fields are facts about who made the image and whether it is AI-generated, and filler there would be a false record (Charter §7; P5-1 decision Z3). It is added, with a copy of the image in `src/assets/`, once Dom supplies them. Media entries for images need the file in `src/assets/`; the original stays in `public/civicgrid/`.
 
 ## Dom's items
 
 | # | Entry | What you were doing | What got in the way | Time | Severity |
 |---|---|---|---|---|---|
-| | | | | | |
+| D1 | All | Asked to write the entries on the branch | Before starting, Dom asked what the text was for, then chose Lorem ipsum to return to later (2026-12-22). Recorded by Claude from Dom's messages; the reason is Dom's to add. | — | — |
 
 ## Claude's items (observed while preparing the entries, 2026-12-22)
 
@@ -46,7 +46,10 @@ To see what Dom will meet, Claude built the prepared entries, then filled the pl
 | C8 | Diagram | Using an image already in `public/` meant copying it into `src/assets/`. Nothing tells the author this, and the two copies can drift apart. | Low |
 | C9 | All | Every error comes with a stack trace of library paths, about ten lines, that means nothing to an author. | Low |
 | C10 | All | While any placeholder is left, the build fails, so the full test suite (which builds the site first) can't run on the branch either. | Low |
+| C11 | All | The handoff to the author said which files and fields, but not what the text is for or where it will appear. Dom had to ask (D1). | Medium |
+| C12 | All | Lorem ipsum passes every check. Only the `FILLER` comments and `draft: true` mark the entries as unfinished; nothing stops `draft: false` being set with filler still in place. | Medium |
+| C13 | Diagram | There's no way to save a media entry while its provenance is unknown: every field is required, and `aiGenerated` must be `false`. The entry can only be left out. | Low |
 
 ## Outcome
 
-To be completed when the entries pass: the number of builds Dom needed, the questions asked, and which items the requirements doc carries forward.
+So far: Claude's simulation needed six builds to pass with placeholders (C1). The entries now hold marked filler as drafts, the build passes, and the built site is unchanged. To be completed when Dom writes the text: the builds he needed, the questions asked, and which items the requirements doc carries forward.
