@@ -49,7 +49,10 @@ To see what Dom will meet, Claude built the prepared entries, then filled the pl
 | C11 | All | The handoff to the author said which files and fields, but not what the text is for or where it will appear. Dom had to ask (D1). | Medium |
 | C12 | All | Lorem ipsum passes every check. Only the `FILLER` comments and `draft: true` mark the entries as unfinished; nothing stops `draft: false` being set with filler still in place. | Medium |
 | C13 | Diagram | There's no way to save a media entry while its provenance is unknown: every field is required, and `aiGenerated` must be `false`. The entry can only be left out. | Low |
+| C14 | All | Pull request #26 merged the prepared entries while they still held placeholders. Since P5-0 a placeholder fails the build, so main's build failed until #27 replaced them with marked filler, 13 minutes later. Whether Netlify kept the previous deploy live is for Dom to confirm on its dashboard. Nothing stopped an unfinished entry reaching main. | High |
 
 ## Outcome
+
+The requirements drawn from these items are in [the workbench requirements](../references/workbench-requirements.md) (P5-1b), with a traceability table in its §8.
 
 So far: Claude's simulation needed six builds to pass with placeholders (C1). The entries now hold marked filler as drafts, the build passes, and the built site is unchanged. To be completed when Dom writes the text: the builds he needed, the questions asked, and which items the requirements doc carries forward.
