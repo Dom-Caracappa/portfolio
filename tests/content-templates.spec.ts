@@ -80,7 +80,7 @@ function fieldNames(schema: ZodTypeAny, names = new Set<string>()): Set<string> 
 }
 
 const knownFields = new Set<string>();
-for (const schema of Object.values(schemas)) fieldNames(schema as ZodTypeAny, knownFields);
+for (const schema of [...Object.values(schemas.strict), schemas.imageUse]) fieldNames(schema as ZodTypeAny, knownFields);
 
 /** Field names in lines that are commented out, such as "# venue: …" or "#   - label: …". */
 function commentedFields(source: string): string[] {
@@ -113,21 +113,33 @@ for (const template of markdownTemplates) {
     const schema = schemas[template.schema];
 
     for (const kind of template.kinds) {
-      test(`filled in${kind ? ` as ${kind}` : ""}, it passes the schema and the Markdown checks`, async () => {
-        const filled = fill(frontmatter, "", kind) as Record<string, unknown>;
+      test(`filled in${kind ? ` as ${kind}` : ""} and published, it passes the schema and the Markdown checks`, async () => {
+        const filled = { ...(fill(frontmatter, "", kind) as Record<string, unknown>), draft: false };
         expect(issues(schema, filled)).toEqual([]);
         const tree = await treeOf(body.replace(new RegExp(PLACEHOLDER, "g"), "Sample text."));
         expect(checkTree(tree, { collection: template.collection, frontmatter: filled })).toEqual({ errors: [], warnings: [] });
       });
     }
 
-    test("copied without editing, it fails", () => {
-      expect(issues(schema, frontmatter)).not.toEqual([]);
+    test("it starts as a draft (H4)", () => {
+      expect(frontmatter.draft).toBe(true);
     });
 
-    test("its unedited body fails the placeholder check (P5-0, G4)", async () => {
-      const result = checkTree(await treeOf(body), { collection: template.collection, frontmatter: {} });
-      expect(result.errors.some((e) => /\(W3\)/.test(e))).toBe(true);
+    test("copied without editing, it passes as a draft, so it can be merged without breaking the build (H4, C14)", () => {
+      expect(issues(schema, frontmatter)).toEqual([]);
+    });
+
+    test("copied without editing and set to draft: false, it fails", () => {
+      expect(issues(schema, { ...frontmatter, draft: false })).not.toEqual([]);
+    });
+
+    test("its unedited body fails the placeholder check once published (P5-0, G4), and warns in a draft (H4)", async () => {
+      const tree = await treeOf(body);
+      const published = checkTree(tree, { collection: template.collection, frontmatter: { draft: false } });
+      expect(published.errors.some((e) => /\(W3\)/.test(e))).toBe(true);
+      const draft = checkTree(tree, { collection: template.collection, frontmatter: { draft: true } });
+      expect(draft.errors.some((e) => /\(W3\)/.test(e))).toBe(false);
+      expect(draft.warnings.some((e) => /\(W3\)/.test(e))).toBe(true);
     });
 
     test("every field shown commented out is a real field", () => {
@@ -144,12 +156,21 @@ for (const template of [{ file: "topic.yaml", schema: "topics" }, { file: "media
     const schema = schemas[template.schema];
 
     test("filled in, every item passes the schema", () => {
-      for (const item of items) expect(issues(schema, fill(item)), String(item.id)).toEqual([]);
+      for (const item of items) expect(issues(schema, { ...(fill(item) as Record<string, unknown>), ...(template.schema === "media" ? { draft: false } : {}) }), String(item.id)).toEqual([]);
     });
 
-    test("copied without editing, every item fails", () => {
-      for (const item of items) expect(issues(schema, item), String(item.id)).not.toEqual([]);
+    test("copied without editing and not a draft, every item fails", () => {
+      for (const item of items) expect(issues(schema, { ...item, ...(template.schema === "media" ? { draft: false } : {}) }), String(item.id)).not.toEqual([]);
     });
+
+    if (template.schema === "media") {
+      test("every media item starts as a draft, and passes as one (H4)", () => {
+        for (const item of items) {
+          expect(item.draft, String(item.id)).toBe(true);
+          expect(issues(schema, item), String(item.id)).toEqual([]);
+        }
+      });
+    }
 
     test("every field shown commented out is a real field", () => {
       expect(commentedFields(source).filter((name) => !knownFields.has(name))).toEqual([]);

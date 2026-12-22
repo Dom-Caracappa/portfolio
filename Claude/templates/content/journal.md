@@ -12,8 +12,9 @@ format: "<<essay, research or note>>"
 date: "<<YYYY-MM-DD, in quotes>>"
 topics: ["<<topic-id from src/content/topics.yaml>>"]
 
-# Optional. Delete what you don't need.
-draft: false
+# A draft isn't built, and may keep <<placeholders>> while you write.
+# Set this to false when every placeholder is replaced (H4).
+draft: true
 
 # Optional, commented out. Remove the # to use one.
 # updated: "YYYY-MM-DD"

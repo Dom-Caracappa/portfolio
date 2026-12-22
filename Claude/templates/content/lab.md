@@ -11,6 +11,10 @@ date: "<<YYYY-MM-DD, in quotes>>"
 topics: ["<<topic-id from src/content/topics.yaml>>"]
 status: "<<in-development, dormant, planned, complete or archived>>"
 
+# A draft isn't built, and may keep <<placeholders>> while you write.
+# Set this to false when every placeholder is replaced (H4).
+draft: true
+
 # The three honesty lists. One item per line. Only a planned entry may
 # leave works and limitations empty: write [] for an empty list.
 works:
@@ -19,9 +23,6 @@ planned:
   - "<<Something planned but not built>>"
 limitations:
   - "<<A known limitation>>"
-
-# Optional. Delete what you don't need.
-draft: false
 
 # Optional, commented out. Remove the # to use one.
 # repository: https://github.com/owner/repository

@@ -4,7 +4,7 @@
 // checker reports it, with the file, field and line, in one pass.
 import { test, expect } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkAll } from "../src/lib/content/check-all.mjs";
@@ -18,6 +18,7 @@ function contentWith(files: Record<string, string> = {}): string {
   const root = mkdtempSync(join(tmpdir(), "content-check-"));
   roots.push(root);
   cpSync("src/content", join(root, "src/content"), { recursive: true });
+  if (existsSync("src/assets")) cpSync("src/assets", join(root, "src/assets"), { recursive: true });
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(join(root, path, ".."), { recursive: true });
     writeFileSync(join(root, path), text);
@@ -210,5 +211,44 @@ test.describe("pnpm content:check", () => {
     expect(code).toBe(1);
     expect(out).toMatch(/✗ 13 errors/);
     expect(out).toContain("src/content/work/thermal-battery-docs.md\n  line 5  `date` still holds the placeholder");
+  });
+});
+
+test.describe("checkAll: drafts (H4)", () => {
+  const asDrafts = Object.fromEntries(
+    Object.entries(preparedEntries).map(([path, text]) => [
+      path,
+      path.endsWith(".yaml") ? text.replace("  kind: diagram\n", "  kind: diagram\n  draft: true\n") : text.replace(/\n---\n/, "\ndraft: true\n---\n"),
+    ]),
+  );
+
+  test("a draft's unfinished fields are warnings, at their lines, and nothing fails", async () => {
+    const root = contentWith(asDrafts);
+    mkdirSync(join(root, "src/assets/civicgrid"), { recursive: true });
+    writeFileSync(join(root, "src/assets/civicgrid/civicgrid-system-diagram.png"), "");
+    const problems = await checkAll(root);
+    expect(errorsIn(problems)).toEqual([]);
+    const warnings = problems.filter((p) => p.severity === "warning" && !/a draft, so/.test(p.message));
+    expect(warnings).toHaveLength(13);
+    for (const warning of warnings) expect(warning.line).toBeGreaterThan(0);
+  });
+
+  test("a published entry can't use a draft media item; a draft entry can, with a warning (R12)", async () => {
+    const media = "- id: sketch\n  kind: photo\n  draft: true\n  file: ../assets/sketch.png\n  creator: Dom Caracappa\n  ownWork: true\n  aiGenerated: false\n";
+    const entry = (draft: boolean) =>
+      `---\ntitle: T\nsummary: S\nkind: project\ndate: "2025-01-01"\ntopics: [quire]\ndraft: ${draft}\ncover:\n  purpose: decorative\n  media: sketch\n---\n\nBody.\n`;
+    const root = contentWith({ "src/content/media.yaml": media, "src/content/work/published.md": entry(false), "src/content/work/still-draft.md": entry(true) });
+    mkdirSync(join(root, "src/assets"), { recursive: true });
+    writeFileSync(join(root, "src/assets/sketch.png"), "");
+    const problems = await checkAll(root);
+    const about = (file: string) => problems.filter((p) => p.file.endsWith(file) && /is a draft/.test(p.message));
+    expect(about("published.md").map((p) => p.severity)).toEqual(["error"]);
+    expect(about("still-draft.md").map((p) => p.severity)).toEqual(["warning"]);
+  });
+
+  test("a draft still fails on a real mistake", async () => {
+    const root = contentWith({ "src/content/work/draft-mistake.md": "---\ntitle: T\nsummary: S\nkind: blog\ndate: \"2025-01-01\"\ntopics: [quire]\ndraft: true\nlinkTo: /x/\n---\n" });
+    const errors = errorsIn(await checkAll(root));
+    expect(errors.map((e) => e.field)).toEqual(["kind"]);
   });
 });

@@ -1,0 +1,36 @@
+---
+// Workbench: problems (P5-3d; requirements R2, R13–R16; screen pattern S2).
+// Every problem in every entry, grouped by file, from the same checker as
+// `pnpm content:check`. Development only.
+import { checkAll } from "../../lib/content/check-all.mjs";
+import WorkbenchLayout from "../WorkbenchLayout.astro";
+
+const problems = (await checkAll(process.cwd())).filter((p) => !/a draft, so/.test(p.message));
+const files = [...new Set(problems.map((p) => p.file))];
+const errors = problems.filter((p) => p.severity === "error").length;
+const warnings = problems.length - errors;
+const anchor = (file: string) => `file-${file.replace(/[^a-z0-9]+/gi, "-")}`;
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+---
+
+<WorkbenchLayout title="Problems" current="problems">
+  <p class="wb-summary">
+    {problems.length === 0
+      ? "No problems in src/content/."
+      : `${plural(errors, "error")} and ${plural(warnings, "unfinished field")} in ${plural(files.length, "file")}. Errors fail the build; unfinished fields are allowed in drafts.`}
+  </p>
+  {files.map((file) => (
+    <section class="wb-section" id={anchor(file)} aria-labelledby={`h-${anchor(file)}`}>
+      <h2 id={`h-${anchor(file)}`}><code>{file}</code></h2>
+      <ul class="wb-problems">
+        {problems.filter((p) => p.file === file).map((p) => (
+          <li class={`wb-problem wb-problem--${p.severity}`}>
+            <span class="wb-problem-kind"><span aria-hidden="true">{p.severity === "error" ? "▲" : "○"} </span>{p.severity === "error" ? "Error" : "Unfinished"}</span>
+            <p class="wb-problem-message">{p.message}</p>
+            <p class="wb-problem-where">{p.line ? `Line ${p.line}` : "The whole file"}{p.entry && p.file.endsWith(".yaml") ? ` · ${p.entry}` : ""}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</WorkbenchLayout>

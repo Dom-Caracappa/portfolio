@@ -46,10 +46,10 @@ The entry pages themselves are built in Phase 6. Until then, entries are checked
 
 1. **Copy the template** for the collection into its folder.
 2. **Name the file.** The name becomes the address: lower-case letters, numbers and single hyphens, up to 60 characters, ending in `.md`. `accessible-release-notes.md` works; `Release Notes.md` and `release_notes.md` don't. Don't rename a file once it's published: the old address would break.
-3. **Replace every `<<placeholder>>`.** Any placeholder left in a field or in the body fails the build, and the message names it. Placeholders shown inside code, such as a code sample about templates, are allowed.
+3. **Replace every `<<placeholder>>`.** A template starts as a draft (`draft: true`), so you can commit it with placeholders still in it and come back later: a draft isn't built, and `pnpm content:check` lists what it still lacks. When you set `draft: false`, any placeholder left in a field or in the body fails the build, and the message names it. Placeholders shown inside code, such as a code sample about templates, are allowed.
 4. **Delete the optional fields you don't use**, and remove the `#` from any commented-out field you want.
 5. **Write the body** below the closing `---`, starting any headings at `##`.
-6. **Check it:** run `pnpm content:check`. It lists every problem in every entry at once, each with its file, line and field, and takes a few seconds. Then run `pnpm build`, which must pass before you publish. If either fails, [section 10](#10-when-the-build-fails) explains the messages.
+6. **Check it:** run `pnpm content:check`. It lists every problem in every entry at once, each with its file, line and field, and takes a few seconds. Then run `pnpm build`, which must pass before you publish. If either fails, [section 10](#10-when-the-build-fails) explains the messages. To see the same problems in a browser, run `pnpm dev` and open `http://localhost:4321/_workbench/`: the workbench lists every entry with its state (passes, unfinished or errors) and every problem by file. It exists only on your computer, in `pnpm dev`; it isn't part of the built site.
 7. **Go through the [checklist](#11-before-you-publish-checklist).** The build can't judge whether alt text is meaningful or a link is clear; the checklist covers what only a person can check.
 
 ## 3. Fields every entry has
@@ -60,7 +60,7 @@ The entry pages themselves are built in Phase 6. Until then, entries are checked
 | `summary` | Yes | One or two sentences, up to 240 characters. Shown on cards and in search results |
 | `date` | Yes, except practice | `"YYYY-MM-DD"`, **in quotes**. See [section 9](#9-dates-and-language) |
 | `updated` | No | The same form. Not earlier than `date` |
-| `draft` | No | `true` keeps the entry off the site. The default is `false` |
+| `draft` | No | `true` keeps the entry off the site. A draft may keep `<<placeholders>>` and leave required fields out; every other rule still applies. Templates start with `true`; set it to `false` to publish |
 | `lang` | No | Only when the whole entry is in another language. See [section 9](#9-dates-and-language) |
 | `cover`, `figures` | No | Images used by the entry. See [section 6](#6-images) |
 
@@ -312,7 +312,8 @@ Run `pnpm content:check` to see every problem at once, with its line. `pnpm buil
 | "Media that isn't your own work needs `credit`" (or `licence`) | Add them |
 | "…file names must be lower-case words joined by hyphens…" | Rename the file |
 | "…is used as the id of more than one item" | Two items in `topics.yaml` or `media.yaml` share an id. Give one a different id |
-| "…still holds the placeholder <<…>>" / "The placeholder <<…>> is still in the body" | Replace the placeholder with your text |
+| "…still holds the placeholder <<…>>" / "The placeholder <<…>> is still in the body" | Replace the placeholder with your text. In a draft these are warnings, not errors |
+| ""…" in media is a draft. Finish it, and set its draft to false, before using it" | A published entry uses a media item that is still a draft. Finish the media item first |
 | "Line … starts with … as a typed bullet" | Make the lines a Markdown list, each starting with `- ` ([section 8](#lists)) |
 
 A warning that an image "has empty alt text" doesn't stop the build. Confirm the image is decorative, or give it alt text.

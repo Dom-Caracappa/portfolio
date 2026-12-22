@@ -10,13 +10,16 @@ summary: "<<One or two sentences, up to 240 characters>>"
 kind: "<<area, discipline or philosophy>>"
 order: 1
 
+# A draft isn't built, and may keep <<placeholders>> while you write.
+# Set this to false when every placeholder is replaced (H4).
+draft: true
+
 # Optional. Delete what you don't need.
 competencies:
   - "<<A competency>>"
 methods:
   - "<<A method>>"
 topics: ["<<topic-id from src/content/topics.yaml>>"]
-draft: false
 
 # Optional, commented out. Remove the # to use one.
 # date: "YYYY-MM-DD"

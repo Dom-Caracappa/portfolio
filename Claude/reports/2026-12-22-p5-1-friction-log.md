@@ -13,16 +13,18 @@ One row per thing that got in the way. Say what you were doing, what happened, a
 
 ## The four entries
 
-Prepared by Claude from the sources the content model names (§14). Where only Dom can supply the text, the entry holds Lorem ipsum or a stand-in, marked on its line with `FILLER (P5-1)`. Each entry has `draft: true`, so it isn't built (decision 0037) until Dom replaces the filler and sets `draft: false`. To find what's left: `grep -rn "FILLER" src/content`.
+Prepared by Claude from the sources the content model names (§14). Each `<<placeholder>>` is text only Dom can supply. Since P5-3b (workbench architecture H4, approved by Dom on 2026-12-22) each entry is a draft (`draft: true`): it may keep its placeholders, isn't built, and `pnpm content:check` lists what is left, at each line. Setting `draft: false` with a placeholder left fails the build.
 
-| Entry | File | Filler for Dom to replace |
+| Entry | File | Dom writes |
 |---|---|---|
 | CivicGrid 500 | `src/content/work/civicgrid-500.md` | `role` |
-| Thermal Battery Assembly Docs | `src/content/work/thermal-battery-docs.md` | `date` (stand-in: 2025-05-18, when the page was added) |
-| Wireframe Globe | `src/content/lab/wireframe-globe.md` | `summary`, `date` (stand-in: 2025-04-06, when `Globe.tsx` was added), `topics` (provisional: human-centered-engineering), `works`, `planned`, `limitations`, the body |
-| CivicGrid system diagram | not added | `creator`, `ownWork`, `aiGenerated`, `textEquivalent` |
+| Thermal Battery Assembly Docs | `src/content/work/thermal-battery-docs.md` | `date` |
+| Wireframe Globe | `src/content/lab/wireframe-globe.md` | `summary`, `date`, `topics`, `works`, `planned`, `limitations`, the body |
+| CivicGrid system diagram | `src/content/media.yaml` | `creator`, `ownWork`, `aiGenerated` (confirm), `textEquivalent` |
 
-**The diagram entry is left out.** Its fields are facts about who made the image and whether it is AI-generated, and filler there would be a false record (Charter §7; P5-1 decision Z3). It is added, with a copy of the image in `src/assets/`, once Dom supplies them. Media entries for images need the file in `src/assets/`; the original stays in `public/civicgrid/`.
+The diagram file is a copy of `public/civicgrid/operator/media/civicgrid_system_diagram.png` at `src/assets/civicgrid/civicgrid-system-diagram.png`, because media entries for images need the file in `src/assets/`. The original is unchanged.
+
+**History.** P5-1a first committed the entries with placeholders (#26), which broke main's build (C14). At Dom's request (D1) #27 replaced them with Lorem ipsum marked `FILLER`, as drafts, and left the diagram entry out, because filler provenance would have been a false record. P5-3b put the placeholders back and restored the diagram entry as a draft, now that drafts may hold them.
 
 ## Dom's items
 
@@ -55,4 +57,6 @@ To see what Dom will meet, Claude built the prepared entries, then filled the pl
 
 The requirements drawn from these items are in [the workbench requirements](../references/workbench-requirements.md) (P5-1b), with a traceability table in its §8.
 
-So far: Claude's simulation needed six builds to pass with placeholders (C1). The entries now hold marked filler as drafts, the build passes, and the built site is unchanged. To be completed when Dom writes the text: the builds he needed, the questions asked, and which items the requirements doc carries forward.
+**Addressed so far:** C1, C2, C3, C4, C5, C6 and C9 by `pnpm content:check` (P5-3a); C10, C12, C13 and C14 by the draft rules (P5-3b, H4).
+
+So far: Claude's simulation needed six builds to pass with placeholders (C1). The entries now hold their placeholders as drafts, the build passes, and the built site is unchanged. To be completed when Dom writes the text: the builds he needed, the questions asked, and which items the requirements doc carries forward.

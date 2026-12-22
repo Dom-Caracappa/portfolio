@@ -21,3 +21,19 @@ export function duplicateIds(ids: string[]): string[] {
   }
   return repeated;
 }
+
+/**
+ * The ids of YAML list items marked `draft: true` (H4). A page can't use a
+ * draft media item until it is finished (R12).
+ */
+export function yamlDraftIds(yaml: string): string[] {
+  const drafts: string[] = [];
+  let current: string | undefined;
+  for (const line of yaml.split("\n")) {
+    const id = /^-\s+id:\s*["']?([^"'\s#]+)["']?\s*(?:#.*)?$/.exec(line);
+    if (id) current = id[1];
+    else if (/^-\s/.test(line)) current = undefined;
+    else if (current && /^\s+draft:\s*true\b/.test(line)) drafts.push(current);
+  }
+  return drafts;
+}
