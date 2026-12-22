@@ -8,8 +8,11 @@
 //   V14  no level-one heading in a body; no skipped heading levels
 //   V15  no vague link text; no bare web address as link text
 //   V16  images with empty alt are listed as a warning for editorial review
+//   A11  no typed bullets: a line starting with •, ·, ▪, – or an emoji and a
+//        space (Phase 5 step P5-0; audit finding G2)
+//   W3   no <<placeholder>> left from a template (P5-0; audit finding G4)
 //
-// Problems in V7, V8, V14 and V15 stop the build. Astro only logs an error
+// Problems in V7, V8, V14, V15, A11 and W3 stop the build. Astro only logs an error
 // thrown while it loads an entry, so each problem is also recorded, and the
 // contentChecks() integration fails the build at the end if there were any.
 // Plain JavaScript with no dependencies, so it needs nothing installed.
@@ -23,12 +26,30 @@ export const CASE_STUDY_SECTIONS = ["Problem", "My role", "Approach", "Work perf
 /** Link text that says nothing on its own (R3). Compared whole, ignoring case and end punctuation. */
 export const VAGUE_LINK_TEXT = ["click here", "here", "read more", "more", "learn more", "this link", "link", "this page"];
 
+/**
+ * A line that starts with a typed bullet: •, ·, ▪, – or an emoji, then a
+ * space. A line starting "- ", "* " or "1. " is already a real Markdown list.
+ * An em dash (—) is allowed, for attributions such as "— A. Writer", and so
+ * are ©, ® and ™, which Unicode counts as emoji.
+ */
+export const TYPED_BULLET = /^[ \t]*([•·▪–]|(?![©®™])\p{Extended_Pictographic}\uFE0F?)[ \t]+\S/u;
+
+/** A placeholder left from a template, such as <<Title>> (W3). */
+export const PLACEHOLDER = /<<(?!\s)[^<>]+(?<!\s)>>/;
+
 /** Plain text of a Markdown node and its children. */
 export function textOf(node) {
   if (!node) return "";
   if (typeof node.value === "string" && node.type !== "html") return node.value;
   if (node.type === "image") return node.alt ?? "";
   return (node.children ?? []).map(textOf).join("");
+}
+
+/** Text of a node and its children as written, raw HTML included and code left out. */
+function rawTextOf(node) {
+  if (!node || node.type === "code" || node.type === "inlineCode") return "";
+  if (typeof node.value === "string") return node.value;
+  return (node.children ?? []).map(rawTextOf).join("");
 }
 
 function walk(node, visit) {
@@ -86,6 +107,29 @@ export function checkTree(tree, { collection, frontmatter = {} } = {}) {
       from = at + 1;
     }
   }
+
+  // A11: typed bullets, line by line in each paragraph.
+  walk(tree, (node) => {
+    if (node.type !== "paragraph") return;
+    for (const line of textOf(node).split("\n")) {
+      const match = TYPED_BULLET.exec(line);
+      if (match) {
+        errors.push(`Line "${line.trim()}" starts with "${match[1]}" as a typed bullet. Use a Markdown list: start each item with "- " (A11).`);
+      }
+    }
+  });
+
+  // W3: placeholders left from a template. Markdown reads "<<Text here>>"
+  // as "<", raw HTML "<Text here>" and ">", so each block's pieces are
+  // joined before the check. Link addresses are checked too. Code may show a
+  // placeholder, for example in a piece about templates.
+  walk(tree, (node) => {
+    const blockText = node.type === "paragraph" || node.type === "heading" || node.type === "tableCell" || node.type === "html" ? rawTextOf(node) : "";
+    for (const value of [blockText, typeof node.url === "string" ? node.url : ""]) {
+      const match = PLACEHOLDER.exec(value);
+      if (match) errors.push(`The placeholder ${match[0]} is still in the body. Replace it with your text (W3).`);
+    }
+  });
 
   // V15 and V16: links and images.
   walk(tree, (node) => {

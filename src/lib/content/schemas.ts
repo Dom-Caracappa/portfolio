@@ -70,7 +70,18 @@ export const siteOrWebAddress = z
     "Use a path on this site (starting with /) or an http or https address",
   );
 
-const text = (max?: number) => (max ? z.string().trim().min(1).max(max) : z.string().trim().min(1));
+/** A placeholder left from a template, such as <<Title>> (W3; audit finding G4). No space just inside the brackets, so "x << 2 and y >> 3" isn't one. */
+export const PLACEHOLDER = /<<(?!\s)[^<>]+(?<!\s)>>/;
+/** Fails a value that still holds a placeholder. The message names the field, because Astro's build output leaves the field out of custom messages. */
+const noPlaceholder = (value: string, ctx: z.RefinementCtx) => {
+  const match = PLACEHOLDER.exec(value);
+  if (match) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: `\`${ctx.path.join(".")}\` still holds the placeholder ${match[0]}. Replace it with your text` });
+  }
+};
+
+const text = (max?: number) =>
+  (max ? z.string().trim().min(1).max(max) : z.string().trim().min(1)).superRefine(noPlaceholder);
 const textList = z.array(text());
 
 // ---------------------------------------------------------------------------
@@ -251,7 +262,10 @@ export function makeSchemas({ reference, image }: SchemaHelpers) {
     }),
   };
 
-  const mediaPath = z.string().regex(/^\/media\/[^\s]+$/, "Put video and audio in public/media/ and give the path as /media/…");
+  const mediaPath = z
+    .string()
+    .regex(/^\/media\/[^\s]+$/, "Put video and audio in public/media/ and give the path as /media/…")
+    .superRefine(noPlaceholder);
 
   const media = z
     .discriminatedUnion("kind", [
