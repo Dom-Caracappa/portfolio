@@ -1,6 +1,6 @@
 # Workbench screens: patterns the design system doesn't cover yet
 
-- **Status:** approved. Dom approved the list of six screens (architecture H7) and the patterns S1–S11 on 2026-12-22. Where Dom changes one later, this document is changed first.
+- **Status:** approved. Dom approved the list of six screens (architecture H7) and the patterns S1–S11 on 2026-12-22. Where Dom changes one later, this document is changed first. Recorded as decision [0051](../decisions/0051-workbench-screen-patterns.md).
 - **Step:** P5-3c of Phase 5 (authoring workbench)
 - **Date:** 2026-12-22
 - **Author:** Claude Code

@@ -110,6 +110,11 @@ Every report and reference says who verified each fact:
 - [0045: Topic chips take a topic id](decisions/0045-topic-chips-by-id.md)
 - [0046: An authoring guide and templates that fail until filled in](decisions/0046-authoring-guide-and-templates.md)
 - [0047: Phase 4 is recorded and audited in two pull requests](decisions/0047-record-and-audit-phase-4.md)
+- [0048: Phase 5 builds a local authoring workbench in eight steps](decisions/0048-phase-5-plan.md)
+- [0049: P5-1 gathers requirements from Dom's own authoring](decisions/0049-p5-1-plan.md)
+- [0050: The workbench is a local browser tool, built as H1–H7](decisions/0050-workbench-architecture.md)
+- [0051: Six workbench screens, with patterns S1–S11](decisions/0051-workbench-screen-patterns.md)
+- [0052: P5-4 writes files first, and holds the form for Dom's entries](decisions/0052-p5-4-decisions.md)
 
 ### Assignments
 - [Phase 0 reconnaissance brief](assignments/2026-12-18-phase-0-reconnaissance-brief.md)

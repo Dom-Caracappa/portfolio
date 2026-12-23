@@ -1,6 +1,6 @@
 # Workbench requirements: the local editor for site content
 
-- **Status:** draft for Dom's review. Requirements marked **Provisional** rest on Claude's observations only, and are confirmed or changed once Dom writes the T4 entries himself (see [Evidence and its limits](#2-evidence-and-its-limits)).
+- **Status:** draft for Dom's review. Requirements marked **Provisional** rest on Claude's observations only, and are confirmed or changed once Dom writes the T4 entries himself (see [Evidence and its limits](#2-evidence-and-its-limits)). Merged in #28; Dom hasn't approved its content yet. The decisions it cites are recorded in [0048](../decisions/0048-phase-5-plan.md) (Y1–Y7) and [0049](../decisions/0049-p5-1-plan.md) (Z1–Z4).
 - **Step:** P5-1b of Phase 5 (authoring workbench)
 - **Date:** 2026-12-22
 - **Author:** Claude Code

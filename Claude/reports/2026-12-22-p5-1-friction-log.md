@@ -1,6 +1,6 @@
 # P5-1 friction log: writing the T4 entries with today's tools
 
-**Status:** on hold. Started 2026-12-22. On 2026-12-22 Dom asked for Lorem ipsum in place of his text, to return to it later (D1). The log closes when the entries hold Dom's text.
+**Status:** waiting for Dom's entries. Started 2026-12-22. Dom asked for Lorem ipsum in place of his text, to return to it later (D1); since P5-3b (#31) the entries hold `<<placeholders>>` as drafts instead (see History, and [decision 0049](../decisions/0049-p5-1-plan.md)). The log closes when the entries hold Dom's text.
 **Purpose:** record what gets in the way when an entry is written with the templates, the authoring guide and the build's checks. The editor's requirements (P5-1b, `Claude/references/workbench-requirements.md`) are traced to the items here (Phase 5 decision Y4; P5-1 decisions Z1–Z4).
 
 ## How to add an item
