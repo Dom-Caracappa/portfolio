@@ -20,30 +20,25 @@ test.describe("date helpers", () => {
   });
 });
 
-// The four work items and their dates, from src/data/workItems.json.
+// The published work entries and their dates (src/content/work/). Since V1
+// the dates are written into the page when it is built, so no script can
+// shift them in a visitor's time zone.
 const cards = [
   ["Docs-as-Code Starter Kit", "May 23, 2025"],
   ["FastAPI Docs Example", "June 2, 2025"],
   ["Pi-Hole Setup", "July 30, 2025"],
-  ["CivicGrid 500 Documentation System", "September 23, 2026"],
 ];
 
 for (const timezoneId of ["America/Los_Angeles", "Pacific/Auckland"]) {
   test.describe(`work-card dates in ${timezoneId}`, () => {
     test.use({ timezoneId });
 
-    for (const path of ["/", "/projects/"]) {
-      test(`${path} shows each card's own date after its script loads`, async ({ page }) => {
-        await page.goto(path);
-        const section = page.locator("astro-island", { has: page.getByRole("heading", { name: cards[0][0] }) });
-        await section.scrollIntoViewIfNeeded();
-        // The island loses its "ssr" attribute once React has hydrated it.
-        await expect(section).not.toHaveAttribute("ssr", /.*/);
-        for (const [title, date] of cards) {
-          const card = section.locator("div", { has: page.getByRole("heading", { name: title, exact: true }) }).last();
-          await expect(card, title).toContainText(date);
-        }
-      });
-    }
+    test("/work/ shows each card's own date", async ({ page }) => {
+      await page.goto("/work/");
+      for (const [title, date] of cards) {
+        const card = page.locator("article.entry-card", { has: page.getByRole("heading", { name: new RegExp(title) }) });
+        await expect(card.locator("time"), title).toHaveText(date);
+      }
+    });
   });
 }

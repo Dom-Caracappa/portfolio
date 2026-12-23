@@ -25,13 +25,12 @@ test("the skip link is the first stop and leads to main", async ({ page }) => {
   await expect(skip).toHaveAttribute("href", "#main");
 });
 
-test("unbuilt destinations are text, not links", async ({ page }) => {
+test("every destination links to its page (V1, content model Q3)", async ({ page }) => {
   await page.goto(path);
-  for (const name of ["Practice", "Laboratory", "Journal"]) {
-    await expect(page.getByRole("link", { name, exact: true })).toHaveCount(0);
-  }
   const primary = page.getByRole("navigation", { name: "Primary" });
-  await expect(primary.getByRole("link", { name: "Work", exact: true })).toHaveAttribute("href", "/projects/");
+  for (const [name, href] of [["Practice", "/practice/"], ["Work", "/work/"], ["Laboratory", "/lab/"], ["Journal", "/journal/"], ["About", "/about/"], ["Contact", "/contact/"]]) {
+    await expect(primary.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
+  }
 });
 
 test("761px: full navigation, no Menu", async ({ page }) => {
@@ -41,7 +40,7 @@ test("761px: full navigation, no Menu", async ({ page }) => {
   await expect(page.locator(".masthead .menu")).toBeHidden();
 });
 
-test("760px: Menu replaces the navigation and moves focus to the index", async ({ page }) => {
+test("760px: Menu replaces the navigation and moves focus to the footer's links", async ({ page }) => {
   await page.setViewportSize({ width: 760, height: viewportHeight });
   await page.goto(path);
   await expect(page.getByRole("navigation", { name: "Primary" })).toBeHidden();
@@ -50,7 +49,7 @@ test("760px: Menu replaces the navigation and moves focus to the index", async (
   const box = await menu.boundingBox();
   expect(box!.height).toBeGreaterThanOrEqual(44);
   await menu.click();
-  await expect(page.locator("#index-h")).toBeFocused();
+  await expect(page.locator("#site-links")).toBeFocused();
 });
 
 for (const width of [390, 1440]) {
