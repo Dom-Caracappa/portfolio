@@ -1,0 +1,65 @@
+---
+// The page for a practice area, discipline or philosophy (Portfolio V1):
+// what it is, how the work is done, and the work that shows it.
+import { render } from "astro:content";
+import EntryHeader from "./EntryHeader.astro";
+import EntryGrid from "./EntryGrid.astro";
+import EntryImage from "./EntryImage.astro";
+import Prose from "./Prose.astro";
+import Related from "./Related.astro";
+import SectionHeading from "~/components/ds/SectionHeading.astro";
+import { workForPractice, type Entry, type ImageUse } from "~/lib/site/entries";
+
+interface Props { entry: Entry }
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry.raw);
+const competencies = (d.competencies as string[] | undefined) ?? [];
+const methods = (d.methods as string[] | undefined) ?? [];
+const work = await workForPractice(entry.id);
+---
+
+<article data-destination="practice">
+  <EntryHeader entry={entry} />
+  <div class="wrap layout">
+    <div class="main">
+      {d.cover && <div class="cover"><EntryImage use={d.cover as ImageUse} /></div>}
+      <Prose lang={d.lang}><Content /></Prose>
+    </div>
+    {(competencies.length > 0 || methods.length > 0) && (
+      <aside class="aside" aria-label="In practice">
+        {competencies.length > 0 && (
+          <section class="list">
+            <h2 class="type-title-sm">What it covers</h2>
+            <ul class="type-body">{competencies.map((c) => <li>{c}</li>)}</ul>
+          </section>
+        )}
+        {methods.length > 0 && (
+          <section class="list">
+            <h2 class="type-title-sm">How I work</h2>
+            <ul class="type-body">{methods.map((m) => <li>{m}</li>)}</ul>
+          </section>
+        )}
+      </aside>
+    )}
+  </div>
+  {work.length > 0 && (
+    <section class="wrap work" aria-labelledby="practice-work-h">
+      <SectionHeading id="practice-work-h" title="Work in this area" destination="work" />
+      <EntryGrid entries={work} level={3} empty="" />
+    </section>
+  )}
+  <Related entry={entry} />
+</article>
+
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12); padding-bottom: var(--space-12); }
+  @media (min-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; } }
+  .cover { margin-bottom: var(--space-9); }
+  .list { border: var(--frame-width) solid var(--border-frame); background: var(--surface-page); box-shadow: var(--shadow-md) var(--shadow-md) 0 var(--accent); }
+  .list + .list { margin-top: var(--space-8); }
+  .list h2 { margin: 0; padding: var(--space-3) var(--space-4); border-bottom: var(--frame-width) solid var(--border-frame); background: var(--accent); }
+  .list ul { margin: 0; padding: var(--space-4) var(--space-4) var(--space-4) calc(var(--space-4) + 1.2em); }
+  .list li + li { margin-top: var(--space-2); }
+  .work { padding-bottom: var(--space-12); }
+</style>

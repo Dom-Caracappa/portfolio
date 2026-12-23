@@ -1,36 +1,39 @@
 ---
+// Thermal Battery Assembly Docs (Portfolio V1). The page's text is unchanged
+// from the previous site, now on the design-system surface. The work entry
+// src/content/work/thermal-battery-docs.md points here (linkTo) and is a
+// draft until its date is added. The previous page offered a PDF that was
+// never added to the repository; that broken link is left out until the
+// PDF is supplied (content model Q15).
 import BaseLayout from "~/layouts/BaseLayout.astro";
+import Chip from "~/components/ds/Chip.astro";
+import Prose from "~/components/site/Prose.astro";
 
-// src/pages/projects/thermal-battery-docs.astro
+const title = "Thermal Battery Assembly Docs";
+const description = "Operator-friendly work instructions, safety callouts, and revision-controlled documents for manufacturing industrial-scale thermal batteries.";
 ---
 
-<BaseLayout
-    title="Thermal Battery Assembly Docs"
-    description="Operator-friendly work instructions, safety callouts, and revision-controlled documents for manufacturing industrial-scale thermal batteries."
->
-    <section class="max-w-3xl mx-auto px-6 py-20 text-white">
-        <h1 class="text-4xl font-bold mb-6">Thermal Battery Assembly Docs</h1>
-
-        <p class="mb-4 text-slate-300">
-            This documentation suite was developed to support the manufacturing
-            process of industrial-scale thermal batteries. The content includes
-            operator-friendly work instructions, safety callouts, and
-            revision-controlled documents used across multiple stations.
-        </p>
-
-        <p class="mb-4 text-slate-300">
-            This sample is based on real industry work, with all proprietary
-            details removed or abstracted. It reflects a documentation approach
-            focused on scalability, clarity, and safety in a high-stakes
-            industrial environment.
-        </p>
-
-        <a
-            href="/pdfs/thermal-battery-assembly-sop.pdf"
-            class="inline-block bg-white text-black font-semibold px-5 py-2 rounded hover:bg-slate-200 transition mt-6"
-            download
-        >
-            Download PDF Sample
-        </a>
-    </section>
+<BaseLayout title={title} description={description} surface="ds" destination="work" mode="professional">
+  <header class="wrap head">
+    <nav class="crumbs type-ui" aria-label="Breadcrumb"><a href="/work/">Work</a></nav>
+    <p><Chip kind="destination" destination="work">Artifact</Chip></p>
+    <h1 class="type-heading-section">{title}</h1>
+    <p class="type-lead">{description}</p>
+  </header>
+  <div class="wrap body">
+    <Prose>
+      <p>This documentation suite was developed to support the manufacturing process of industrial-scale thermal batteries. The content includes operator-friendly work instructions, safety callouts, and revision-controlled documents used across multiple stations.</p>
+      <p>This sample is based on real industry work, with all proprietary details removed or abstracted. It reflects a documentation approach focused on scalability, clarity, and safety in a high-stakes industrial environment.</p>
+    </Prose>
+  </div>
 </BaseLayout>
+
+<style>
+  .head { padding-block: clamp(40px, 5vw, 72px) var(--space-9); }
+  .crumbs { margin-bottom: var(--space-5); }
+  .crumbs a { font-weight: 700; }
+  .crumbs a::before { content: "← "; }
+  .head p { margin: 0 0 var(--space-5); max-width: 60ch; }
+  h1 { margin: 0 0 var(--space-6); max-width: 22ch; }
+  .body { padding-bottom: var(--section-bottom); }
+</style>

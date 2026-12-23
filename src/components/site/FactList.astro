@@ -1,0 +1,28 @@
+---
+// A framed list of facts about an entry (Portfolio V1): role, date, tools…
+// Rows with no value are left out.
+interface Props {
+  facts: { term: string; detail?: string | string[] }[];
+  label?: string;
+}
+const { facts, label = "Details" } = Astro.props;
+const rows = facts.filter((f) => (Array.isArray(f.detail) ? f.detail.length > 0 : Boolean(f.detail)));
+---
+
+{rows.length > 0 && (
+  <dl class="facts" aria-label={label}>
+    {rows.map((f) => (
+      <div class="row">
+        <dt class="type-label">{f.term}</dt>
+        <dd class="type-body">{Array.isArray(f.detail) ? f.detail.join(", ") : f.detail}</dd>
+      </div>
+    ))}
+  </dl>
+)}
+
+<style>
+  .facts { margin: 0; border: var(--frame-width) solid var(--border-frame); background: var(--surface-page); box-shadow: var(--shadow-md) var(--shadow-md) 0 var(--accent); }
+  .row { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4); }
+  .row + .row { border-top: var(--frame-width-sm) solid var(--border-frame); }
+  dd { margin: 0; }
+</style>

@@ -1,0 +1,39 @@
+---
+// Work index (Portfolio V1): everything done, newest first, grouped by kind.
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import EntryGrid from "~/components/site/EntryGrid.astro";
+import PageHeader from "~/components/site/PageHeader.astro";
+import SectionHeading from "~/components/ds/SectionHeading.astro";
+import { entries } from "~/lib/site/entries";
+import { workKindLabels } from "~/lib/site/labels";
+
+const all = await entries("work");
+const order = ["case-study", "publication", "research", "project", "artifact"];
+const plural: Record<string, string> = { "case-study": "Case studies", publication: "Publications", research: "Research", project: "Projects", artifact: "Artifacts" };
+const groups = order.map((k) => ({ kind: k, list: all.filter((e) => e.data.kind === k) })).filter((g) => g.list.length > 0);
+const intro = "What I've actually done: case studies, projects, publications, research and technical artifacts.";
+---
+
+<BaseLayout title="Work" description={intro} surface="ds" destination="work" mode="professional">
+  <PageHeader number="02" destination="work" title="Work" intro={intro}>
+    {groups.length > 1 && (
+      <nav class="kinds type-ui" aria-label="Kinds of work">
+        <ul role="list">{groups.map((g) => <li><a href={`#${g.kind}-h`}>{plural[g.kind]} ({g.list.length})</a></li>)}</ul>
+      </nav>
+    )}
+  </PageHeader>
+  <div class="wrap sections">
+    {groups.length === 0 && <EntryGrid entries={[]} empty="No work is published yet." />}
+    {groups.map((g) => (
+      <section aria-labelledby={`${g.kind}-h`}>
+        <SectionHeading id={`${g.kind}-h`} title={plural[g.kind] ?? workKindLabels[g.kind]} />
+        <EntryGrid entries={g.list} level={3} empty="" />
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .sections { display: grid; gap: 96px; padding-bottom: var(--section-bottom); }
+  .kinds ul { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: var(--space-7) 0 0; padding: 0; list-style: none; font-weight: 700; }
+</style>

@@ -30,8 +30,13 @@ interface Props {
   destination?: Destination;
   /** "ds" only. Visual mode of the page's content (spec §11). */
   mode?: "expressive" | "professional" | "technical" | "reading";
-  /** "ds" only. Where the phone Menu link jumps: the page's index heading. */
+  /** "ds" only. Where the phone Menu link jumps. Defaults to the footer's list of links. */
   menuHref?: string;
+  /** "article" for an entry's page; "website" otherwise. */
+  ogType?: "website" | "article";
+  /** "YYYY-MM-DD": the entry's date, for article metadata. */
+  published?: string;
+  modified?: string;
 }
 
 const siteName = "Dom Caracappa";
@@ -42,7 +47,10 @@ const {
   surface,
   destination,
   mode,
-  menuHref,
+  menuHref = "#site-links",
+  ogType = "website",
+  published,
+  modified,
 } = Astro.props;
 
 const isDs = surface === "ds";
@@ -59,11 +67,14 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
+    <meta name="twitter:card" content="summary" />
+    {published && <meta property="article:published_time" content={published} />}
+    {modified && <meta property="article:modified_time" content={modified} />}
     {noindex && <meta name="robots" content="noindex" />}
     {isDs && (
       <link rel="preload" href="/fonts/archivo/archivo-variable-latin.woff2" as="font" type="font/woff2" crossorigin />

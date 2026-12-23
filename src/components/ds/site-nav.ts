@@ -2,8 +2,8 @@
 // One list feeds the masthead and the footer.
 //
 // A destination without an href has no page yet: it renders as plain text,
-// not a link, until its page exists (owner's decision, P3-5). Its URL is a
-// Phase 4 information-architecture decision, so none is invented here.
+// not a link (owner's decision, P3-5). Since Portfolio V1 every destination
+// has its page, at the addresses in the content model (§5, Q3).
 import type { Destination } from "./palette";
 
 export interface NavLink {
@@ -16,13 +16,13 @@ export interface DestinationLink extends NavLink {
 }
 
 export const destinationLinks: DestinationLink[] = [
-  { label: "Practice", destination: "practice" },
-  { label: "Work", destination: "work", href: "/projects/" },
-  { label: "Laboratory", destination: "lab" },
-  { label: "Journal", destination: "journal" },
+  { label: "Practice", destination: "practice", href: "/practice/" },
+  { label: "Work", destination: "work", href: "/work/" },
+  { label: "Laboratory", destination: "lab", href: "/lab/" },
+  { label: "Journal", destination: "journal", href: "/journal/" },
 ];
 
-export const aboutLink: NavLink = { label: "About", href: "/#about" };
-export const contactLink: NavLink = { label: "Contact", href: "/#contact" };
+export const aboutLink: NavLink = { label: "About", href: "/about/" };
+export const contactLink: NavLink = { label: "Contact", href: "/contact/" };
 export const linkedInLink: NavLink = { label: "LinkedIn", href: "https://www.linkedin.com/in/dom-caracappa" };
 // RSS joins the footer when a feed exists (Phase 4).

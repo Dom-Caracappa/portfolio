@@ -1,0 +1,61 @@
+---
+// The page for a Laboratory entry (Portfolio V1). Status is always stated,
+// in words; what works, what's planned and the limitations are kept apart,
+// so a visitor can tell a working tool from an idea.
+import { render } from "astro:content";
+import EntryHeader from "./EntryHeader.astro";
+import EntryImage from "./EntryImage.astro";
+import Prose from "./Prose.astro";
+import Related from "./Related.astro";
+import { statusLabels, type Status } from "~/components/ds/palette";
+import type { Entry, ImageUse } from "~/lib/site/entries";
+
+interface Props { entry: Entry }
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry.raw);
+const lists = [
+  { title: "What works", items: (d.works as string[] | undefined) ?? [], fill: "var(--color-leaf)", empty: "Nothing yet: this is planned work." },
+  { title: "Planned", items: (d.planned as string[] | undefined) ?? [], fill: "var(--color-blue)", empty: "Nothing further is planned." },
+  { title: "Limitations", items: (d.limitations as string[] | undefined) ?? [], fill: "var(--color-yellow)", empty: "None stated yet." },
+];
+const status = d.status as Status | undefined;
+---
+
+<article data-destination="lab">
+  <EntryHeader entry={entry} />
+  <div class="wrap">
+    {status && <p class="status-line type-ui">Status: <strong>{statusLabels[status]}</strong></p>}
+    <div class="lists">
+      {lists.map((l) => (
+        <section class="list" style={`--list-fill:${l.fill}`} aria-label={l.title}>
+          <h2 class="type-title-sm">{l.title}</h2>
+          {l.items.length ? <ul class="type-body">{l.items.map((i) => <li>{i}</li>)}</ul> : <p class="type-body">{l.empty}</p>}
+        </section>
+      ))}
+    </div>
+    {(d.repository || d.linkTo) && (
+      <p class="links type-ui">
+        {d.repository && <a href={d.repository as string} rel="noopener">Source code (on another site)</a>}
+      </p>
+    )}
+    {d.cover && <div class="cover"><EntryImage use={d.cover as ImageUse} /></div>}
+    <div class="body"><Prose lang={d.lang}><Content /></Prose></div>
+    {(d.figures as ImageUse[] | undefined)?.map((f) => <div class="figure"><EntryImage use={f} /></div>)}
+  </div>
+  <Related entry={entry} />
+</article>
+
+<style>
+  .status-line { margin: 0 0 var(--space-6); }
+  .lists { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); margin-bottom: var(--space-12); }
+  @media (min-width: 960px) { .lists { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .list { border: var(--frame-width) solid var(--border-frame); background: var(--surface-page); }
+  .list h2 { margin: 0; padding: var(--space-3) var(--space-4); background: var(--list-fill); border-bottom: var(--frame-width) solid var(--border-frame); }
+  .list ul, .list p { margin: 0; padding: var(--space-4) var(--space-4) var(--space-4) calc(var(--space-4) + 1.2em); }
+  .list p { padding-left: var(--space-4); }
+  .list li + li { margin-top: var(--space-2); }
+  .links { margin: 0 0 var(--space-9); }
+  .cover, .figure { margin-bottom: var(--space-9); }
+  .body { padding-bottom: var(--space-12); }
+</style>

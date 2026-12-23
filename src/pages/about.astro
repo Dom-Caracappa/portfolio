@@ -1,0 +1,21 @@
+---
+// About (Portfolio V1). The text is in src/site/about.md.
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import PageHeader from "~/components/site/PageHeader.astro";
+import Prose from "~/components/site/Prose.astro";
+import Button from "~/components/ds/Button.astro";
+import { Content, frontmatter } from "~/site/about.md";
+---
+
+<BaseLayout title="About" description={frontmatter.summary} surface="ds" mode="reading">
+  <PageHeader label="About" title="About Dom" intro={frontmatter.summary} />
+  <div class="wrap body">
+    <Prose><Content /></Prose>
+    <p class="actions"><Button href="/contact/" arrow>Get in touch</Button></p>
+  </div>
+</BaseLayout>
+
+<style>
+  .body { padding-bottom: var(--section-bottom); }
+  .actions { margin: var(--space-12) 0 0; }
+</style>

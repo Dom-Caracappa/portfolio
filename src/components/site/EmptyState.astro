@@ -1,0 +1,16 @@
+---
+// What a list says when it has nothing in it yet (Portfolio V1).
+interface Props { text: string }
+const { text } = Astro.props;
+---
+
+<p class="empty type-body">{text}</p>
+
+<style>
+  .empty {
+    margin: 0;
+    padding: var(--space-6);
+    border: var(--frame-width-md) dashed var(--border-frame);
+    max-width: 60ch;
+  }
+</style>

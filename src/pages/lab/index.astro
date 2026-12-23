@@ -1,0 +1,32 @@
+---
+// Laboratory index (Portfolio V1): experiments grouped by status, which is
+// always stated in words.
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import EntryGrid from "~/components/site/EntryGrid.astro";
+import PageHeader from "~/components/site/PageHeader.astro";
+import SectionHeading from "~/components/ds/SectionHeading.astro";
+import { statusLabels, type Status } from "~/components/ds/palette";
+import { entries } from "~/lib/site/entries";
+
+const all = await entries("lab");
+const order: Status[] = ["in-development", "complete", "planned", "dormant", "archived"];
+const groups = order.map((s) => ({ status: s, list: all.filter((e) => e.data.status === s) })).filter((g) => g.list.length > 0);
+const intro = "What I'm investigating: prototypes and experiments. Each says what works, what's planned and what its limits are.";
+---
+
+<BaseLayout title="Laboratory" description={intro} surface="ds" destination="lab" mode="technical">
+  <PageHeader number="03" destination="lab" title="Laboratory" intro={intro} />
+  <div class="wrap sections">
+    {groups.length === 0 && <EntryGrid entries={[]} empty="No experiments are written up yet. They'll appear here with their status stated." />}
+    {groups.map((g) => (
+      <section aria-labelledby={`${g.status}-h`}>
+        <SectionHeading id={`${g.status}-h`} title={statusLabels[g.status]} />
+        <EntryGrid entries={g.list} level={3} columns={3} empty="" />
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .sections { display: grid; gap: 96px; padding-bottom: var(--section-bottom); }
+</style>

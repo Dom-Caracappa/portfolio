@@ -1,0 +1,32 @@
+---
+// Page header for index and plain pages (Portfolio V1): the destination's
+// number chip, the page's only h1, and an introduction.
+import Chip from "~/components/ds/Chip.astro";
+import type { Destination } from "~/components/ds/palette";
+
+interface Props {
+  title: string;
+  /** Two digits, e.g. "01". */
+  number?: string;
+  destination?: Destination;
+  /** A label shown in the chip when there is no number, e.g. "About". */
+  label?: string;
+  intro?: string;
+}
+const { title, number, destination, label, intro } = Astro.props;
+---
+
+<header class="page-header wrap">
+  {number && <Chip kind="number" destination={destination}>{number}</Chip>}
+  {!number && label && <Chip kind="neutral">{label}</Chip>}
+  <h1 id="index-h" tabindex="-1" class="type-heading-section">{title}</h1>
+  {intro && <p class="type-lead intro">{intro}</p>}
+  <slot />
+</header>
+
+<style>
+  .page-header { padding-block: clamp(48px, 6vw, 88px) var(--space-9); }
+  .page-header h1 { margin: var(--space-4) 0 var(--space-6); max-width: 20ch; }
+  .page-header h1:focus { outline: none; }
+  .intro { margin: 0; max-width: 60ch; }
+</style>

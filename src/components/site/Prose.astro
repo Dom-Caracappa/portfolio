@@ -1,0 +1,25 @@
+---
+// Long-form text from Markdown (Portfolio V1): readable measure, Literata,
+// and styles for the elements Markdown produces.
+interface Props { lang?: string }
+const { lang } = Astro.props;
+---
+
+<div class="prose type-body-reading" lang={lang}><slot /></div>
+
+<style>
+  .prose { max-width: var(--measure-reading); }
+  .prose :global(> * + *) { margin-top: 1.1em; }
+  .prose :global(h2) { font-family: var(--font-sans); font-weight: 800; font-size: var(--fs-title); line-height: 1.15; margin-top: 2em; }
+  .prose :global(h3) { font-family: var(--font-sans); font-weight: 800; font-size: var(--fs-title-sm); line-height: 1.2; margin-top: 1.6em; }
+  .prose :global(h4) { font-family: var(--font-sans); font-weight: 700; font-size: var(--fs-ui); margin-top: 1.4em; }
+  .prose :global(:is(h2, h3, h4) + *) { margin-top: 0.6em; }
+  .prose :global(ul), .prose :global(ol) { padding-left: 1.3em; }
+  .prose :global(li + li) { margin-top: 0.35em; }
+  .prose :global(blockquote) { margin-inline: 0; padding: var(--space-2) var(--space-5); border-left: var(--frame-width) solid var(--border-frame); background: color-mix(in srgb, var(--color-blue) 25%, var(--color-cream)); }
+  .prose :global(pre) { padding: var(--space-4); border: var(--frame-width-md) solid var(--border-frame); overflow-x: auto; background: var(--surface-page); }
+  .prose :global(table) { border-collapse: collapse; width: 100%; font-family: var(--font-sans); font-size: var(--fs-ui); }
+  .prose :global(th), .prose :global(td) { border: var(--frame-width-sm) solid var(--border-frame); padding: var(--space-2) var(--space-3); text-align: left; vertical-align: top; }
+  .prose :global(img) { max-width: 100%; height: auto; border: var(--frame-width) solid var(--border-frame); }
+  .prose :global(hr) { border: 0; border-top: var(--frame-width) solid var(--border-frame); margin-block: 2em; }
+</style>

@@ -1,20 +1,169 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Hero from "../components/Hero";
-import Home from "../components/Home";
-import About from "../components/About";
-import WorkSection from "../components/WorkSection";
-import Contact from "../components/Contact";
-import Footer from "../components/Footer";
+// The homepage (Portfolio V1): the Concept E composition (P3-6), filled
+// from the content collections. Every section has an empty state, so the
+// page works whatever has been published.
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import Button from "~/components/ds/Button.astro";
+import CaseStudyFeature from "~/components/ds/CaseStudyFeature.astro";
+import Chip from "~/components/ds/Chip.astro";
+import GridPaper from "~/components/ds/GridPaper.astro";
+import Hero from "~/components/ds/Hero.astro";
+import JournalEntry from "~/components/ds/JournalEntry.astro";
+import JournalLead from "~/components/ds/JournalLead.astro";
+import LabPlate from "~/components/ds/LabPlate.astro";
+import Marker from "~/components/ds/Marker.astro";
+import SectionHeading from "~/components/ds/SectionHeading.astro";
+import TopicChip from "~/components/ds/TopicChip.astro";
+import TopicIndex from "~/components/ds/TopicIndex.astro";
+import WorkRow from "~/components/ds/WorkRow.astro";
+import EmptyState from "~/components/site/EmptyState.astro";
+import { entries, hrefFor, readingMinutes, topicIds, type Entry } from "~/lib/site/entries";
+import { journalFormatLabels, workKindLabels } from "~/lib/site/labels";
+import type { Status } from "~/components/ds/palette";
+
+const work = await entries("work");
+const feature = work.find((w) => w.data.featured === true && w.data.kind === "case-study");
+const rows = work.filter((w) => w !== feature).slice(0, feature ? 4 : 6);
+const lab = (await entries("lab")).slice(0, 3);
+const journal = await entries("journal");
+const [lead, ...more] = journal;
+
+const rowColours = ["teal", "yellow", "pink", "blue", "leaf"] as const;
+const plateFills = ["yellow", "blue", "pink"] as const;
+const rowLabel = (w: Entry) => [workKindLabels[String(w.data.kind)], (w.data.tools as string[] | undefined)?.[0]].filter(Boolean).join(" · ");
+const year = (w: Entry) => String(w.data.date ?? "").slice(0, 4);
+const intro =
+  "I'm Dom, a technical writer and project manager with about a decade across technical, operational, research and organizational environments. I turn complex systems into documentation, processes and tools that people can actually use.";
 ---
 
-<BaseLayout
-  description="Dom Caracappa is a technical writer, documentation systems architect, and full-stack communicator."
->
-  <Hero client:visible />
-  <Home client:visible />
-  <About client:visible />
-  <WorkSection client:visible />
-  <Contact client:visible />
-  <Footer client:visible />
+<BaseLayout description={intro} surface="ds" mode="expressive" menuHref="#index-h">
+  <div class="home">
+    <Hero lead={intro} pictureText="">
+      I make sense of <Marker colour="blue">complicated things</Marker> &amp; <Marker colour="yellow">build things that work.</Marker>
+      <Fragment slot="actions">
+        <Button href="/work/" arrow>See the work</Button>
+        <Button variant="secondary" href="/about/">About me</Button>
+      </Fragment>
+    </Hero>
+
+    <TopicIndex />
+
+    <section id="work" class="wrap cream-section" aria-labelledby="work-h" data-destination="work">
+      <SectionHeading number="02" destination="work" id="work-h" title="Selected work" link={{ href: "/work/", label: "All work" }} />
+      {feature && (
+        <CaseStudyFeature
+          title={feature.data.title}
+          summary={feature.data.summary}
+          href={hrefFor(feature)}
+          pictureText={feature.data.title}
+          record={[
+            { term: "Role", detail: String(feature.data.role ?? "") },
+            ...(feature.data.context ? [{ term: "Context", detail: String(feature.data.context) }] : []),
+            ...(((feature.data.artifacts as { label: string }[] | undefined) ?? []).length ? [{ term: "Artifact", detail: (feature.data.artifacts as { label: string }[]).map((a) => a.label).join(", ") }] : []),
+          ]}
+        >
+          <Fragment slot="chips">
+            <Chip kind="destination" destination="work">Case study</Chip>
+            {topicIds(feature).slice(0, 1).map((t) => <TopicChip id={t} />)}
+            {year(feature) && <Chip kind="neutral">{year(feature)}</Chip>}
+          </Fragment>
+        </CaseStudyFeature>
+      )}
+      {rows.length > 0 ? (
+        <ul class:list={["work-rows", !feature && "work-rows--first"]} role="list">
+          {rows.map((w, i) => <li><WorkRow href={hrefFor(w)} label={rowLabel(w)} title={w.data.title} colour={rowColours[i % rowColours.length]} /></li>)}
+        </ul>
+      ) : (
+        !feature && <EmptyState text="Work is on its way." />
+      )}
+    </section>
+
+    <GridPaper on="leaf" id="lab" aria-labelledby="lab-h">
+      <div class="wrap">
+        <SectionHeading on="leaf" number="03" destination="lab" id="lab-h" title="In the laboratory" aside="Status is always stated." class="lab-heading" />
+        {lab.length > 0 ? (
+          <ul class="plates" role="list">
+            {lab.map((l, i) => (
+              <li>
+                <a class="plate-link" href={hrefFor(l)}>
+                  <LabPlate title={l.data.title} text={l.data.summary} status={l.data.status as Status} figureFill={plateFills[i % 3]} tilt={i === 1 ? "ccw" : "none"}>
+                    <Fragment slot="figure">
+                      {i % 3 === 0 && <><span class="fig-card"></span><span class="fig-card fig-card--pink"></span><span class="fig-card fig-card--ink"></span></>}
+                      {i % 3 === 1 && <span class="fig-globe"><span class="fig-globe-v"></span><span class="fig-globe-h"></span></span>}
+                      {i % 3 === 2 && <span class="fig-bars"><span class="fig-bar"></span><span class="fig-bar fig-bar--yellow"></span><span class="fig-bar fig-bar--ink"></span></span>}
+                    </Fragment>
+                  </LabPlate>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div class="lab-empty">
+            <EmptyState text="The first experiments are being written up. Each will say what works, what's planned and what its limits are." />
+          </div>
+        )}
+        <p class="more"><Button variant="secondary" href="/lab/" arrow>The laboratory</Button></p>
+      </div>
+    </GridPaper>
+
+    <section id="journal" class="wrap cream-section last-section" aria-labelledby="journal-h" data-destination="journal" data-mode="reading">
+      <SectionHeading number="04" destination="journal" id="journal-h" title="From the journal" link={{ href: "/journal/", label: "All writing" }} />
+      {lead ? (
+        <div class="journal">
+          <JournalLead
+            title={lead.data.title}
+            excerpt={lead.data.summary}
+            format={journalFormatLabels[String(lead.data.format)] ?? "Essay"}
+            topic={topicIds(lead)[0]}
+            minutes={readingMinutes(lead.body)}
+            href={hrefFor(lead)}
+          />
+          {more.length > 0 && (
+            <ul class="journal-list" role="list">
+              {more.slice(0, 3).map((j) => <JournalEntry title={j.data.title} topic={topicIds(j)[0]} minutes={readingMinutes(j.body)} href={hrefFor(j)} />)}
+            </ul>
+          )}
+        </div>
+      ) : (
+        <EmptyState text="Nothing published yet. The first essays are on their way." />
+      )}
+    </section>
+  </div>
 </BaseLayout>
+
+<style>
+  .home { overflow-x: clip; }
+  .wrap { max-width: var(--content-max); margin-inline: auto; padding-inline: var(--gutter); box-sizing: border-box; }
+  .cream-section { padding-block: var(--section-top) var(--section-bottom); }
+  .last-section { padding-bottom: clamp(88px, 10vw, 140px); }
+
+  .work-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6) var(--space-8); margin: var(--space-12) 0 0; padding: 0; list-style: none; }
+  .work-rows--first { margin-top: 0; }
+  @media (min-width: 761px) { .work-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .home :global(.lab-heading) { margin-bottom: var(--space-7); }
+  .plates { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-9); margin: 0; padding: 0; list-style: none; }
+  .plates > li { min-width: 0; }
+  .plate-link { display: block; height: 100%; color: inherit; text-decoration: none; }
+  .plate-link :global(.lab-plate) { height: 100%; }
+  .plate-link:hover :global(h3) { text-decoration: underline; }
+  @media (min-width: 960px) { .plates { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .lab-empty :global(.empty) { background: var(--color-cream); }
+  .more { margin: var(--space-9) 0 0; }
+
+  .fig-card { width: 56px; height: 76px; box-sizing: border-box; border: var(--frame-width) solid var(--border-frame); background: var(--color-cream); margin: 0 5px; }
+  .fig-card--pink { background: var(--color-pink); transform: translateY(-12px); }
+  .fig-card--ink { background: var(--color-ink); }
+  .fig-globe { position: relative; display: block; width: 120px; height: 120px; box-sizing: border-box; border: var(--frame-width) solid var(--border-frame); border-radius: 50%; background: var(--color-teal); }
+  .fig-globe-v, .fig-globe-h { position: absolute; border: var(--frame-width-md) solid var(--border-frame); border-radius: 50%; }
+  .fig-globe-v { inset: 0 32px; }
+  .fig-globe-h { inset: 36px 0; }
+  .fig-bars { display: flex; flex-direction: column; gap: 10px; }
+  .fig-bar { width: 150px; height: 20px; box-sizing: border-box; border: var(--frame-width) solid var(--border-frame); background: var(--color-cream); }
+  .fig-bar--yellow { background: var(--color-yellow); }
+  .fig-bar--ink { background: var(--color-ink); }
+
+  .journal { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12) 72px; }
+  .journal-list { margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 960px) { .journal { grid-template-columns: 7fr 5fr; } }
+</style>
