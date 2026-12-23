@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<!--
+  Maintenance page for domcaracappa.com (temporary). Generated from
+  maintenance/page.template.html by maintenance/build.mjs; don't edit the
+  generated public/maintenance.html by hand. How to switch maintenance mode
+  on and off: maintenance/README.md.
+
+  Self-contained: styles and fonts are inside this file, so it loads nothing
+  from the rest of the site. The only outside address is the LinkedIn link.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Back soon — Dom Caracappa</title>
+  <meta name="description" content="Dom Caracappa's portfolio is being rebuilt and will be back soon.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='24' height='24' fill='%23FFB530' stroke='%2317131B' stroke-width='3'/%3E%3Crect x='26' y='8' width='4' height='22' fill='%2317131B'/%3E%3Crect x='8' y='26' width='22' height='4' fill='%2317131B'/%3E%3C/svg%3E">
+  <style>
+    @font-face {
+      font-family: "Archivo";
+      src: url("{{ARCHIVO}}") format("woff2");
+      font-weight: 100 900;
+      font-stretch: 62% 125%;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Literata";
+      src: url("{{LITERATA}}") format("woff2");
+      font-weight: 400 600;
+      font-display: swap;
+    }
+
+    :root {
+      --ink: #17131B; --cream: #FFF9F1; --teal: #04A8B4; --yellow: #FFB530;
+      --pink: #F3587A; --purple: #A166AA; --blue: #90D0EC; --leaf: #78A66A;
+      --sans: "Archivo", system-ui, sans-serif;
+      --serif: "Literata", Georgia, "Times New Roman", serif;
+      --frame: 4px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--cream);
+      background-image:
+        linear-gradient(var(--blue) 2px, transparent 2px),
+        linear-gradient(90deg, var(--blue) 2px, transparent 2px);
+      background-size: 40px 40px;
+      background-position: -1px -1px;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 1.125rem;
+      line-height: 1.55;
+    }
+    @media (prefers-contrast: more), (forced-colors: active) {
+      body { background-image: none; }
+    }
+
+    .masthead {
+      background: var(--cream);
+      border-bottom: var(--frame) solid var(--ink);
+      padding: 0.875rem clamp(1rem, 4vw, 2.5rem);
+    }
+    .wordmark {
+      font-family: var(--sans);
+      font-weight: 900;
+      font-stretch: 88%;
+      font-size: 1.5rem;
+      line-height: 1;
+      text-transform: uppercase;
+      letter-spacing: -0.005em;
+      margin: 0;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: clamp(2.5rem, 8vw, 6rem) clamp(1rem, 4vw, 2.5rem);
+    }
+    .card {
+      position: relative;
+      width: 100%;
+      max-width: 44rem;
+      background: var(--cream);
+      border: var(--frame) solid var(--ink);
+      box-shadow: 12px 12px 0 var(--ink);
+      padding: clamp(1.75rem, 5vw, 3.5rem);
+    }
+    .tab {
+      position: absolute;
+      top: calc(-1 * var(--frame));
+      left: clamp(1.25rem, 4vw, 2.5rem);
+      transform: translateY(-55%) rotate(-2deg);
+      background: var(--yellow);
+      border: 3px solid var(--ink);
+      padding: 0.3rem 0.75rem;
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-family: var(--sans);
+      font-weight: 900;
+      font-stretch: 68%;
+      font-size: clamp(2.875rem, 9vw, 5.5rem);
+      line-height: 0.92;
+      letter-spacing: -0.005em;
+      text-transform: uppercase;
+      margin: 0.5rem 0 1.5rem;
+      text-wrap: balance;
+    }
+    h1 .mark {
+      display: inline-block;
+      background: var(--teal);
+      border: var(--frame) solid var(--ink);
+      padding: 0 0.12em;
+      margin-top: 0.08em;
+    }
+    p { margin: 0 0 1rem; max-width: 34em; }
+    .lead { font-size: clamp(1.125rem, 2.2vw, 1.3125rem); }
+    .path { font-family: var(--sans); font-size: 1rem; font-weight: 600; }
+    .path code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.9em; overflow-wrap: anywhere; }
+
+    .contact {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 2px solid var(--ink);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem 1.5rem;
+    }
+    .contact p { margin: 0; font-family: var(--sans); font-size: 1rem; font-weight: 600; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      min-height: 48px;
+      padding: 0 1.5rem;
+      background: var(--ink);
+      color: var(--cream);
+      border: var(--frame) solid var(--ink);
+      box-shadow: 6px 6px 0 var(--pink);
+      font-family: var(--sans);
+      font-size: 1rem;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .button:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.15em; }
+    a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+    .button:focus-visible { box-shadow: 6px 6px 0 var(--pink), 0 0 0 8px var(--cream); }
+
+    .soon {
+      margin: 2rem 0 0;
+      font-family: var(--sans);
+      font-weight: 900;
+      font-stretch: 68%;
+      font-size: 1.5rem;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    footer {
+      background: var(--ink);
+      color: var(--cream);
+      border-top: var(--frame) solid var(--ink);
+      font-family: var(--sans);
+      font-size: 0.9375rem;
+    }
+    .stripe { display: flex; height: 12px; }
+    .stripe span { flex: 1; }
+    footer p { margin: 0; padding: 1rem clamp(1rem, 4vw, 2.5rem); max-width: none; }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <p class="wordmark">Dom Caracappa</p>
+  </header>
+  <main>
+    <article class="card" aria-labelledby="title">
+      <span class="tab">Under construction</span>
+      <h1 id="title">The portfolio is <span class="mark">being rebuilt</span></h1>
+      <p class="lead">I'm rebuilding this site from the ground up: a new home for my work in technical communication, documentation and project management.</p>
+      <p>While the work is underway, every page here shows this notice. Nothing has been taken down for good.</p>
+      <p class="path" id="path" hidden>The page you asked for, <code id="path-name"></code>, will be back at the same address.</p>
+      <div class="contact">
+        <p>To get in touch in the meantime:</p>
+        <a class="button" href="https://www.linkedin.com/in/dom-caracappa">Message me on LinkedIn</a>
+      </div>
+      <p class="soon">Back soon.</p>
+    </article>
+  </main>
+  <footer>
+    <div class="stripe" aria-hidden="true"><span style="background:#04A8B4"></span><span style="background:#FFB530"></span><span style="background:#F3587A"></span><span style="background:#A166AA"></span><span style="background:#90D0EC"></span><span style="background:#78A66A"></span></div>
+    <p>&copy; Dom Caracappa</p>
+  </footer>
+  <script>
+    // Names the address the visitor asked for, so a saved link doesn't look broken.
+    (function () {
+      var p = window.location.pathname;
+      if (p && p !== "/" && p !== "/maintenance.html") {
+        var name = p;
+        try { name = decodeURIComponent(p); } catch (e) {}
+        document.getElementById("path-name").textContent = name;
+        document.getElementById("path").hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>

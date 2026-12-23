@@ -67,6 +67,9 @@ test("every page has one h1, a title, a description and a canonical address", ()
   for (const file of sitePages()) {
     const html = readFileSync(file, "utf8");
     if (html.includes('http-equiv="refresh"')) continue; // redirect pages
+    // The temporary maintenance page answers at every address, so it has no
+    // canonical address or Open Graph tags; tests/maintenance.spec.ts checks it.
+    if (file.endsWith("maintenance.html")) continue;
     const p = pathOf(file);
     expect(html.match(/<h1[\s>]/g)?.length, `${p} h1`).toBe(1);
     expect(html, p).toMatch(/<title>[^<]+<\/title>/);

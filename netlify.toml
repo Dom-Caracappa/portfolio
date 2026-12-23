@@ -1,3 +1,21 @@
 [build]
 command = "pnpm build"
 publish = "dist"
+
+# ── MAINTENANCE MODE: START ─────────────────────────────────────────────────
+# Temporary. Every address on the site shows public/maintenance.html, and the
+# address bar keeps the address the visitor asked for (status 200 = rewrite).
+# To restore the normal site, delete everything from START to END, and
+# nothing else: see maintenance/README.md.
+[[redirects]]
+  from = "/*"
+  to = "/maintenance.html"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "public, max-age=0, must-revalidate"
+# ── MAINTENANCE MODE: END ───────────────────────────────────────────────────
