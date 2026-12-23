@@ -53,7 +53,7 @@ export const FIELDS = {
     updated: common.updated,
     draft: common.draft,
     works: { type: "list", label: "What works", help: "What actually works today: specific and checkable. Required unless the status is planned.", example: "Converts a single Markdown file to accessible HTML" },
-    planned: { type: "list", label: "Planned", help: "What is planned but not built. May be empty.", example: "Converting a whole folder at once" },
+    planned: { type: "list", keepEmpty: true, label: "Planned", help: "What is planned but not built. Required, but may be empty: leave the box empty for none.", example: "Converting a whole folder at once" },
     limitations: { type: "list", label: "Limitations", help: "What doesn't work, or works only sometimes. Required unless the status is planned.", example: "Tables lose their header row" },
     topics: common.topics,
     repository: { type: "url", label: "Source code", help: "Where the code is, if it's public.", example: "https://github.com/…" },

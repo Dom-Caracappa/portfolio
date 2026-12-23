@@ -137,7 +137,7 @@ const token = (globalThis as { __workbenchToken?: string }).__workbenchToken ?? 
             }
             const multi = f.type === "textarea" || f.type === "list";
             return (
-              <div class="wb-field" data-name={name} data-type={f.type}>
+              <div class="wb-field" data-name={name} data-type={f.type} data-keep-empty={f.keepEmpty ? "true" : undefined}>
                 {label}{help}
                 {multi ? (
                   <textarea id={inputId} name={name} rows={f.type === "list" ? 4 : 3} aria-describedby={helpId} class:list={[isPlaceholder(value) && "wb-placeholder"]}>{asText(value)}</textarea>

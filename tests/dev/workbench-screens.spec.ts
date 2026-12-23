@@ -17,8 +17,11 @@ const imageFile = join(root, `src/assets/media/${imageId}.png`);
 // A 1×1 PNG.
 const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
+const labFile = "src/content/lab/workbench-test-lab.md";
+
 test.afterAll(() => {
   rmSync(join(root, file), { force: true });
+  rmSync(join(root, labFile), { force: true });
   rmSync(imageFile, { force: true });
   writeFileSync(mediaList, mediaListBefore);
 });
@@ -145,4 +148,19 @@ test("an image with incomplete provenance is refused; a complete one is added", 
   const list = readFileSync(mediaList, "utf8");
   expect(list).toContain(`id: ${imageId}`);
   expect(list).toContain("aiGenerated: false");
+});
+
+test("an empty Planned list is saved as empty, not removed (lab entries need the field)", async ({ page }) => {
+  rmSync(join(root, labFile), { force: true });
+  await page.goto("/_workbench/new/");
+  await page.getByRole("radio", { name: /Laboratory/ }).check();
+  await page.getByLabel(/^Title/).fill("Workbench Test Lab");
+  await page.getByLabel(/^Address/).fill("workbench-test-lab");
+  await page.getByRole("button", { name: "Create the draft" }).click();
+  await expect(page).toHaveURL(/\/_workbench\/edit\/\?file=/);
+  await page.waitForTimeout(800);
+  await page.getByLabel(/^Planned/).fill("");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator("#wb-message")).toContainText("Saved");
+  expect(readFileSync(join(root, labFile), "utf8")).toMatch(/^planned: \[\]$/m);
 });

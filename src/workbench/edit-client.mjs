@@ -29,7 +29,7 @@ export function readForm(form) {
       changes[name] = ids.length ? ids : undefined;
     } else if (type === "list") {
       const items = field.querySelector("textarea").value.split("\n").map((s) => s.trim()).filter(Boolean);
-      changes[name] = items.length ? items : undefined;
+      changes[name] = items.length || field.dataset.keepEmpty ? items : undefined;
     } else {
       const control = field.querySelector("input, textarea, select");
       const value = control.value.trim();
