@@ -135,9 +135,10 @@
 .ds .wb-previews { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: flex-start; }
 .ds .wb-preview { margin: 0; }
 .ds .wb-preview figcaption { margin-bottom: var(--space-2); font-family: var(--font-sans); font-size: var(--fs-body-sm); font-weight: 700; }
-.ds .wb-frame-box { border: var(--frame-width-md) solid var(--border-frame); overflow: hidden; }
+.ds .wb-frame-box { box-sizing: border-box; max-width: 100%; border: var(--frame-width-md) solid var(--border-frame); overflow: auto; }
+.ds .wb-preview { max-width: 100%; }
 .ds .wb-frame-box iframe { display: block; border: 0; background: var(--color-cream); }
-.ds .wb-frame-box--scaled { width: 720px; height: 800px; }
+.ds .wb-frame-box--scaled { width: 720px; height: 800px; overflow: hidden; }
 .ds .wb-frame-box--scaled iframe { transform: scale(0.5); transform-origin: 0 0; }
 @media (max-width: 1260px) { .ds .wb-preview--desktop { display: none; } }
 

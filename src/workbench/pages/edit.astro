@@ -194,7 +194,7 @@ const token = (globalThis as { __workbenchToken?: string }).__workbenchToken ?? 
         <div class="wb-previews">
           <figure class="wb-preview wb-preview--phone">
             <figcaption>Phone, 390 pixels wide</figcaption>
-            <div class="wb-frame-box"><iframe title="Preview at phone width" src={`/_workbench/preview/?file=${encodeURIComponent(file)}`} width="390" height="800" loading="lazy"></iframe></div>
+            <div class="wb-frame-box" tabindex="0" role="region" aria-label="Phone preview, scrolls sideways on narrow screens"><iframe title="Preview at phone width" src={`/_workbench/preview/?file=${encodeURIComponent(file)}`} width="390" height="800" loading="lazy"></iframe></div>
           </figure>
           <figure class="wb-preview wb-preview--desktop">
             <figcaption>Desktop, 1440 pixels wide, shown at half size</figcaption>

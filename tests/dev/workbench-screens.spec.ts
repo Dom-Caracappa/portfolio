@@ -36,12 +36,17 @@ async function axe(page: Page) {
 const tokenOf = (page: Page) => page.locator("[data-token]").first().getAttribute("data-token");
 
 for (const path of ["/_workbench/", "/_workbench/new/", "/_workbench/media/", "/_workbench/problems/", "/_workbench/changes/", "/_workbench/edit/?file=src/content/work/civicgrid-500.md"]) {
-  test(`${path} loads and has no accessibility violations`, async ({ page }) => {
-    const response = await page.goto(path);
-    expect(response?.status()).toBe(200);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    expect(await axe(page)).toEqual([]);
-  });
+  for (const width of [390, 1440]) {
+    test(`${path} at ${width}px loads and has no accessibility violations`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(200);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      expect(await axe(page)).toEqual([]);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, "no sideways scrolling").toBeLessThanOrEqual(0);
+    });
+  }
 }
 
 test("create, edit, check, save and preview an entry", async ({ page }) => {
