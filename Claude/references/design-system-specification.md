@@ -330,7 +330,7 @@ Interior page templates are not built; they wait for canvas designs (open decisi
 
 1. Motion explains or responds; it never decorates. No scroll-triggered reveals, parallax, carousels or looping backgrounds.
 2. Interactive exhibits are opt-in, with a visible pause/play control. They start paused under reduced motion and otherwise stop after 5 seconds unless the visitor starts them (WCAG 2.2.2). Built: `GlobeExhibit`.
-3. Smooth scrolling only without a reduced-motion preference (`global.css`, PR #13).
+3. Smooth scrolling only without a reduced-motion preference (`global.css`, PR #13; in `reset.css` since R3, decision 0055).
 
 ## 10. Accessibility
 
@@ -420,7 +420,7 @@ The five public pages (`/`, `/projects/`, `/civicgrid/` and the two project page
 - **Audit findings F1–F7:** see the [Phase 3 audit](../reports/2026-12-21-phase-3-audit.md). Each fix is a separate authorised step.
 - **Stale code comments:** `Hero.astro` still describes the layout as "text 7 / picture 5", and the comment at the end of `tokens.css` shows tilt with `transform` rather than the `rotate` property. Correct them with the next change to those files.
 - **Taxonomy:** the topic-to-destination map is hard-coded for the canvas examples until Phase 4 defines topics ([0022](../decisions/0022-topic-chip-colours.md)).
-- **Tailwind:** remove it once Phase 6 has moved the older pages.
+- **Tailwind:** remove it once Phase 6 has moved the older pages. **Done** in R3 ([0055](../decisions/0055-old-site-cleanup.md)).
 
 ## 15. Decision index
 

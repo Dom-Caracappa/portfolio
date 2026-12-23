@@ -117,6 +117,7 @@ Every report and reference says who verified each fact:
 - [0052: P5-4 writes files first, and holds the form for Dom's entries](decisions/0052-p5-4-decisions.md)
 - [0053: Portfolio V1, built to Dom's implementation directive](decisions/0053-portfolio-v1.md)
 - [0054: The previous portfolio is archived, not deployed](decisions/0054-previous-portfolio-archived.md)
+- [0055: The previous site's unused files and Tailwind are removed](decisions/0055-old-site-cleanup.md)
 
 ### Assignments
 - [Phase 0 reconnaissance brief](assignments/2026-12-18-phase-0-reconnaissance-brief.md)

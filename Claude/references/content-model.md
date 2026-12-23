@@ -466,9 +466,9 @@ The numbers in brackets are the questions in [P4-0 §7](../reports/2026-12-21-ph
 
 | # | Question | Decision | Status |
 |---|---|---|---|
-| T1 | What the old homepage and `/projects/` read | `workItems.json`, until Phase 6 replaces those pages. The collection is the source for everything new | Decided 2026-12-21 |
+| T1 | What the old homepage and `/projects/` read | `workItems.json`, until Phase 6 replaces those pages. The collection is the source for everything new | Decided 2026-12-21; superseded by [0055](../decisions/0055-old-site-cleanup.md) |
 | T2 | How the existing tags map to topics and tools | As in the three P4-3 entries and §11; CivicGrid: topics Structured authoring and Technical documentation, tools DITA and Oxygen XML Editor | Decided 2026-12-21 |
-| T3 | Limit what Tailwind scans | `tailwind.config.mjs` skips `src/content/` and `src/lib/content/`, so words in entries never add CSS to the old pages | Decided 2026-12-21 |
+| T3 | Limit what Tailwind scans | `tailwind.config.mjs` skips `src/content/` and `src/lib/content/`, so words in entries never add CSS to the old pages | Decided 2026-12-21; superseded by [0055](../decisions/0055-old-site-cleanup.md) |
 | T4 | Entries that need Dom's text | The three project entries in P4-3; CivicGrid, Thermal Battery, the Globe and the diagram follow when Dom sends their text | Decided 2026-12-21 |
 
 ### Raised in P4-4 planning
