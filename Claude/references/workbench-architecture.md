@@ -1,6 +1,6 @@
 # Workbench architecture
 
-- **Status:** approved. Dom approved H1–H7 on 2026-12-22, the H4 content-model changes included. H4 is built in P5-3b; H1 and H3's checker in P5-3a; H2's integration and the read-only entry list and problems screens in P5-3d, from the approved [screen patterns](workbench-screens.md). P5-4a builds the H5 writer and the H6 endpoint (see §7.1).
+- **Status:** approved. Dom approved H1–H7 on 2026-12-22, the H4 content-model changes included. H4 is built in P5-3b; H1 and H3's checker in P5-3a; H2's integration and the read-only entry list and problems screens in P5-3d, from the approved [screen patterns](workbench-screens.md). P5-4a builds the H5 writer and the H6 endpoint (see §7.1). Recorded as decisions [0050](../decisions/0050-workbench-architecture.md) (H1–H7) and [0052](../decisions/0052-p5-4-decisions.md) (P1–P5).
 - **Step:** P5-2 of Phase 5 (authoring workbench)
 - **Date:** 2026-12-22
 - **Author:** Claude Code
@@ -92,7 +92,7 @@ Dom's browser ──► astro dev (localhost only)
 - **Markdown checks:** it runs `checkTree` from `src/lib/content/markdown-checks.mjs` on each body, through the same Markdown parser the build uses (`@astrojs/markdown-remark`, already installed with Astro).
 - **Duplicate ids:** it uses `src/lib/content/ids.ts`.
 - **Messages:** Astro's build output drops the field path (P4-6a audit), but the checker keeps it, so every message names its field (R14). It also prints no stack trace (R14), reports each problem once (R15), and quotes the file exactly as written, with no curly apostrophes (R16).
-- **Kept in step:** from P5-3, the content tests will run each rule through both the build and the checker, so the two can't drift apart (K9).
+- **Kept in step:** the checker uses the same schemas (`schemas.ts`) and Markdown checks (`markdown-checks.mjs`) as the build, so most rules can't drift apart (K9). This document first said the content tests would also run each rule through both the build and the checker; they don't. The tests run the checker, and builds were run by hand at each step. The id, reference, slug and image-file checks are written twice, once for the build and once for the checker, and could drift (recorded in [0050](../decisions/0050-workbench-architecture.md)).
 
 ## 6. Decisions
 
