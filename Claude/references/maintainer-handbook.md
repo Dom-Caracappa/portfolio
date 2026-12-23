@@ -190,6 +190,7 @@ Pages read content through `src/lib/site/entries.ts`, which leaves drafts out in
 - **Build:** `pnpm build` writes the site to `dist/`. `pnpm preview` serves `dist/` at `http://localhost:4321/` to look at it.
 - **Deploy:** Netlify (site tech-writing-portfolio) builds and publishes `main` on every merge, with `pnpm build` and `dist/` (`netlify.toml`). There is nothing to run by hand.
 - **Checks on GitHub:** each pull request into `main` runs "Install and build". The Playwright tests aren't in that check yet; run `pnpm test` yourself before merging.
+- **Maintenance mode:** while the `MAINTENANCE MODE` block is in `netlify.toml`, every address shows the "Under construction" page. How to turn it off: [`maintenance/README.md`](../../maintenance/README.md).
 - **Old addresses:** `/projects/` and `/projects/docs-as-code-starter/` send visitors to `/work/` (the `redirects` in `astro.config.mjs`). `/civicgrid/` and `/projects/thermal-battery-docs/` are still pages.
 
 ## 11. Known limitations and technical debt
