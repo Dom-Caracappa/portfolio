@@ -6,7 +6,7 @@
 // build must fail. A new rule in either place needs a case here.
 import { expect, test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkAll } from "../src/lib/content/check-all.mjs";
@@ -20,7 +20,14 @@ const COPY = ["src", "public", "astro.config.mjs", "package.json", "tsconfig.jso
 function copyProject(): string {
   const dir = mkdtempSync(join(tmpdir(), "parity-"));
   for (const name of COPY) cpSync(join(root, name), join(dir, name), { recursive: true });
-  symlinkSync(join(root, "node_modules"), join(dir, "node_modules"), "dir");
+  // Link each package, not node_modules itself: Astro and Vite keep caches
+  // in node_modules/.astro and node_modules/.vite, and a shared cache would
+  // carry this copy's test entries into the real project's next build.
+  mkdirSync(join(dir, "node_modules"));
+  for (const name of readdirSync(join(root, "node_modules"))) {
+    if (name === ".astro" || name === ".vite") continue;
+    symlinkSync(join(root, "node_modules", name), join(dir, "node_modules", name));
+  }
   return dir;
 }
 
