@@ -20,17 +20,24 @@
 // - /_workbench/api/check { file, changes, body? }    → { problems }   (writes nothing)
 // - /_workbench/api/save  { file, hash, changes, body? } → { hash, problems }
 // - /_workbench/api/new   { collection, id, changes, body? } → { file, hash, problems }
+// - /_workbench/api/media { item, fileName, data }    → { file, problems }
+//   Adds an image to src/assets/media/ and its record to media.yaml. Refuses
+//   an item whose provenance or accessibility text is incomplete (R15).
 import { createHash, randomUUID } from "node:crypto";
-import { cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { checkAll } from "../lib/content/check-all.mjs";
+import { addMedia } from "./media.mjs";
 import { editEntry, newEntry, readEntry, WriteError } from "./write.mjs";
 
 /** The only folders the workbench may write in (R7). */
 export const WRITABLE = ["src/content", "src/assets", "public/media"];
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 const MAX_BODY = 1024 * 1024;
+/** An image of up to 8 MB, sent as base64 text. */
+const MAX_MEDIA_FILE = 8 * 1024 * 1024;
+const MAX_MEDIA_BODY = Math.ceil(MAX_MEDIA_FILE * 1.4) + 64 * 1024;
 
 export const hashOf = (text) => createHash("sha256").update(text).digest("hex");
 
@@ -87,15 +94,15 @@ function describe(text) {
   };
 }
 
-/** Reads a JSON body of at most 1 MB. */
-function readJson(req) {
+/** Reads a JSON body of at most `limit` bytes (1 MB unless said otherwise). */
+function readJson(req, limit = MAX_BODY) {
   return new Promise((done, fail) => {
     let size = 0;
     const chunks = [];
     req.on("data", (chunk) => {
       size += chunk.length;
-      if (size > MAX_BODY) {
-        fail(new Refusal(413, "The request is larger than 1 MB."));
+      if (size > limit) {
+        fail(new Refusal(413, `The request is larger than ${Math.round(limit / 1024 / 1024)} MB.`));
         req.destroy();
       } else chunks.push(chunk);
     });
@@ -129,6 +136,10 @@ export function checkRequest(req, token) {
  * The endpoint as Connect middleware, for Vite's dev server.
  * @param {{ root: string, token?: string }} options
  */
+/** JSON has no undefined: the form sends null for a field to remove. */
+const removals = (changes) =>
+  Object.fromEntries(Object.entries(changes ?? {}).map(([k, v]) => [k, v === null ? undefined : v]));
+
 export function createApi({ root, token = randomUUID() }) {
   const routes = {
     async load({ file }) {
@@ -142,7 +153,7 @@ export function createApi({ root, token = randomUUID() }) {
       const rel = relative(realpathSync(root), path);
       const current = existsSync(path) ? readFileSync(path, "utf8") : undefined;
       if (current === undefined) throw new Refusal(404, `"${file}" doesn't exist.`);
-      return { problems: await problemsWith(root, rel, editEntry(current, changes, { body })) };
+      return { problems: await problemsWith(root, rel, editEntry(current, removals(changes), { body })) };
     },
     async save({ file, hash, changes = {}, body }) {
       const path = allowedPath(root, file);
@@ -150,7 +161,7 @@ export function createApi({ root, token = randomUUID() }) {
       if (!existsSync(path)) throw new Refusal(404, `"${file}" doesn't exist.`);
       const current = readFileSync(path, "utf8");
       if (hash !== hashOf(current)) throw new Refusal(409, `"${file}" changed since the form loaded it, perhaps by a hand edit. Reload to see the change; nothing was saved.`);
-      const text = editEntry(current, changes, { body });
+      const text = editEntry(current, removals(changes), { body });
       if (text !== current) writeFileSync(path, text);
       return { hash: hashOf(text), problems: await problemsWith(root, rel, text) };
     },
@@ -161,9 +172,23 @@ export function createApi({ root, token = randomUUID() }) {
       const file = `src/content/${collection}/${id}.md`;
       const path = allowedPath(root, file);
       if (existsSync(path)) throw new Refusal(409, `"${file}" already exists. Choose another id.`);
-      const text = newEntry(root, collection, changes, { body });
+      const text = newEntry(root, collection, removals(changes), { body });
+      // Astro's dev server doesn't notice the first file in a collection that
+      // was empty when it started, so the preview needs a restart then.
+      const folder = dirname(path);
+      const first = !existsSync(folder) || !readdirSync(folder).some((n) => n.endsWith(".md"));
       writeFileSync(path, text, { flag: "wx" });
-      return { file, hash: hashOf(text), problems: await problemsWith(root, file, text) };
+      return { file, hash: hashOf(text), first, problems: await problemsWith(root, file, text) };
+    },
+    async media({ item, fileName, data }) {
+      const { imageFile, imageBytes, yamlText } = addMedia(root, item, fileName, data, MAX_MEDIA_FILE);
+      const imagePath = allowedPath(root, imageFile);
+      const listPath = allowedPath(root, "src/content/media.yaml");
+      if (existsSync(imagePath)) throw new Refusal(409, `"${imageFile}" already exists. Choose another id.`);
+      writeFileSync(imagePath, imageBytes, { flag: "wx" });
+      writeFileSync(listPath, yamlText);
+      const problems = (await checkAll(root)).filter((p) => p.file === "src/content/media.yaml" && p.entry === item.id);
+      return { file: imageFile, problems };
     },
   };
 
@@ -180,7 +205,7 @@ export function createApi({ root, token = randomUUID() }) {
     try {
       if (!Object.hasOwn(routes, name)) throw new Refusal(404, "There's no such workbench action.");
       checkRequest(req, token);
-      send(200, await routes[name](await readJson(req)));
+      send(200, await routes[name](await readJson(req, name === "media" ? MAX_MEDIA_BODY : MAX_BODY)));
     } catch (error) {
       if (error instanceof Refusal) send(error.status, { error: error.message });
       else if (error instanceof WriteError) send(422, { error: error.message });

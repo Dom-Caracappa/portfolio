@@ -24,6 +24,11 @@ export default function workbench() {
         if (config?.root) root = fileURLToPath(config.root);
         injectRoute({ pattern: "/_workbench", entrypoint: page("list") });
         injectRoute({ pattern: "/_workbench/problems", entrypoint: page("problems") });
+        injectRoute({ pattern: "/_workbench/edit", entrypoint: page("edit") });
+        injectRoute({ pattern: "/_workbench/new", entrypoint: page("new") });
+        injectRoute({ pattern: "/_workbench/preview", entrypoint: page("preview") });
+        injectRoute({ pattern: "/_workbench/media", entrypoint: page("media") });
+        injectRoute({ pattern: "/_workbench/changes", entrypoint: page("changes") });
         logger.info("Workbench at /_workbench/ (development only)");
       },
       // Only `astro dev` runs this hook; a build never starts a dev server.

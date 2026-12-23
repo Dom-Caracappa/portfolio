@@ -95,8 +95,9 @@ export const isExternal = (e: Pick<Entry, "data">) => typeof e.data.linkTo === "
 /** Whether an entry has its own page on this site. */
 export const hasOwnPage = (e: Pick<Entry, "data">) => typeof e.data.linkTo !== "string";
 
-/** Topic ids of an entry. */
-export const topicIds = (e: Pick<Entry, "data">): string[] => (e.data.topics ?? []).map((t) => (typeof t === "string" ? t : t.id));
+/** Topic ids of an entry. A draft's unfinished <<placeholder>> is left out, so its preview still renders. */
+export const topicIds = (e: Pick<Entry, "data">): string[] =>
+  (Array.isArray(e.data.topics) ? e.data.topics : []).map((t) => (typeof t === "string" ? t : t.id)).filter((t) => !t.includes("<<"));
 
 /** Published entries in any collection that share a topic with `e`, most shared topics first. */
 export async function related(e: Entry, limit = 3): Promise<Entry[]> {

@@ -1,0 +1,34 @@
+---
+// Rendered on each request (the dev server only), so it sees the query and the files as they are now.
+export const prerender = false;
+// Workbench: the real page for an entry, drafts included (Portfolio V1;
+// requirement R11). Renders the same template the site uses
+// (EntryDetail), inside the site's layout, so what you see is what will be
+// published. Development only, and never indexed.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import EntryDetail from "../../components/site/EntryDetail.astro";
+import { collectionNames, entry as getEntry, type EntryCollection } from "../../lib/site/entries";
+
+const file = Astro.url.searchParams.get("file") ?? "";
+const match = /^src\/content\/(practice|work|lab|journal)\/([a-z0-9-]+)\.md$/.exec(file);
+const e = match ? await getEntry(match[1] as EntryCollection, match[2]) : undefined;
+const destination = e ? collectionNames[e.collection].destination : undefined;
+const linkTo = e && typeof e.data.linkTo === "string" ? e.data.linkTo : undefined;
+---
+
+{e ? (
+  <BaseLayout title={`Preview: ${e.data.title ?? e.id}`} description={String(e.data.summary ?? "")} noindex surface="ds" destination={destination}>
+    {linkTo && (
+      <p class="wb-preview-note">This entry links to <code>{linkTo}</code>, so the site gives it no page of its own: its card leads there. The page below is how it would look if it had one.</p>
+    )}
+    <EntryDetail entry={e} />
+  </BaseLayout>
+) : (
+  <BaseLayout title="Preview" noindex surface="ds">
+    <p class="wb-preview-note">There's no entry at <code>{file || "(no file given)"}</code>. If you've just created it, reload in a moment.</p>
+  </BaseLayout>
+)}
+
+<style>
+  .wb-preview-note { margin: var(--space-6) auto 0; max-width: var(--content-max); padding: var(--space-3) var(--gutter); font-family: var(--font-sans); font-size: var(--fs-ui); background: var(--color-blue); border-block: var(--frame-width) solid var(--border-frame); box-sizing: border-box; }
+</style>

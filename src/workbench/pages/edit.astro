@@ -1,0 +1,212 @@
+---
+// Rendered on each request (the dev server only), so it sees the query and the files as they are now.
+export const prerender = false;
+// Workbench: edit an entry (Portfolio V1; requirements R4–R10, R12;
+// screen patterns S3–S7). A form for the fields the workbench can write,
+// the Markdown body, the entry's problems and its readiness, and the real
+// page rendered at phone and desktop widths. Saving goes through the local
+// endpoint (api.mjs), which writes only inside src/content/.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { readEntry, yaml } from "../write.mjs";
+import { checkAll, MARKDOWN_COLLECTIONS } from "../../lib/content/check-all.mjs";
+import WorkbenchLayout from "../WorkbenchLayout.astro";
+import { FIELDS, HAND_EDITED } from "../fields.mjs";
+import { readiness } from "../readiness.mjs";
+
+const root = process.cwd();
+const file = Astro.url.searchParams.get("file") ?? "";
+const match = /^src\/content\/(practice|work|lab|journal)\/([a-z0-9-]+)\.md$/.exec(file);
+const path = match ? join(root, file) : "";
+const found = match && existsSync(path) && MARKDOWN_COLLECTIONS.includes(match[1]);
+
+let collection = "", id = "", fields: Record<string, unknown> = {}, lines: Record<string, number> = {}, body = "";
+let readError = "";
+if (found) {
+  [, collection, id] = match!;
+  try {
+    const entry = readEntry(readFileSync(path, "utf8"));
+    for (const f of entry.fields) lines[f.name] = f.start + 1;
+    fields = (yaml.load(entry.lines.slice(1, entry.close).join("\n"), { schema: yaml.JSON_SCHEMA }) as Record<string, unknown>) ?? {};
+    body = entry.body;
+  } catch (e) {
+    readError = (e as Error).message;
+  }
+}
+
+const problems = found ? (await checkAll(root)).filter((p) => p.file === file) : [];
+const draft = fields.draft === true;
+const state = readiness(problems, draft);
+const spec = (FIELDS as Record<string, Record<string, any>>)[collection] ?? {};
+const handNotes: Record<string, string> = HAND_EDITED;
+const handEdited = Object.keys(fields).filter((name) => !(name in spec));
+
+const topicList = (yaml.load(readFileSync(join(root, "src/content/topics.yaml"), "utf8")) as { id: string; label: string }[]) ?? [];
+const practiceFolder = join(root, "src/content/practice");
+const practiceIds = existsSync(practiceFolder)
+  ? readdirSync(practiceFolder).filter((n) => n.endsWith(".md")).map((n) => {
+      const title = /^title:\s*["']?(.+?)["']?\s*$/m.exec(readFileSync(join(practiceFolder, n), "utf8"))?.[1];
+      return { id: n.slice(0, -3), label: title ?? n.slice(0, -3) };
+    })
+  : [];
+const choices: Record<string, { id: string; label: string }[]> = { topics: topicList, practice: practiceIds };
+
+const asText = (v: unknown) => (v === undefined || v === null ? "" : Array.isArray(v) ? v.join("\n") : String(v));
+const isPlaceholder = (v: unknown) => typeof v === "string" && v.includes("<<");
+const token = (globalThis as { __workbenchToken?: string }).__workbenchToken ?? "";
+---
+
+<WorkbenchLayout title={found ? `Edit: ${String(fields.title ?? id)}` : "Edit"} current="list">
+  {!found && <p class="wb-none">There's no entry at <span class="wb-path">{file || "(no file given)"}</span>. Choose one from the <a href="/_workbench/">entry list</a>.</p>}
+  {readError && <p class="wb-none" role="alert">The file can't be read: {readError} Fix it by hand in <span class="wb-path">{file}</span>.</p>}
+  {found && !readError && (
+    <div class="wb-edit" data-file={file} data-token={token} data-preview={`/_workbench/preview/?file=${encodeURIComponent(file)}`}>
+      <p class="wb-summary">
+        <span class="wb-path">{file}</span>{" · "}
+        {draft ? <span class="wb-state">Draft</span> : <span class="wb-state wb-state--passes">Published</span>}
+        {" · "}Address when published: <span class="wb-path">{fields.linkTo ? String(fields.linkTo) : `/${collection}/${id}/`}</span>
+      </p>
+
+      {Astro.url.searchParams.get("first") === "1" && (
+        <p class="wb-none wb-placeholder" role="note">This is the first entry in its collection. The form and checks work now, but the preview can't see it until you restart the dev server: press Ctrl+C in its terminal, then run <code>pnpm dev</code> again.</p>
+      )}
+      <section class="wb-section wb-readiness" aria-labelledby="h-ready">
+        <h2 id="h-ready">Ready to publish?</h2>
+        <div id="wb-ready" role="status">
+          <p><span class={`wb-state wb-state--${state.kind}`}>{state.label}</span> <span class="wb-ready-detail">{state.detail}</span></p>
+          <ul class="wb-problems">
+            {problems.map((p) => (
+              <li class={`wb-problem wb-problem--${p.severity}`}>
+                <span class="wb-problem-kind">{p.severity === "error" ? "▲ Error" : "○ To do"}</span>
+                {p.line && <p class="wb-problem-where">Line {p.line}{p.field ? ` · ${p.field}` : ""}</p>}
+                <p class="wb-problem-message">{p.message}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <form id="wb-form" class="wb-form" novalidate data-hash="">
+        <section class="wb-section" aria-labelledby="h-fields">
+          <h2 id="h-fields">Fields</h2>
+          {Object.entries(spec).map(([name, f]) => {
+            const value = fields[name];
+            const inputId = `f-${name}`;
+            const helpId = `${inputId}-help`;
+            const line = lines[name] ? `Line ${lines[name]}. ` : "";
+            const label = <label for={inputId} class="wb-field-label">{f.label}{f.required && <span class="wb-required"> (required)</span>} <code class="wb-field-name">{name}</code></label>;
+            const help = <p id={helpId} class="wb-help">{line}{f.help}{f.example && <> Example: <code>{f.example.replace(/\n/g, ", ")}</code></>}</p>;
+            if (f.type === "boolean") {
+              return (
+                <div class="wb-field wb-field--check" data-name={name} data-type="boolean">
+                  <input type="checkbox" id={inputId} name={name} checked={value === true} aria-describedby={helpId} />
+                  {label}{help}
+                </div>
+              );
+            }
+            if (f.type === "enum") {
+              const current = asText(value);
+              return (
+                <div class="wb-field" data-name={name} data-type="enum">
+                  {label}{help}
+                  <select id={inputId} name={name} aria-describedby={helpId}>
+                    {!f.options.includes(current) && <option value={current} selected>{current ? `${current} (not a valid choice yet)` : "Choose…"}</option>}
+                    {f.options.map((o) => <option value={o} selected={o === current}>{o}</option>)}
+                  </select>
+                </div>
+              );
+            }
+            if (f.type === "refs") {
+              // A template's <<placeholder>> isn't offered as a choice: leaving it ticked would save it.
+              const listed = (Array.isArray(value) ? value : []).map(String);
+              const unset = listed.some(isPlaceholder);
+              const chosen = new Set(listed.filter((v) => !isPlaceholder(v)));
+              const unknown = [...chosen].filter((c) => !choices[f.of].some((o) => o.id === c));
+              return (
+                <fieldset class="wb-field" data-name={name} data-type="refs" aria-describedby={helpId}>
+                  <legend class="wb-field-label">{f.label}{f.required && <span class="wb-required"> (required)</span>} <code class="wb-field-name">{name}</code></legend>
+                  {help}
+                  {unset && <p class="wb-help wb-placeholder">Not chosen yet: tick at least one.</p>}
+                  <div class="wb-choices">
+                    {[...choices[f.of], ...unknown.map((u) => ({ id: u, label: `${u} (not in the list)` }))].map((o) => (
+                      <label class="wb-choice"><input type="checkbox" value={o.id} checked={chosen.has(o.id)} /> {o.label}</label>
+                    ))}
+                  </div>
+                </fieldset>
+              );
+            }
+            const multi = f.type === "textarea" || f.type === "list";
+            return (
+              <div class="wb-field" data-name={name} data-type={f.type}>
+                {label}{help}
+                {multi ? (
+                  <textarea id={inputId} name={name} rows={f.type === "list" ? 4 : 3} aria-describedby={helpId} class:list={[isPlaceholder(value) && "wb-placeholder"]}>{asText(value)}</textarea>
+                ) : (
+                  <input
+                    id={inputId}
+                    name={name}
+                    type="text"
+                    inputmode={f.type === "number" ? "numeric" : f.type === "url" ? "url" : undefined}
+                    value={asText(value)}
+                    maxlength={f.max}
+                    aria-describedby={helpId}
+                    class:list={[isPlaceholder(value) && "wb-placeholder"]}
+                  />
+                )}
+              </div>
+            );
+          })}
+        </section>
+
+        {handEdited.length > 0 && (
+          <section class="wb-section" aria-labelledby="h-hand">
+            <h2 id="h-hand">Edit these by hand</h2>
+            <p class="wb-help">The form doesn't change these: they have nested values. Open <span class="wb-path">{file}</span> in your editor; the authoring guide explains each.</p>
+            <ul class="wb-problems">
+              {handEdited.map((name) => (
+                <li class="wb-problem wb-problem--warning">
+                  <span class="wb-problem-kind"><code>{name}</code></span>
+                  <p class="wb-problem-where">Line {lines[name]}</p>
+                  <p class="wb-problem-message">{handNotes[name] ?? "a field the form doesn't know"}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section class="wb-section" aria-labelledby="h-body">
+          <h2 id="h-body">Body</h2>
+          <p id="body-help" class="wb-help">Markdown. Start headings at <code>##</code>; give links text that makes sense on its own.{collection === "work" && fields.kind === "case-study" && " A case study has six ## sections, in order: Problem, My role, Approach, Work performed, Artifact, Outcomes."}{fields.linkTo ? " This entry links elsewhere (Link to), so its body must stay empty." : ""}</p>
+          <label for="f-body" class="wb-hidden">Body</label>
+          <textarea id="f-body" class="wb-body" rows="18" aria-describedby="body-help">{body}</textarea>
+        </section>
+
+        <div class="wb-actions">
+          <button type="button" class="wb-button" data-action="check">Check without saving</button>
+          <button type="submit" class="wb-button wb-button--primary" data-action="save">Save</button>
+          <p id="wb-message" class="wb-message" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+
+      <section class="wb-section" aria-labelledby="h-preview">
+        <h2 id="h-preview">Preview</h2>
+        <p class="wb-help">The real page, drafts included, as it is saved on disk. It updates after each save. <a href={`/_workbench/preview/?file=${encodeURIComponent(file)}`} target="_blank" rel="noopener">Open the preview on its own</a> to try other widths.</p>
+        <div class="wb-previews">
+          <figure class="wb-preview wb-preview--phone">
+            <figcaption>Phone, 390 pixels wide</figcaption>
+            <div class="wb-frame-box"><iframe title="Preview at phone width" src={`/_workbench/preview/?file=${encodeURIComponent(file)}`} width="390" height="800" loading="lazy"></iframe></div>
+          </figure>
+          <figure class="wb-preview wb-preview--desktop">
+            <figcaption>Desktop, 1440 pixels wide, shown at half size</figcaption>
+            <div class="wb-frame-box wb-frame-box--scaled"><iframe title="Preview at desktop width" src={`/_workbench/preview/?file=${encodeURIComponent(file)}`} width="1440" height="1600" loading="lazy"></iframe></div>
+          </figure>
+        </div>
+      </section>
+    </div>
+  )}
+</WorkbenchLayout>
+
+<script>
+  import { initEdit } from "../edit-client.mjs";
+  initEdit();
+</script>

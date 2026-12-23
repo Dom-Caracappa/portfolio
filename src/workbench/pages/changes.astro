@@ -1,0 +1,89 @@
+---
+// Rendered on each request (the dev server only), so it sees the query and the files as they are now.
+export const prerender = false;
+// Workbench: changes, and how to publish them (Portfolio V1; requirements
+// R20–R23; screen pattern S10). Lists the files that differ from the last
+// commit and gives the Git commands to publish them. It reads Git's state
+// and changes nothing: the workbench never commits, pushes or deploys.
+import { execFileSync } from "node:child_process";
+import { checkAll } from "../../lib/content/check-all.mjs";
+import WorkbenchLayout from "../WorkbenchLayout.astro";
+
+const root = process.cwd();
+const git = (...args: string[]) => {
+  try {
+    return execFileSync("git", args, { cwd: root, encoding: "utf8", timeout: 5000 });
+  } catch {
+    return undefined;
+  }
+};
+const branch = git("rev-parse", "--abbrev-ref", "HEAD")?.trim();
+const status = git("status", "--porcelain", "--untracked-files=all", "--", "src/content", "src/assets", "public/media");
+const words: Record<string, string> = { M: "Changed", A: "Added", D: "Deleted", R: "Renamed", "?": "New" };
+const changed = (status ?? "")
+  .split("\n")
+  .filter(Boolean)
+  .map((line) => ({ code: line.slice(0, 2).trim()[0] ?? "M", file: line.slice(3).replace(/^"|"$/g, "") }))
+  .map((c) => ({ ...c, word: words[c.code] ?? "Changed" }));
+const problems = await checkAll(root);
+const errors = problems.filter((p) => p.severity === "error");
+const files = changed.map((c) => c.file.includes(" -> ") ? c.file.split(" -> ")[1] : c.file);
+const quote = (f: string) => (/[^\w./-]/.test(f) ? `"${f}"` : f);
+const onMain = branch === "main";
+const suggested = `content/${new Date().toISOString().slice(0, 10)}`;
+const commands = [
+  ...(onMain ? [{ text: `git switch -c ${suggested}`, why: "Start a branch for these changes. You're on main, which publishes straight to the site." }] : []),
+  { text: "pnpm build", why: "The final check: the same build Netlify runs. It must end with Complete!" },
+  { text: `git add ${files.map(quote).join(" ")}`, why: "Choose exactly these files for the commit." },
+  { text: 'git commit -m "Content: <what changed, in a few words>"', why: "Record them, with a message saying what changed." },
+  { text: `git push -u origin ${onMain ? suggested : branch}`, why: "Send the branch to GitHub." },
+  { text: "", why: "Then open a pull request into main on GitHub. When its checks pass, merging it publishes the site." },
+];
+---
+
+<WorkbenchLayout title="Changes" current="changes">
+  {status === undefined ? (
+    <p class="wb-none">Git isn't available here, so the workbench can't list changes. Run <code>git status</code> in a terminal.</p>
+  ) : (
+    <>
+      <p class="wb-summary">
+        On branch <span class="wb-path">{branch}</span>. {changed.length === 0 ? "No content has changed since the last commit." : `${changed.length} ${changed.length === 1 ? "file has" : "files have"} changed since the last commit.`}
+      </p>
+      {changed.length > 0 && (
+        <>
+          <section class="wb-section" aria-labelledby="h-files">
+            <h2 id="h-files">Changed files</h2>
+            <ul class="wb-rows">
+              {changed.map((c) => (
+                <li class="wb-row">
+                  <p class="wb-row-title"><span class="wb-path">{c.file}</span></p>
+                  <div class="wb-chips"><span class="wb-state">{c.word}</span></div>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section class="wb-section" aria-labelledby="h-check">
+            <h2 id="h-check">Before you publish</h2>
+            {errors.length === 0 ? (
+              <p class="wb-help"><span class="wb-state wb-state--passes"><span aria-hidden="true">✓</span>No errors</span> The content checks pass. The build below is the last word.</p>
+            ) : (
+              <p class="wb-help"><span class="wb-state wb-state--errors"><span aria-hidden="true">▲</span>{errors.length} {errors.length === 1 ? "error" : "errors"}</span> The build would stop. <a href="/_workbench/problems/">Fix them first</a>.</p>
+            )}
+          </section>
+          <section class="wb-section" aria-labelledby="h-commands">
+            <h2 id="h-commands">Publish with Git</h2>
+            <p class="wb-help">Run these in a terminal, in the project folder. The workbench doesn't run them for you.</p>
+            <ol class="wb-commands">
+              {commands.map((c) => (
+                <li>
+                  <p class="wb-help">{c.why}</p>
+                  {c.text && <pre><code>{c.text}</code></pre>}
+                </li>
+              ))}
+            </ol>
+          </section>
+        </>
+      )}
+    </>
+  )}
+</WorkbenchLayout>

@@ -19,7 +19,7 @@ function routesFor(command: string): string[] {
 
 test.describe("workbench: development only (H2, R30)", () => {
   test("adds its pages in dev", () => {
-    expect(routesFor("dev")).toEqual(["/_workbench", "/_workbench/problems"]);
+    expect(routesFor("dev")).toEqual(["/_workbench", "/_workbench/problems", "/_workbench/edit", "/_workbench/new", "/_workbench/preview", "/_workbench/media", "/_workbench/changes"]);
   });
 
   for (const command of ["build", "preview", "sync"]) {
