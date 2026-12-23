@@ -1,3 +1,13 @@
+# domcaracappa.com
+
+Dom Caracappa's portfolio: an Astro site built from Markdown content collections, with a local authoring workbench.
+
+- **Run it:** `pnpm install --frozen-lockfile`, then `pnpm dev`. The site is at http://localhost:4321/ and the workbench at http://localhost:4321/_workbench/.
+- **Maintain it:** [Maintainer handbook](Claude/references/maintainer-handbook.md).
+- **Write for it:** [Authoring quick start](Claude/references/authoring-quickstart.md), then the [authoring guide](Claude/references/authoring-guide.md).
+- **Check it:** `pnpm content:check`, `pnpm build`, `pnpm test`, `pnpm test:workbench`.
+- **Decisions and history:** [Claude/README.md](Claude/README.md).
+
 ---
 
 ### 🧾 pnpm Workflow Cheat Sheet

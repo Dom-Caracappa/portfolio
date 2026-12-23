@@ -1,6 +1,6 @@
 # Authoring guide
 
-- **Status:** current. Written in step P4-5 of Phase 4, from the approved [content model](content-model.md).
+- **Status:** current. Written in step P4-5 of Phase 4, from the approved [content model](content-model.md). Updated for Portfolio V1 (2026-12-23): the pages now exist, and the workbench can create, edit, preview and check entries. For a short, task-by-task version, start with the [authoring quick start](authoring-quickstart.md).
 - **Date:** 2026-12-21
 - **Author:** Claude Code
 - **For:** whoever writes entries for the site. Dom writes the content (decision Q9).
@@ -38,7 +38,7 @@ Examples in this guide are made up and labelled as examples. None of them descri
 | Image files | `src/assets/` | | Optimised by the build |
 | Video and audio files, captions | `public/media/` | | `/media/<file>` |
 
-The entry pages themselves are built in Phase 6. Until then, entries are checked by every build but don't appear on the site.
+Since Portfolio V1 every published entry has its page at the address above, appears in its collection's index, on the pages of its topics (`/topics/<topic-id>/`) and, where it fits, on the homepage. An entry with `linkTo` has no page of its own: its card leads to that address. Drafts appear nowhere on the site; the workbench's preview is the only place they're shown.
 
 **The repository is public.** Anything committed can be read on GitHub, including drafts (decision Q10). Keep unfinished writing out of the repository until it is fine to be read.
 
@@ -49,7 +49,7 @@ The entry pages themselves are built in Phase 6. Until then, entries are checked
 3. **Replace every `<<placeholder>>`.** A template starts as a draft (`draft: true`), so you can commit it with placeholders still in it and come back later: a draft isn't built, and `pnpm content:check` lists what it still lacks. When you set `draft: false`, any placeholder left in a field or in the body fails the build, and the message names it. Placeholders shown inside code, such as a code sample about templates, are allowed.
 4. **Delete the optional fields you don't use**, and remove the `#` from any commented-out field you want.
 5. **Write the body** below the closing `---`, starting any headings at `##`.
-6. **Check it:** run `pnpm content:check`. It lists every problem in every entry at once, each with its file, line and field, and takes a few seconds. Then run `pnpm build`, which must pass before you publish. If either fails, [section 10](#10-when-the-build-fails) explains the messages. To see the same problems in a browser, run `pnpm dev` and open `http://localhost:4321/_workbench/`: the workbench lists every entry with its state (passes, unfinished or errors) and every problem by file. It exists only on your computer, in `pnpm dev`; it isn't part of the built site.
+6. **Check it:** run `pnpm content:check`. It lists every problem in every entry at once, each with its file, line and field, and takes a few seconds. Then run `pnpm build`, which must pass before you publish. If either fails, [section 10](#10-when-the-build-fails) explains the messages. To see the same problems in a browser, run `pnpm dev` and open `http://localhost:4321/_workbench/`: the workbench lists every entry with its state (passes, unfinished or errors), and its edit screen shows each entry's problems, whether it is ready to publish, and the real page at phone and desktop widths. It exists only on your computer, in `pnpm dev`; it isn't part of the built site. The workbench's checks and the build agree: a test (`tests/parity.spec.ts`) runs both on the same broken content and fails if they ever differ.
 7. **Go through the [checklist](#11-before-you-publish-checklist).** The build can't judge whether alt text is meaningful or a link is clear; the checklist covers what only a person can check.
 
 ## 3. Fields every entry has
