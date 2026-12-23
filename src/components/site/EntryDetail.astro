@@ -1,0 +1,18 @@
+---
+// Picks the template for an entry's collection (Portfolio V1). The public
+// pages and the workbench preview both render entries through this, so the
+// preview is the real page.
+import JournalDetail from "./JournalDetail.astro";
+import LabDetail from "./LabDetail.astro";
+import PracticeDetail from "./PracticeDetail.astro";
+import WorkDetail from "./WorkDetail.astro";
+import type { Entry } from "~/lib/site/entries";
+
+interface Props { entry: Entry }
+const { entry } = Astro.props;
+---
+
+{entry.collection === "work" && <WorkDetail entry={entry} />}
+{entry.collection === "lab" && <LabDetail entry={entry} />}
+{entry.collection === "journal" && <JournalDetail entry={entry} />}
+{entry.collection === "practice" && <PracticeDetail entry={entry} />}

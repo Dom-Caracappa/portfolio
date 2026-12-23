@@ -12,13 +12,16 @@ interface Props {
   /** The screen's name, used in the page title and its h1. */
   title: string;
   /** Which screen this is, to mark its link as current. */
-  current: "list" | "problems";
+  current: "list" | "problems" | "new" | "media" | "changes";
 }
 
 const { title, current } = Astro.props;
 const screens = [
   { id: "list", label: "Entry list", href: "/_workbench/" },
+  { id: "new", label: "New entry", href: "/_workbench/new/" },
+  { id: "media", label: "Media", href: "/_workbench/media/" },
   { id: "problems", label: "Problems", href: "/_workbench/problems/" },
+  { id: "changes", label: "Changes", href: "/_workbench/changes/" },
 ] as const;
 ---
 

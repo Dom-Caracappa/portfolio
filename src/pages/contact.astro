@@ -1,0 +1,36 @@
+---
+// Contact (Portfolio V1). The form sends through Formspree, the same form
+// the previous site used, so messages arrive where they always have. Without
+// JavaScript the form can't send, so the page says so, and LinkedIn is
+// always offered as another way.
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import PageHeader from "~/components/site/PageHeader.astro";
+import ContactForm from "~/components/ds/ContactForm";
+import { linkedInLink } from "~/components/ds/site-nav";
+
+/** The Formspree form id (public; it appears in every visitor's browser). */
+const FORM_ID = "xovdbaze";
+const intro = "Want to collaborate, hire me, or just say hello? Send a message and I'll get back to you as soon as I can.";
+---
+
+<BaseLayout title="Contact" description={intro} surface="ds" mode="professional">
+  <PageHeader label="Contact" title="Get in touch" intro={intro} />
+  <div class="wrap layout">
+    <div class="form">
+      <ContactForm client:load formId={FORM_ID} />
+      <noscript><p class="type-body noscript">The form needs JavaScript to send. You can reach me on <a href={linkedInLink.href}>LinkedIn</a> instead.</p></noscript>
+    </div>
+    <aside class="other type-body" aria-label="Other ways to reach me">
+      <h2 class="type-title-sm">Elsewhere</h2>
+      <p>I'm also on <a href={linkedInLink.href} rel="me noopener">LinkedIn</a>.</p>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12); padding-bottom: var(--section-bottom); }
+  @media (min-width: 960px) { .layout { grid-template-columns: minmax(0, 640px) minmax(0, 1fr); } }
+  .noscript { margin-top: var(--space-6); padding: var(--space-4); border: var(--frame-width) solid var(--border-frame); background: var(--color-yellow); }
+  .other h2 { margin: 0 0 var(--space-3); }
+  .other p { margin: 0; }
+</style>

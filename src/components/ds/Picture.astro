@@ -26,7 +26,7 @@ interface Props {
   ownWork?: boolean;
   /** Placeholder fill. */
   placeholderFill?: PaletteName;
-  /** Placeholder text, centred in the slot (as on the canvas). Without it the slot shows a "Placeholder" label. */
+  /** Placeholder text, centred in the slot (as on the canvas). Without it the slot shows a "Placeholder" label; "" shows a plain colour field. */
   placeholderText?: string;
   caption?: string;
   class?: string;
@@ -66,8 +66,8 @@ const credits = !ownWork && credit ? `${credit}${licence ? ` · ${licence}` : ""
       <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
     ) : (
       <div class="picture-placeholder" role="img" aria-label={alt || undefined} aria-hidden={alt ? undefined : "true"}>
-        {placeholderText ? (
-          <span class="picture-placeholder-text" aria-hidden="true">{placeholderText}</span>
+        {placeholderText !== undefined ? (
+          placeholderText && <span class="picture-placeholder-text" aria-hidden="true">{placeholderText}</span>
         ) : (
           <span class="picture-placeholder-label" aria-hidden="true">Placeholder</span>
         )}

@@ -1,0 +1,181 @@
+---
+// Rendered on each request (the dev server only), so it sees the query and the files as they are now.
+export const prerender = false;
+// Workbench: media (Portfolio V1; requirements R14–R17; screen pattern S9).
+// Every item in src/content/media.yaml with its provenance, accessibility
+// text, problems and the entries that use it; and a form to add an image.
+// Editing an existing record is done by hand in media.yaml.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { checkAll } from "../../lib/content/check-all.mjs";
+import WorkbenchLayout from "../WorkbenchLayout.astro";
+import { IMAGE_KINDS } from "../media.mjs";
+import { yaml } from "../write.mjs";
+
+const root = process.cwd();
+const token = (globalThis as { __workbenchToken?: string }).__workbenchToken ?? "";
+const listFile = "src/content/media.yaml";
+const items = ((existsSync(join(root, listFile)) ? yaml.load(readFileSync(join(root, listFile), "utf8"), { schema: yaml.JSON_SCHEMA }) : []) ?? []) as Record<string, any>[];
+const problems = (await checkAll(root)).filter((p) => p.file === listFile);
+
+// Which entries name each media item.
+const entryFiles = ["practice", "work", "lab", "journal"].flatMap((c) =>
+  existsSync(join(root, "src/content", c)) ? readdirSync(join(root, "src/content", c)).filter((n) => n.endsWith(".md")).map((n) => `src/content/${c}/${n}`) : [],
+);
+const texts = Object.fromEntries(entryFiles.map((f) => [f, readFileSync(join(root, f), "utf8")]));
+const usedBy = (id: string) => entryFiles.filter((f) => new RegExp(`media:\\s*["']?${id}["']?\\s*$`, "m").test(texts[f]));
+const thumb = (file: unknown) => (typeof file === "string" && file.startsWith("../assets/") ? `/src/${file.slice(3)}` : typeof file === "string" && file.startsWith("/") ? file : undefined);
+const show = (v: unknown) => (v === undefined || v === null || v === "" ? "—" : String(v));
+---
+
+<WorkbenchLayout title="Media" current="media">
+  <p class="wb-summary">{items.length} {items.length === 1 ? "item" : "items"} in <span class="wb-path">{listFile}</span>. To change a record, edit that file by hand; the problems below say what's missing.</p>
+
+  <section class="wb-section" aria-labelledby="h-items">
+    <h2 id="h-items">Items</h2>
+    {items.length === 0 ? <p class="wb-none">No media yet.</p> : (
+      <ul class="wb-media-list">
+        {items.map((m) => {
+          const own = problems.filter((p) => p.entry === m.id);
+          const errors = own.filter((p) => p.severity === "error").length;
+          const src = thumb(m.file);
+          const users = usedBy(m.id);
+          return (
+            <li class="wb-media" id={`media-${m.id}`}>
+              <div class="wb-media-thumb">{src ? <img src={src} alt="" loading="lazy" /> : <span class="wb-help">No preview</span>}</div>
+              <div>
+                <p class="wb-row-title">{m.id} <span class="wb-state">{show(m.kind)}</span> {m.draft === true && <span class="wb-state">Draft</span>}
+                  {own.length === 0 ? <span class="wb-state wb-state--passes"><span aria-hidden="true">✓</span>Passes</span> : errors ? <span class="wb-state wb-state--errors"><span aria-hidden="true">▲</span>Errors: {errors}</span> : <span class="wb-state wb-state--unfinished"><span aria-hidden="true">○</span>Unfinished: {own.length}</span>}
+                </p>
+                <dl class="wb-facts">
+                  <dt>File</dt><dd class="wb-path">{show(m.file)}</dd>
+                  <dt>Made by</dt><dd>{show(m.creator)}</dd>
+                  <dt>Own work</dt><dd>{show(m.ownWork)}</dd>
+                  {m.ownWork !== true && <><dt>Credit</dt><dd>{show(m.credit)}</dd><dt>Licence</dt><dd>{show(m.licence)}</dd></>}
+                  <dt>AI-generated</dt><dd>{show(m.aiGenerated)}</dd>
+                  {m.textEquivalent !== undefined && <><dt>Text equivalent</dt><dd>{show(m.textEquivalent)}</dd></>}
+                  <dt>Used by</dt><dd>{users.length ? users.map((u, i) => <>{i > 0 && ", "}<a href={`/_workbench/edit/?file=${encodeURIComponent(u)}`}>{u}</a></>) : "No entry yet. An entry uses it as cover or figures, with its own alt text."}</dd>
+                </dl>
+                {own.length > 0 && (
+                  <ul class="wb-problems">
+                    {own.map((p) => (
+                      <li class={`wb-problem wb-problem--${p.severity}`}>
+                        <span class="wb-problem-kind">{p.severity === "error" ? "▲ Error" : "○ To do"}</span>
+                        {p.line && <p class="wb-problem-where">Line {p.line}</p>}
+                        <p class="wb-problem-message">{p.message}</p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+  </section>
+
+  <section class="wb-section" aria-labelledby="h-add">
+    <h2 id="h-add">Add an image</h2>
+    <p class="wb-help">The image is copied to <span class="wb-path">src/assets/media/</span> and its record added to <span class="wb-path">{listFile}</span>. Nothing is added until the record is complete. No AI-generated images: the site doesn't use them. Video and audio are added by hand (authoring guide §7).</p>
+    <form id="wb-media" class="wb-form" data-token={token} novalidate>
+      <div class="wb-field">
+        <label for="m-file" class="wb-field-label">Image file <span class="wb-required">(required)</span></label>
+        <p id="m-file-help" class="wb-help">PNG, JPEG, WebP or GIF, up to 8 MB.</p>
+        <input id="m-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-describedby="m-file-help" />
+      </div>
+      <div class="wb-field">
+        <label for="m-id" class="wb-field-label">Id <span class="wb-required">(required)</span></label>
+        <p id="m-id-help" class="wb-help">How entries refer to it: lower-case words joined by hyphens. Example: <code>civicgrid-system-diagram</code></p>
+        <input id="m-id" type="text" maxlength="60" aria-describedby="m-id-help" />
+      </div>
+      <div class="wb-field">
+        <label for="m-kind" class="wb-field-label">Kind <span class="wb-required">(required)</span></label>
+        <p id="m-kind-help" class="wb-help">A diagram, chart or screenshot carries information, so it needs a text equivalent.</p>
+        <select id="m-kind" aria-describedby="m-kind-help">{IMAGE_KINDS.map((k) => <option value={k}>{k}</option>)}</select>
+      </div>
+      <div class="wb-field">
+        <label for="m-creator" class="wb-field-label">Made by <span class="wb-required">(required)</span></label>
+        <p id="m-creator-help" class="wb-help">The person or organization who made it. Example: <code>Dom Caracappa</code></p>
+        <input id="m-creator" type="text" aria-describedby="m-creator-help" />
+      </div>
+      <fieldset class="wb-field">
+        <legend class="wb-field-label">Is it your own work? <span class="wb-required">(required)</span></legend>
+        <div class="wb-choices">
+          <label class="wb-choice"><input type="radio" name="m-own" value="true" /> Yes, I made it</label>
+          <label class="wb-choice"><input type="radio" name="m-own" value="false" /> No, someone else did</label>
+        </div>
+      </fieldset>
+      <div class="wb-field">
+        <label for="m-credit" class="wb-field-label">Credit</label>
+        <p id="m-credit-help" class="wb-help">Required if it isn't your own work: the credit to show under it. Example: <code>Photo by A. Person</code></p>
+        <input id="m-credit" type="text" aria-describedby="m-credit-help" />
+      </div>
+      <div class="wb-field">
+        <label for="m-licence" class="wb-field-label">Licence</label>
+        <p id="m-licence-help" class="wb-help">Required if it isn't your own work. Example: <code>CC BY 4.0</code></p>
+        <input id="m-licence" type="text" aria-describedby="m-licence-help" />
+      </div>
+      <div class="wb-field">
+        <label for="m-source" class="wb-field-label">Source address</label>
+        <p id="m-source-help" class="wb-help">Optional: where it came from, starting https://.</p>
+        <input id="m-source" type="text" inputmode="url" aria-describedby="m-source-help" />
+      </div>
+      <div class="wb-field">
+        <label for="m-text" class="wb-field-label">Text equivalent</label>
+        <p id="m-text-help" class="wb-help">Required for a diagram, chart or screenshot: the information it shows, in words, for anyone who can't see it. Alt text is written separately, in each entry that uses it.</p>
+        <textarea id="m-text" rows="4" aria-describedby="m-text-help"></textarea>
+      </div>
+      <div class="wb-field wb-field--check">
+        <input id="m-ai" type="checkbox" aria-describedby="m-ai-help" />
+        <label for="m-ai" class="wb-field-label">It isn't AI-generated <span class="wb-required">(required)</span></label>
+        <p id="m-ai-help" class="wb-help">The site uses no AI-generated imagery.</p>
+      </div>
+      <div class="wb-actions">
+        <button type="submit" class="wb-button wb-button--primary">Add the image</button>
+        <p id="wb-message" class="wb-message" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </section>
+</WorkbenchLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("#wb-media");
+  if (form) {
+    const $ = <T extends HTMLElement>(s: string) => form.querySelector<T>(s)!;
+    const message = $<HTMLElement>("#wb-message");
+    const say = (t: string, kind = "") => { message.textContent = t; message.dataset.kind = kind; };
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const file = $<HTMLInputElement>("#m-file").files?.[0];
+      if (!file) return say("Choose an image file first.", "error");
+      say("Adding…");
+      const data = await new Promise<string>((done) => {
+        const r = new FileReader();
+        r.onload = () => done(String(r.result).replace(/^data:[^,]*,/, ""));
+        r.readAsDataURL(file);
+      });
+      const own = (form.querySelector("input[name=m-own]:checked") as HTMLInputElement | null)?.value;
+      const item = {
+        id: $<HTMLInputElement>("#m-id").value.trim(),
+        kind: $<HTMLSelectElement>("#m-kind").value,
+        creator: $<HTMLInputElement>("#m-creator").value,
+        ownWork: own === undefined ? undefined : own === "true",
+        credit: $<HTMLInputElement>("#m-credit").value,
+        licence: $<HTMLInputElement>("#m-licence").value,
+        sourceUrl: $<HTMLInputElement>("#m-source").value,
+        textEquivalent: $<HTMLTextAreaElement>("#m-text").value,
+        aiGenerated: $<HTMLInputElement>("#m-ai").checked ? false : undefined,
+      };
+      const res = await fetch("/_workbench/api/media", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-workbench-token": form.dataset.token ?? "" },
+        body: JSON.stringify({ item, fileName: file.name, data }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) return say(json.error ?? "The workbench refused.", "error");
+      say(`Added ${json.file}. Reloading…`, "ok");
+      setTimeout(() => location.reload(), 600);
+    });
+  }
+</script>

@@ -115,6 +115,7 @@ Every report and reference says who verified each fact:
 - [0050: The workbench is a local browser tool, built as H1–H7](decisions/0050-workbench-architecture.md)
 - [0051: Six workbench screens, with patterns S1–S11](decisions/0051-workbench-screen-patterns.md)
 - [0052: P5-4 writes files first, and holds the form for Dom's entries](decisions/0052-p5-4-decisions.md)
+- [0053: Portfolio V1, built to Dom's implementation directive](decisions/0053-portfolio-v1.md)
 
 ### Assignments
 - [Phase 0 reconnaissance brief](assignments/2026-12-18-phase-0-reconnaissance-brief.md)
@@ -157,6 +158,8 @@ Every report and reference says who verified each fact:
 - [Workbench requirements](references/workbench-requirements.md): what the local content editor must do (draft for Dom's review)
 - [Workbench architecture](references/workbench-architecture.md): how the local content editor is built (H1–H7 approved)
 - [Workbench screens](references/workbench-screens.md): patterns for the editor's screens that the design system doesn't cover yet (S1–S11 approved)
+- [Maintainer handbook](references/maintainer-handbook.md): running, writing, checking, publishing and safely changing the site (Portfolio V1)
+- [Authoring quick start](references/authoring-quickstart.md): the workbench loop and Dom's first content tasks
 
 ### Templates
 - [Content templates](templates/content/): one per collection, plus topic and media items. See the authoring guide

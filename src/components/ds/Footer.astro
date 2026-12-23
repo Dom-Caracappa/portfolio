@@ -22,7 +22,7 @@ const year = new Date().getFullYear();
       <p class="type-display-cta">We should <span class="emphasis">talk.</span></p>
       <Button variant="contact-inverse" href={contactLink.href} arrow>{contactLink.label}</Button>
     </div>
-    <nav class="footer-nav" aria-label="Footer">
+    <nav class="footer-nav" id="site-links" tabindex="-1" aria-label="Footer">
       <ul role="list">
         {links.map((l) => <li>{l.href ? <a href={l.href}>{l.label}</a> : <span>{l.label}</span>}</li>)}
       </ul>

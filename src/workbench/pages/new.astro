@@ -1,0 +1,68 @@
+---
+// Rendered on each request (the dev server only), so it sees the query and the files as they are now.
+export const prerender = false;
+// Workbench: start a new entry from its template (Portfolio V1; requirement
+// R2; screen pattern S8). The entry starts as a draft with the template's
+// <<placeholders>>; the edit screen opens next.
+import WorkbenchLayout from "../WorkbenchLayout.astro";
+
+const token = (globalThis as { __workbenchToken?: string }).__workbenchToken ?? "";
+const collections = [
+  { id: "work", label: "Work: a case study, project, publication, research or artifact" },
+  { id: "lab", label: "Laboratory: an experiment, with its status" },
+  { id: "journal", label: "Journal: an essay, research piece or note" },
+  { id: "practice", label: "Practice: an area, discipline or philosophy" },
+];
+---
+
+<WorkbenchLayout title="New entry" current="new">
+  <form id="wb-new" class="wb-form" data-token={token} novalidate>
+    <fieldset class="wb-field">
+      <legend class="wb-field-label">Collection <span class="wb-required">(required)</span></legend>
+      <div class="wb-choices wb-choices--stack">
+        {collections.map((c, i) => <label class="wb-choice"><input type="radio" name="collection" value={c.id} checked={i === 0} /> {c.label}</label>)}
+      </div>
+    </fieldset>
+    <div class="wb-field">
+      <label for="n-title" class="wb-field-label">Title <span class="wb-required">(required)</span></label>
+      <p id="n-title-help" class="wb-help">Up to 120 characters. You can change it later.</p>
+      <input id="n-title" name="title" type="text" maxlength="120" aria-describedby="n-title-help" required />
+    </div>
+    <div class="wb-field">
+      <label for="n-id" class="wb-field-label">Address <span class="wb-required">(required)</span></label>
+      <p id="n-id-help" class="wb-help">The last part of the page's address and the file's name: lower-case words joined by hyphens, up to 60 characters. Made from the title; change it if you like. Don't change it once the entry is published. Example: <code>civicgrid-500</code></p>
+      <input id="n-id" name="id" type="text" maxlength="60" pattern="[a-z0-9]+(-[a-z0-9]+)*" aria-describedby="n-id-help" required />
+    </div>
+    <div class="wb-actions">
+      <button type="submit" class="wb-button wb-button--primary">Create the draft</button>
+      <p id="wb-message" class="wb-message" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+</WorkbenchLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("#wb-new");
+  if (form) {
+    const title = form.querySelector<HTMLInputElement>("#n-title")!;
+    const id = form.querySelector<HTMLInputElement>("#n-id")!;
+    const message = form.querySelector<HTMLElement>("#wb-message")!;
+    let idEdited = false;
+    const slug = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
+    id.addEventListener("input", () => (idEdited = true));
+    title.addEventListener("input", () => { if (!idEdited) id.value = slug(title.value); });
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const collection = (form.querySelector("input[name=collection]:checked") as HTMLInputElement).value;
+      if (!title.value.trim() || !id.value.trim()) { message.textContent = "Give the entry a title and an address."; message.dataset.kind = "error"; return; }
+      message.textContent = "Creating…";
+      const res = await fetch("/_workbench/api/new", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-workbench-token": form.dataset.token ?? "" },
+        body: JSON.stringify({ collection, id: id.value.trim(), changes: { title: title.value.trim() } }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) { message.textContent = json.error ?? "The workbench refused."; message.dataset.kind = "error"; return; }
+      location.href = `/_workbench/edit/?file=${encodeURIComponent(json.file)}${json.first ? "&first=1" : ""}`;
+    });
+  }
+</script>

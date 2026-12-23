@@ -1,0 +1,14 @@
+---
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import EntryDetail from "~/components/site/EntryDetail.astro";
+import { entries, hasOwnPage, type Entry } from "~/lib/site/entries";
+
+export async function getStaticPaths() {
+  return (await entries("journal")).filter(hasOwnPage).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props as { entry: Entry };
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.summary} surface="ds" destination="journal" mode="reading" ogType="article" published={entry.data.date} modified={entry.data.updated}>
+  <EntryDetail entry={entry} />
+</BaseLayout>

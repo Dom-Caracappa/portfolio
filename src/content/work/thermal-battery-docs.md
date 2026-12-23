@@ -8,6 +8,7 @@ title: Thermal Battery Assembly Docs
 summary: Operator-friendly work instructions, safety callouts, and revision-controlled documents for manufacturing industrial-scale thermal batteries.
 kind: artifact
 date: "<<YYYY-MM-DD, in quotes>>"
+practice: [technical-communication]
 topics: [technical-documentation]
 linkTo: /projects/thermal-battery-docs/
 draft: true

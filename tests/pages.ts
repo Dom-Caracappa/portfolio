@@ -3,10 +3,16 @@
 /** The site's Astro pages. Paths match the built URLs (trailing slash). */
 export const pages = [
   { name: "home", path: "/" },
-  { name: "projects", path: "/projects/" },
+  { name: "practice", path: "/practice/" },
+  { name: "practice-entry", path: "/practice/technical-communication/" },
+  { name: "work", path: "/work/" },
+  { name: "lab", path: "/lab/" },
+  { name: "journal", path: "/journal/" },
+  { name: "topic", path: "/topics/technical-documentation/" },
+  { name: "about", path: "/about/" },
+  { name: "contact", path: "/contact/" },
   { name: "civicgrid", path: "/civicgrid/" },
   { name: "thermal-battery-docs", path: "/projects/thermal-battery-docs/" },
-  { name: "docs-as-code-starter", path: "/projects/docs-as-code-starter/" },
 ] as const;
 
 /**

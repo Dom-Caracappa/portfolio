@@ -1,0 +1,21 @@
+---
+// Related entries, by shared topic (Portfolio V1).
+import EntryGrid from "./EntryGrid.astro";
+import SectionHeading from "~/components/ds/SectionHeading.astro";
+import { related, type Entry } from "~/lib/site/entries";
+
+interface Props { entry: Entry; title?: string }
+const { entry, title = "Related" } = Astro.props;
+const list = await related(entry, 3);
+---
+
+{list.length > 0 && (
+  <section class="related wrap" aria-labelledby="related-h">
+    <SectionHeading id="related-h" title={title} />
+    <EntryGrid entries={list} level={3} showCollection columns={3} empty="" />
+  </section>
+)}
+
+<style>
+  .related { padding-block: var(--space-12) var(--section-bottom); }
+</style>

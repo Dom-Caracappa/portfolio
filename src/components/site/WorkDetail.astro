@@ -1,0 +1,86 @@
+---
+// The page for a work entry (Portfolio V1). One template for every kind of
+// work; what it shows follows the kind: a case study's role and six
+// sections, a publication's venue and citation, a project's tools and
+// links, an artifact's downloads.
+import { render } from "astro:content";
+import EntryHeader from "./EntryHeader.astro";
+import EntryImage from "./EntryImage.astro";
+import FactList from "./FactList.astro";
+import Prose from "./Prose.astro";
+import Related from "./Related.astro";
+import { formatDate } from "~/lib/content/dates";
+import { entry as getOne, isPublished, type Entry, type ImageUse } from "~/lib/site/entries";
+import { workKindLabels } from "~/lib/site/labels";
+
+interface Props { entry: Entry }
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry.raw);
+
+const practiceRefs = ((d.practice as ({ id: string } | string)[] | undefined) ?? []).map((p) => (typeof p === "string" ? p : p.id));
+const practice = (await Promise.all(practiceRefs.map((id) => getOne("practice", id)))).filter((p): p is Entry => !!p && isPublished(p.data));
+const artifacts = (d.artifacts as { label: string; href: string; format: string; size?: string; lang?: string }[] | undefined) ?? [];
+const tools = (d.tools as string[] | undefined) ?? [];
+---
+
+<article data-destination="work">
+  <EntryHeader entry={entry} />
+  {d.cover && <div class="wrap cover"><EntryImage use={d.cover as ImageUse} /></div>}
+  <div class="wrap layout">
+    <div class="main">
+      <Prose lang={d.lang}><Content /></Prose>
+      {(d.figures as ImageUse[] | undefined)?.map((f) => <div class="figure"><EntryImage use={f} /></div>)}
+    </div>
+    <aside class="aside" aria-label="About this work">
+      <FactList
+        label="About this work"
+        facts={[
+          { term: "Kind", detail: workKindLabels[String(d.kind)] },
+          { term: "Role", detail: d.role as string },
+          { term: "Context", detail: d.context as string },
+          { term: "Date", detail: typeof d.date === "string" ? formatDate(d.date) : undefined },
+          { term: "Venue", detail: d.venue as string },
+          { term: "Tools", detail: tools },
+        ]}
+      />
+      {d.citation && (
+        <div class="block">
+          <h2 class="type-label">How to cite</h2>
+          <p class="type-body-sm citation">{d.citation as string}</p>
+        </div>
+      )}
+      {artifacts.length > 0 && (
+        <div class="block">
+          <h2 class="type-label">Artifacts</h2>
+          <ul class="links" role="list">
+            {artifacts.map((a) => (
+              <li><a href={a.href} hreflang={a.lang} rel={/^https?:/.test(a.href) ? "noopener" : undefined}>{a.label} <span class="fmt">({a.format}{a.size ? `, ${a.size}` : ""})</span></a></li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {practice.length > 0 && (
+        <div class="block">
+          <h2 class="type-label">Practice</h2>
+          <ul class="links" role="list">
+            {practice.map((p) => <li><a href={`/practice/${p.id}/`}>{p.data.title}</a></li>)}
+          </ul>
+        </div>
+      )}
+    </aside>
+  </div>
+  <Related entry={entry} title="Related work and writing" />
+</article>
+
+<style>
+  .cover { margin-bottom: var(--space-12); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12); padding-bottom: var(--space-12); }
+  @media (min-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } .aside { position: sticky; top: var(--space-6); } }
+  .figure { margin-top: var(--space-9); }
+  .block { margin-top: var(--space-8); }
+  .block h2 { margin: 0 0 var(--space-3); }
+  .links { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); font-family: var(--font-sans); font-weight: 600; }
+  .fmt { font-weight: 400; }
+  .citation { margin: 0; }
+</style>

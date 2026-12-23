@@ -6,6 +6,7 @@ title: CivicGrid 500 Documentation System
 summary: DITA-based technical documentation prototype demonstrating structured authoring, reusable content, information architecture, and WebHelp publication.
 kind: case-study
 date: "2026-09-23"
+practice: [technical-communication]
 topics: [structured-authoring, technical-documentation]
 role: "<<What you did, in one sentence>>"
 tools: [DITA, Oxygen XML Editor]

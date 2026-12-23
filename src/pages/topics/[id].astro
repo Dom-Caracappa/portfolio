@@ -1,0 +1,29 @@
+---
+// A topic's page (Portfolio V1): everything published on it, across the
+// four destinations. Only topics with published entries get a page.
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import EntryGrid from "~/components/site/EntryGrid.astro";
+import PageHeader from "~/components/site/PageHeader.astro";
+import { allTopics, type Topic } from "~/lib/content/topics";
+import { withTopic, type Entry } from "~/lib/site/entries";
+import { getEntry } from "astro:content";
+
+export async function getStaticPaths() {
+  const topics = await allTopics();
+  const paths = await Promise.all(topics.map(async (topic) => ({ topic, list: await withTopic(topic.id) })));
+  return paths.filter((p) => p.list.length > 0).map(({ topic, list }) => ({ params: { id: topic.id }, props: { topic, list } }));
+}
+const { topic, list } = Astro.props as { topic: Topic; list: Entry[] };
+const description = ((await getEntry("topics", topic.id))?.data.description as string | undefined) ?? `Work, experiments and writing on ${topic.label.toLowerCase()}.`;
+---
+
+<BaseLayout title={topic.label} description={description} surface="ds" destination={topic.destination} mode="professional">
+  <PageHeader label="Topic" title={topic.label} intro={description} />
+  <div class="wrap list">
+    <EntryGrid entries={list} showCollection empty="" />
+  </div>
+</BaseLayout>
+
+<style>
+  .list { padding-bottom: var(--section-bottom); }
+</style>

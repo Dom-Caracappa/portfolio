@@ -1,0 +1,171 @@
+// The workbench's screens in the dev server (Portfolio V1; requirements
+// R2–R23). Creates, edits, checks, previews and removes a real entry and a
+// real image, then puts everything back. Run with: pnpm test:workbench
+import { expect, test, type Page } from "@playwright/test";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { createRequire } from "node:module";
+
+const root = process.cwd();
+const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
+const id = "workbench-test-entry";
+const file = `src/content/work/${id}.md`;
+const mediaList = join(root, "src/content/media.yaml");
+const mediaListBefore = readFileSync(mediaList, "utf8");
+const imageId = "workbench-test-image";
+const imageFile = join(root, `src/assets/media/${imageId}.png`);
+// A 1×1 PNG.
+const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+
+const labFile = "src/content/lab/workbench-test-lab.md";
+
+test.afterAll(() => {
+  rmSync(join(root, file), { force: true });
+  rmSync(join(root, labFile), { force: true });
+  rmSync(imageFile, { force: true });
+  writeFileSync(mediaList, mediaListBefore);
+});
+
+async function axe(page: Page) {
+  await page.addScriptTag({ content: axeSource });
+  const result = await page.evaluate(async () => (window as any).axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }));
+  return result.violations.map((v: any) => `${v.id}: ${v.nodes.map((n: any) => n.target.join(" ")).join(", ")}`);
+}
+
+/** The token the page was given, to send with a direct request. */
+const tokenOf = (page: Page) => page.locator("[data-token]").first().getAttribute("data-token");
+
+for (const path of ["/_workbench/", "/_workbench/new/", "/_workbench/media/", "/_workbench/problems/", "/_workbench/changes/", "/_workbench/edit/?file=src/content/work/civicgrid-500.md"]) {
+  for (const width of [390, 1440]) {
+    test(`${path} at ${width}px loads and has no accessibility violations`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(200);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      expect(await axe(page)).toEqual([]);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, "no sideways scrolling").toBeLessThanOrEqual(0);
+    });
+  }
+}
+
+test("create, edit, check, save and preview an entry", async ({ page }) => {
+  rmSync(join(root, file), { force: true });
+  await page.goto("/_workbench/new/");
+  await page.getByRole("radio", { name: /Work: a case study/ }).check();
+  await page.getByLabel(/^Title/).fill("Workbench Test Entry");
+  await expect(page.getByLabel(/^Address/)).toHaveValue(id);
+  await page.getByRole("button", { name: "Create the draft" }).click();
+  await expect(page).toHaveURL(/\/_workbench\/edit\/\?file=/);
+  expect(readFileSync(join(root, file), "utf8")).toContain("title: Workbench Test Entry");
+  expect(readFileSync(join(root, file), "utf8")).toContain("draft: true");
+
+  // A new draft is unfinished, not broken.
+  await expect(page.locator("#wb-ready")).toContainText("Unfinished");
+
+  await page.getByLabel(/^Summary/).fill("A test entry written by the workbench's own tests.");
+  await page.getByLabel(/^Kind/).selectOption("project");
+  await page.getByLabel(/^Date/).first().fill("2026-12-23");
+  await page.getByRole("group", { name: /Topics/ }).getByLabel("Technical documentation").check();
+  await page.getByLabel(/^Tools/).fill("Markdown");
+  await page.locator("#f-body").fill("A short note.\n\n## A heading\n\nMore text.");
+
+  // Check writes nothing.
+  const before = readFileSync(join(root, file), "utf8");
+  await page.getByRole("button", { name: "Check without saving" }).click();
+  await expect(page.locator("#wb-message")).toContainText("Nothing was saved");
+  expect(readFileSync(join(root, file), "utf8")).toBe(before);
+
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator("#wb-message")).toContainText("Saved");
+  const saved = readFileSync(join(root, file), "utf8");
+  expect(saved).toContain("kind: project");
+  expect(saved).toContain('date: "2026-12-23"');
+  expect(saved).toContain("## A heading");
+  await expect(page.locator("#wb-ready")).toContainText("Ready to publish");
+
+  // Let the dev server's reload after the write finish before moving on.
+  await page.waitForTimeout(2000);
+  await page.waitForLoadState("load");
+
+  // The preview renders the real template, with the draft marked.
+  await page.goto(`/_workbench/preview/?file=${encodeURIComponent(file)}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Workbench Test Entry");
+  await expect(page.getByRole("note")).toContainText("Draft");
+  await expect(page.getByRole("heading", { name: "A heading" })).toBeVisible();
+
+  // Changes lists the new file and the commands, and runs none of them.
+  await page.goto("/_workbench/changes/");
+  await expect(page.locator(".wb-rows")).toContainText(file);
+  await expect(page.locator(".wb-commands")).toContainText("git add");
+});
+
+test("a save after a hand edit is refused, and nothing is overwritten", async ({ page }) => {
+  await page.goto(`/_workbench/edit/?file=${encodeURIComponent(file)}`);
+  await page.waitForTimeout(800); // the page loads the file's hash
+  // Unsaved changes in the form: the page must not reload them away.
+  page.on("dialog", (dialog) => dialog.dismiss());
+  await page.getByLabel(/^Summary/).click();
+  await page.keyboard.type(" Changed in the form.");
+  const handEdited = readFileSync(join(root, file), "utf8").replace("A short note.", "Edited by hand.");
+  writeFileSync(join(root, file), handEdited);
+  await page.waitForTimeout(2000); // the dev server notices the change and asks the page to reload
+  await expect(page.getByLabel(/^Summary/)).toHaveValue(/Changed in the form\.$/);
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator("#wb-message")).toContainText("changed since the form loaded it");
+  expect(readFileSync(join(root, file), "utf8")).toBe(handEdited);
+});
+
+test("the endpoint refuses requests without the token or from another origin", async ({ page, request }) => {
+  await page.goto("/_workbench/new/");
+  const token = await tokenOf(page);
+  const body = { file };
+  const noToken = await request.post("/_workbench/api/load", { data: body, headers: { Origin: "http://localhost:4331" } });
+  expect(noToken.status()).toBe(403);
+  const otherOrigin = await request.post("/_workbench/api/load", { data: body, headers: { Origin: "https://example.com", "x-workbench-token": token! } });
+  expect(otherOrigin.status()).toBe(403);
+  const outside = await request.post("/_workbench/api/load", { data: { file: "package.json" }, headers: { Origin: "http://localhost:4331", "x-workbench-token": token! } });
+  expect(outside.status()).toBe(403);
+  const ok = await request.post("/_workbench/api/load", { data: body, headers: { Origin: "http://localhost:4331", "x-workbench-token": token! } });
+  expect(ok.status()).toBe(200);
+});
+
+test("an image with incomplete provenance is refused; a complete one is added", async ({ page }) => {
+  await page.goto("/_workbench/media/");
+  const png = Buffer.from(PNG, "base64");
+  await page.getByLabel(/^Image file/).setInputFiles({ name: "test.png", mimeType: "image/png", buffer: png });
+  await page.getByLabel(/^Id/).fill(imageId);
+  await page.getByLabel(/^Kind/).selectOption("diagram");
+  await page.getByRole("button", { name: "Add the image" }).click();
+  await expect(page.locator("#wb-message")).toContainText("Nothing was added");
+  await expect(page.locator("#wb-message")).toContainText("text equivalent");
+  await expect(page.locator("#wb-message")).toContainText("isn't AI-generated");
+  expect(existsSync(imageFile)).toBe(false);
+  expect(readFileSync(mediaList, "utf8")).toBe(mediaListBefore);
+
+  await page.getByLabel(/^Made by/).fill("Workbench tests");
+  await page.getByLabel("Yes, I made it").check();
+  await page.getByLabel(/^Text equivalent/).fill("A single pixel.");
+  await page.getByLabel(/It isn't AI-generated/).check();
+  await page.getByRole("button", { name: "Add the image" }).click();
+  await expect(page.locator("#wb-message")).toContainText("Added");
+  expect(existsSync(imageFile)).toBe(true);
+  const list = readFileSync(mediaList, "utf8");
+  expect(list).toContain(`id: ${imageId}`);
+  expect(list).toContain("aiGenerated: false");
+});
+
+test("an empty Planned list is saved as empty, not removed (lab entries need the field)", async ({ page }) => {
+  rmSync(join(root, labFile), { force: true });
+  await page.goto("/_workbench/new/");
+  await page.getByRole("radio", { name: /Laboratory/ }).check();
+  await page.getByLabel(/^Title/).fill("Workbench Test Lab");
+  await page.getByLabel(/^Address/).fill("workbench-test-lab");
+  await page.getByRole("button", { name: "Create the draft" }).click();
+  await expect(page).toHaveURL(/\/_workbench\/edit\/\?file=/);
+  await page.waitForTimeout(800);
+  await page.getByLabel(/^Planned/).fill("");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator("#wb-message")).toContainText("Saved");
+  expect(readFileSync(join(root, labFile), "utf8")).toMatch(/^planned: \[\]$/m);
+});

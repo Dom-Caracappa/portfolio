@@ -168,3 +168,4 @@ export function newEntry(root, collection, changes, options) {
   const template = readFileSync(join(root, "Claude", "templates", "content", `${collection}.md`), "utf8");
   return editEntry(template, { ...changes, draft: true }, options);
 }
+export { yaml };

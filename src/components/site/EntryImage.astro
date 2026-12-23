@@ -1,0 +1,38 @@
+---
+// An image an entry uses, from the media list (Portfolio V1; content model
+// §6). Informative images carry alt text; a diagram, chart or screenshot
+// also gets its text equivalent below it, unless the entry's own text
+// already describes it (describedInText). Credit shows for others' work.
+import type { ImageUse } from "~/lib/site/entries";
+import { resolveImage } from "~/lib/site/media";
+
+interface Props { use: ImageUse; shadow?: boolean }
+const { use, shadow = true } = Astro.props;
+const image = await resolveImage(use);
+const credit = image && !image.ownWork && image.showCredit && image.credit ? `${image.credit}${image.licence ? `, ${image.licence}` : ""}` : undefined;
+---
+
+{image && (
+  <figure class:list={["entry-image", shadow && "entry-image--shadow"]}>
+    <img src={image.src} width={image.width} height={image.height} alt={image.alt} loading="lazy" decoding="async" />
+    {(image.caption || credit) && (
+      <figcaption class="type-body-sm">{image.caption}{image.caption && credit && " "}{credit && <span class="credit">Image: {credit}</span>}</figcaption>
+    )}
+    {image.textEquivalent && !image.describedInText && use.purpose === "informative" && (
+      <details class="type-body-sm text-equivalent">
+        <summary>What the image shows, in words</summary>
+        <p>{image.textEquivalent}</p>
+      </details>
+    )}
+  </figure>
+)}
+
+<style>
+  .entry-image { margin: 0; }
+  .entry-image img { display: block; max-width: 100%; height: auto; box-sizing: border-box; border: var(--frame-width) solid var(--border-frame); background: var(--surface-page); }
+  .entry-image--shadow img { box-shadow: var(--shadow-md) var(--shadow-md) 0 var(--accent); }
+  figcaption { margin-top: var(--space-4); max-width: var(--measure-reading); }
+  .credit { font-family: var(--font-sans); font-weight: 600; }
+  .text-equivalent { margin-top: var(--space-3); max-width: var(--measure-reading); }
+  .text-equivalent summary { font-family: var(--font-sans); font-weight: 700; cursor: pointer; }
+</style>

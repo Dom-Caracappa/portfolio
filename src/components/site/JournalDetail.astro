@@ -1,0 +1,30 @@
+---
+// The page for a Journal entry (Portfolio V1): a long-form reading layout.
+import { render } from "astro:content";
+import EntryHeader from "./EntryHeader.astro";
+import EntryImage from "./EntryImage.astro";
+import Prose from "./Prose.astro";
+import Related from "./Related.astro";
+import { readingMinutes, type Entry, type ImageUse } from "~/lib/site/entries";
+
+interface Props { entry: Entry }
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry.raw);
+---
+
+<article data-destination="journal" data-mode="reading">
+  <EntryHeader entry={entry} minutes={readingMinutes(entry.body)} />
+  {d.cover && <div class="wrap cover"><EntryImage use={d.cover as ImageUse} /></div>}
+  <div class="wrap body">
+    <Prose lang={d.lang}><Content /></Prose>
+    {(d.figures as ImageUse[] | undefined)?.map((f) => <div class="figure"><EntryImage use={f} /></div>)}
+  </div>
+  <Related entry={entry} title="Read next" />
+</article>
+
+<style>
+  .cover { margin-bottom: var(--space-12); }
+  .body { padding-bottom: var(--space-12); }
+  .figure { margin-top: var(--space-9); }
+</style>

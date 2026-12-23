@@ -1,0 +1,33 @@
+---
+// Practice index (Portfolio V1): the areas, discipline and philosophy, in order.
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import EntryGrid from "~/components/site/EntryGrid.astro";
+import PageHeader from "~/components/site/PageHeader.astro";
+import SectionHeading from "~/components/ds/SectionHeading.astro";
+import { entries } from "~/lib/site/entries";
+
+const all = await entries("practice");
+const groups = [
+  { id: "areas", title: "Practice areas", list: all.filter((e) => e.data.kind === "area") },
+  { id: "disciplines", title: "Across every area", list: all.filter((e) => e.data.kind === "discipline") },
+  { id: "philosophy", title: "Philosophy", list: all.filter((e) => e.data.kind === "philosophy") },
+].filter((g) => g.list.length > 0);
+const intro = "What I know how to do. Each area links to the work that shows it.";
+---
+
+<BaseLayout title="Practice" description={intro} surface="ds" destination="practice" mode="professional">
+  <PageHeader number="01" destination="practice" title="Practice" intro={intro} />
+  <div class="wrap sections">
+    {groups.length === 0 && <EntryGrid entries={[]} empty="The practice areas are being written. In the meantime, the work shows what I do." />}
+    {groups.map((g) => (
+      <section aria-labelledby={`${g.id}-h`}>
+        <SectionHeading id={`${g.id}-h`} title={g.title} />
+        <EntryGrid entries={g.list} level={3} columns={3} empty="" />
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .sections { display: grid; gap: 96px; padding-bottom: var(--section-bottom); }
+</style>

@@ -1,0 +1,60 @@
+---
+// The top of an entry's page (Portfolio V1): what it is, its title (the
+// page's only h1), its summary and dates. A draft says so in words, which
+// only the workbench preview ever shows.
+import Chip from "~/components/ds/Chip.astro";
+import TopicChip from "~/components/ds/TopicChip.astro";
+import { formatDate, datetimeValue } from "~/lib/content/dates";
+import { collectionNames, topicIds, type Entry } from "~/lib/site/entries";
+import { kindLabel } from "~/lib/site/labels";
+import type { Status } from "~/components/ds/palette";
+
+interface Props { entry: Entry; minutes?: number }
+const { entry, minutes } = Astro.props;
+const meta = collectionNames[entry.collection];
+const kind = kindLabel(entry);
+const status = entry.collection === "lab" ? (entry.data.status as Status | undefined) : undefined;
+const date = typeof entry.data.date === "string" && datetimeValue(entry.data.date) ? entry.data.date : undefined;
+const updated = typeof entry.data.updated === "string" && datetimeValue(entry.data.updated) ? entry.data.updated : undefined;
+---
+
+<header class="entry-header wrap">
+  {entry.data.draft === true && (
+    <p class="draft-banner type-ui" role="note"><strong>Draft.</strong> This entry isn't published. Only the workbench preview shows it.</p>
+  )}
+  <nav class="crumbs type-ui" aria-label="Breadcrumb">
+    <a href={meta.path}>{meta.label}</a>
+  </nav>
+  <p class="chips">
+    {kind && <Chip kind="destination" destination={meta.destination}>{kind}</Chip>}
+    {status && <Chip kind="status" status={status} />}
+  </p>
+  <h1 id="index-h" tabindex="-1" class="type-heading-section">{entry.data.title}</h1>
+  <p class="type-lead summary">{entry.data.summary}</p>
+  <p class="dates type-ui">
+    {date && <span>{entry.collection === "lab" ? "Started" : "Date"}: <time datetime={date}>{formatDate(date)}</time></span>}
+    {updated && <span>Updated: <time datetime={updated}>{formatDate(updated)}</time></span>}
+    {minutes && <span>{minutes} min read</span>}
+  </p>
+  {topicIds(entry).length > 0 && (
+    <ul class="topics" role="list" aria-label="Topics">
+      {topicIds(entry).map((t) => <li><a href={`/topics/${t}/`} class="topic-link"><TopicChip id={t} /></a></li>)}
+    </ul>
+  )}
+</header>
+
+<style>
+  .entry-header { padding-block: clamp(40px, 5vw, 72px) var(--space-9); }
+  .draft-banner { margin: 0 0 var(--space-6); padding: var(--space-3) var(--space-4); border: var(--frame-width) solid var(--border-frame); background: var(--color-yellow); }
+  .crumbs { margin-bottom: var(--space-5); }
+  .crumbs a { font-weight: 700; }
+  .crumbs a::before { content: "← "; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-5); }
+  h1 { margin: 0 0 var(--space-6); max-width: 22ch; }
+  h1:focus { outline: none; }
+  .summary { margin: 0 0 var(--space-5); max-width: 60ch; }
+  .dates { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0 0 var(--space-5); }
+  .topics { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+  .topic-link { text-decoration: none; display: inline-block; }
+  .topic-link:hover :global(.chip) { text-decoration: underline; }
+</style>

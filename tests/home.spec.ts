@@ -59,17 +59,17 @@ test("D17: marker bands show only in expressive mode", async ({ page }) => {
   expect(await marker.evaluate((e) => getComputedStyle(e).backgroundImage)).toBe("none");
 });
 
-test("only Work is a link in the index; the unbuilt destinations are not", async ({ page }) => {
+test("every quadrant of the index links to its destination (V1)", async ({ page }) => {
   await page.goto(home);
   const index = page.locator("#index");
-  await expect(index.locator("a.quadrant")).toHaveCount(1);
-  await expect(index.locator("a.quadrant")).toHaveAttribute("href", "/projects/");
-  await expect(index.locator("div.quadrant")).toHaveCount(3);
+  await expect(index.locator("a.quadrant")).toHaveCount(4);
+  await expect(index.locator("div.quadrant")).toHaveCount(0);
+  await expect(index.locator("a.quadrant--work")).toHaveAttribute("href", "/work/");
 });
 
 test("the Work quadrant's focus ring sits inside the quadrant", async ({ page }) => {
   await page.goto(home);
-  const work = page.locator("a.quadrant");
+  const work = page.locator("a.quadrant--work");
   await work.focus();
   await expect(work).toBeFocused();
   const ring = await work.evaluate((e) => {

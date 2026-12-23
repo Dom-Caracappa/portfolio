@@ -7,6 +7,8 @@ const port = 4322;
 
 export default defineConfig({
   testDir: "tests",
+  // The workbench's dev-server tests have their own config.
+  testIgnore: ["dev/**"],
   // Screenshot baselines live in one folder; {platform} keeps Linux and macOS
   // baselines apart, because fonts render differently on each.
   snapshotPathTemplate: "tests/__screenshots__/{testFilePath}/{arg}-{platform}{ext}",
