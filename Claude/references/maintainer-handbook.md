@@ -214,6 +214,7 @@ Pages read content through `src/lib/site/entries.ts`, which leaves drafts out in
 - **No social-preview image** (Open Graph image) yet: links shared on social media show text only.
 - **CivicGrid and Thermal Battery pages** keep their text in the page files, not in their entries. When their entries are published, their long-form text can move into the entries and the pages can redirect (content model §11).
 - **The previous site's components** (`src/components/*.tsx`, `src/data/workItems.json`, the Tailwind setup) are no longer used by any page. They're kept, as the charter asks, until you decide; `src/components/Globe.tsx` is used by the design-system gallery.
+- **The previous site is archived** in `archive/pre-portfolio-v1/` (tag `archive/pre-portfolio-v1`, decision 0054): a snapshot you can open from disk, and a ZIP. It isn't deployed and isn't part of the build. Don't edit it; it's a record.
 - **Images aren't optimized** (Astro's image service needs `sharp`, which isn't built here); images are served as uploaded, so keep them reasonably sized.
 - **An empty collection** makes the build print "The collection … does not exist or is empty". It's harmless and stops once the Journal has an entry.
 - **The tests aren't in the GitHub check.** Adding them would make every pull request slower (a few minutes); it's your call.
