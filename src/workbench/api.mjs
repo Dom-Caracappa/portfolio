@@ -27,7 +27,7 @@
 //   Adds an image to src/assets/media/ and its record to media.yaml. Refuses
 //   an item whose provenance or accessibility text is incomplete (R15).
 import { createHash, randomUUID } from "node:crypto";
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { checkAll } from "../lib/content/check-all.mjs";
@@ -217,8 +217,17 @@ export function createApi({ root, token = randomUUID() }) {
       const imagePath = allowedPath(root, imageFile);
       const listPath = allowedPath(root, "src/content/media.yaml");
       if (existsSync(imagePath)) throw new Refusal(409, `"${imageFile}" already exists. Choose another id.`);
+      // Every check has passed: only now create the folder and write. The
+      // image goes first; if the media list can't be written, the image is
+      // removed again, so there's never an image without its record.
+      mkdirSync(dirname(imagePath), { recursive: true });
       writeFileSync(imagePath, imageBytes, { flag: "wx" });
-      writeFileSync(listPath, yamlText);
+      try {
+        writeFileSync(listPath, yamlText);
+      } catch (error) {
+        rmSync(imagePath, { force: true });
+        throw error;
+      }
       const problems = (await checkAll(root)).filter((p) => p.file === "src/content/media.yaml" && p.entry === item.id);
       return { file: imageFile, problems };
     },
