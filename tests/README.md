@@ -42,6 +42,6 @@ Fonts render differently on each operating system, so baseline file names end in
 
 ## Current state
 
-The accessibility scan doesn't pass yet for the old pages: it records the site as it was before the Phase 3 redesign. The homepage and `/projects/` fail colour contrast on the work-card tags. The design-system gallery and its homepage composition must pass. The screenshot, overflow, interaction, chrome and homepage checks pass.
+Every test passes: 498 in the main suite and 17 in the workbench suite (2026-12-24).
 
-These tests don't run in CI.
+Both suites run in CI on every pull request into `main`, in the "Install and build" check (`.github/workflows/ci.yml`, decision 0057), after the build and `pnpm content:check`. If a test fails there, the run keeps the Playwright report for 7 days under the run's Artifacts.

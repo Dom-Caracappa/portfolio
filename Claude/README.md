@@ -119,6 +119,7 @@ Every report and reference says who verified each fact:
 - [0054: The previous portfolio is archived, not deployed](decisions/0054-previous-portfolio-archived.md)
 - [0055: The previous site's unused files and Tailwind are removed](decisions/0055-old-site-cleanup.md)
 - [0056: Temporary maintenance mode](decisions/0056-maintenance-mode.md)
+- [0057: CI runs the content checker and the tests](decisions/0057-ci-runs-tests.md)
 
 ### Assignments
 - [Phase 0 reconnaissance brief](assignments/2026-12-18-phase-0-reconnaissance-brief.md)

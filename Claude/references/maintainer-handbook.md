@@ -151,7 +151,7 @@ git commit -m "Content: add my entry"
 git push -u origin content/2026-12-23
 ```
 
-Then open a pull request into `main` on GitHub. The pull request runs the build ("Install and build"). When it passes and you're happy, merge it: Netlify publishes `main` automatically, usually within a few minutes.
+Then open a pull request into `main` on GitHub. The pull request runs "Install and build": the build, the content checker and both test suites. When it passes and you're happy, merge it: Netlify publishes `main` automatically, usually within a few minutes.
 
 Never commit directly to `main`: it publishes straight away.
 
@@ -189,7 +189,7 @@ Pages read content through `src/lib/site/entries.ts`, which leaves drafts out in
 
 - **Build:** `pnpm build` writes the site to `dist/`. `pnpm preview` serves `dist/` at `http://localhost:4321/` to look at it.
 - **Deploy:** Netlify (site tech-writing-portfolio) builds and publishes `main` on every merge, with `pnpm build` and `dist/` (`netlify.toml`). There is nothing to run by hand.
-- **Checks on GitHub:** each pull request into `main` runs "Install and build". The Playwright tests aren't in that check yet; run `pnpm test` yourself before merging.
+- **Checks on GitHub:** each pull request into `main` runs "Install and build" (`.github/workflows/ci.yml`): a frozen install, `pnpm build`, `pnpm content:check`, `pnpm test` (the built site) and `pnpm test:workbench` (the dev server). If a test fails, the run keeps the Playwright report for 7 days under the run's Artifacts. The check only blocks a merge if `main` is protected on GitHub (Settings → Branches → require "Install and build"); otherwise it warns. Decision 0057.
 - **Maintenance mode:** while the `MAINTENANCE MODE` block is in `netlify.toml`, every address shows the "Under construction" page. How to turn it off: [`maintenance/README.md`](../../maintenance/README.md).
 - **Old addresses:** `/projects/` and `/projects/docs-as-code-starter/` send visitors to `/work/` (the `redirects` in `astro.config.mjs`). `/civicgrid/` and `/projects/thermal-battery-docs/` are still pages.
 
