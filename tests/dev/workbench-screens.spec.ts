@@ -1,7 +1,7 @@
 // The workbench's screens in the dev server (Portfolio V1; requirements
 // R2–R23). Creates, edits, checks, previews and removes a real entry and a
 // real image, then puts everything back. Run with: pnpm test:workbench
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Frame, type Page } from "@playwright/test";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createRequire } from "node:module";
@@ -32,6 +32,26 @@ async function axe(page: Page) {
   return result.violations.map((v: any) => `${v.id}: ${v.nodes.map((n: any) => n.target.join(" ")).join(", ")}`);
 }
 
+/**
+ * Run `action`, which writes to src/content/, and wait for the reload that
+ * follows. Astro tells every open page to reload when content changes, so the
+ * workbench's own page reloads about half a second after a create or a save
+ * (decision 0061). Anything filled in before that reload would be lost, so the
+ * tests wait for it instead of racing it.
+ */
+async function withReload(page: Page, action: () => Promise<void>, loads: number) {
+  let seen = 0;
+  const count = (frame: Frame) => { if (frame === page.mainFrame()) seen++; };
+  page.on("framenavigated", count);
+  try {
+    await action();
+    await expect.poll(() => seen, { message: "the dev server's reload after the write", timeout: 15000 }).toBeGreaterThanOrEqual(loads);
+    await page.waitForLoadState("load");
+  } finally {
+    page.off("framenavigated", count);
+  }
+}
+
 /** The token the page was given, to send with a direct request. */
 const tokenOf = (page: Page) => page.locator("[data-token]").first().getAttribute("data-token");
 
@@ -55,7 +75,8 @@ test("create, edit, check, save and preview an entry", async ({ page }) => {
   await page.getByRole("radio", { name: /Work: a case study/ }).check();
   await page.getByLabel(/^Title/).fill("Workbench Test Entry");
   await expect(page.getByLabel(/^Address/)).toHaveValue(id);
-  await page.getByRole("button", { name: "Create the draft" }).click();
+  // Two loads: the edit screen, then the reload the new file causes.
+  await withReload(page, () => page.getByRole("button", { name: "Create the draft" }).click(), 2);
   await expect(page).toHaveURL(/\/_workbench\/edit\/\?file=/);
   expect(readFileSync(join(root, file), "utf8")).toContain("title: Workbench Test Entry");
   expect(readFileSync(join(root, file), "utf8")).toContain("draft: true");
@@ -76,17 +97,16 @@ test("create, edit, check, save and preview an entry", async ({ page }) => {
   await expect(page.locator("#wb-message")).toContainText("Nothing was saved");
   expect(readFileSync(join(root, file), "utf8")).toBe(before);
 
-  await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.locator("#wb-message")).toContainText("Saved");
+  await withReload(page, async () => {
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.locator("#wb-message")).toContainText("Saved");
+  }, 1);
   const saved = readFileSync(join(root, file), "utf8");
   expect(saved).toContain("kind: project");
   expect(saved).toContain('date: "2026-12-23"');
   expect(saved).toContain("## A heading");
+  // After the reload, the screen reads the saved file afresh.
   await expect(page.locator("#wb-ready")).toContainText("Ready to publish");
-
-  // Let the dev server's reload after the write finish before moving on.
-  await page.waitForTimeout(2000);
-  await page.waitForLoadState("load");
 
   // The preview renders the real template, with the draft marked.
   await page.goto(`/_workbench/preview/?file=${encodeURIComponent(file)}`);
