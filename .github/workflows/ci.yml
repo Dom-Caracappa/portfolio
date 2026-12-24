@@ -43,6 +43,12 @@ jobs:
         with:
           persist-credentials: false
 
+      # In a container job the checkout belongs to the runner's user, not the
+      # container's root, so Git refuses to read it ("dubious ownership").
+      # The workbench's Changes screen, and its test, read `git status`.
+      - name: Let Git read the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
       - name: Set up Node.js from .nvmrc
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
