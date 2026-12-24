@@ -50,19 +50,33 @@ const collections = [
     const slug = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
     id.addEventListener("input", () => (idEdited = true));
     title.addEventListener("input", () => { if (!idEdited) id.value = slug(title.value); });
+    const submit = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+    const say = (text: string, kind = "") => { message.textContent = text; message.dataset.kind = kind; };
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (submit.disabled) return;
       const collection = (form.querySelector("input[name=collection]:checked") as HTMLInputElement).value;
-      if (!title.value.trim() || !id.value.trim()) { message.textContent = "Give the entry a title and an address."; message.dataset.kind = "error"; return; }
-      message.textContent = "Creating…";
-      const res = await fetch("/_workbench/api/new", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-workbench-token": form.dataset.token ?? "" },
-        body: JSON.stringify({ collection, id: id.value.trim(), changes: { title: title.value.trim() } }),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) { message.textContent = json.error ?? "The workbench refused."; message.dataset.kind = "error"; return; }
-      location.href = `/_workbench/edit/?file=${encodeURIComponent(json.file)}${json.first ? "&first=1" : ""}`;
+      if (!title.value.trim() || !id.value.trim()) return say("Give the entry a title and an address.", "error");
+      say("Creating…");
+      submit.disabled = true;
+      form.setAttribute("aria-busy", "true");
+      try {
+        const res = await fetch("/_workbench/api/new", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-workbench-token": form.dataset.token ?? "" },
+          body: JSON.stringify({ collection, id: id.value.trim(), changes: { title: title.value.trim() } }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) return say(json.error ?? "The workbench refused.", "error");
+        location.href = `/_workbench/edit/?file=${encodeURIComponent(json.file)}${json.first ? "&first=1" : ""}`;
+      } catch {
+        // No answer at all: the dev server stopped, or the connection dropped.
+        // The entry may or may not have been written, so don't claim either.
+        say("The workbench didn't answer. Is `pnpm dev` still running? Check the Entry list to see whether the entry was created.", "error");
+      } finally {
+        submit.disabled = false;
+        form.removeAttribute("aria-busy");
+      }
     });
   }
 </script>

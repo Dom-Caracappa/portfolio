@@ -11,6 +11,7 @@ import { join, relative } from "node:path";
 import { Readable } from "node:stream";
 import { editEntry, newEntry, readEntry } from "../src/workbench/write.mjs";
 import { createApi, hashOf, isLoopback, localPagesOnly } from "../src/workbench/api.mjs";
+import { addMedia } from "../src/workbench/media.mjs";
 
 const fromAstro = createRequire(createRequire(import.meta.url).resolve("astro/package.json"));
 const yaml = fromAstro("js-yaml");
@@ -316,5 +317,47 @@ test.describe("endpoint: writes only where it may (R7)", () => {
     expect((await call(root, "new", { collection: "work", id: "Bad Id", changes: {} })).status).toBe(400);
     expect((await call(root, "new", { collection: "../../x", id: "a", changes: {} })).status).toBe(403);
     expect((await call(root, "new", { collection: "topics", id: "a", changes: {} })).status).toBe(422);
+  });
+});
+
+test.describe("endpoint: adding an image writes nothing until every check passes", () => {
+  // A valid 1×1 PNG.
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+  const complete = { id: "test-photo", kind: "photo", creator: "Dom Caracappa", ownWork: true, aiGenerated: false };
+  /** A project with no src/assets/media/ yet, as in a fresh clone before the first image. */
+  const withoutMediaFolder = () => {
+    const root = project();
+    rmSync(join(root, "src/assets/media"), { recursive: true, force: true });
+    return root;
+  };
+
+  test("addMedia only checks and returns what to write: it touches nothing on disk", () => {
+    const root = withoutMediaFolder();
+    const before = snapshot(root);
+    const result = addMedia(root, complete, "photo.png", png, 8 * 1024 * 1024);
+    expect(result.imageFile).toBe("src/assets/media/test-photo.png");
+    expect(existsSync(join(root, "src/assets/media"))).toBe(false);
+    expect(snapshot(root)).toEqual(before);
+  });
+
+  for (const [name, item] of [
+    ["an incomplete record", { ...complete, creator: "" }],
+    ["an id already in the media list", { ...complete, id: "civicgrid-system-diagram" }],
+  ] as [string, Record<string, unknown>][]) {
+    test(`refuses ${name}, and changes nothing`, async () => {
+      const root = withoutMediaFolder();
+      const before = snapshot(root);
+      expect((await call(root, "media", { item, fileName: "photo.png", data: png })).status).toBe(422);
+      expect(snapshot(root)).toEqual(before);
+    });
+  }
+
+  test("a complete record creates the folder, the image and its record", async () => {
+    const root = withoutMediaFolder();
+    const reply = await call(root, "media", { item: complete, fileName: "photo.png", data: png });
+    expect(reply.status).toBe(200);
+    expect(reply.data.file).toBe("src/assets/media/test-photo.png");
+    expect(existsSync(join(root, "src/assets/media/test-photo.png"))).toBe(true);
+    expect(readFileSync(join(root, "src/content/media.yaml"), "utf8")).toContain("id: test-photo");
   });
 });

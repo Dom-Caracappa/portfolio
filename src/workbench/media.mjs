@@ -4,7 +4,7 @@
 // otherwise, a text equivalent for a diagram, chart or screenshot, and a
 // confirmation that it isn't AI-generated. Returns what to write; the
 // endpoint writes it.
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { WriteError, yaml } from "./write.mjs";
 
@@ -73,6 +73,5 @@ export function addMedia(root, item, fileName, data, maxBytes) {
   const block = yaml.dump([record], { lineWidth: -1, quotingType: '"', forceQuotes: false });
   const yamlText = `${current.replace(/\s*$/, "\n")}\n# Added with the workbench.\n${block}`;
 
-  mkdirSync(join(root, "src/assets/media"), { recursive: true });
   return { imageFile: `src/assets/media/${id}.${ext}`, imageBytes: bytes, yamlText };
 }

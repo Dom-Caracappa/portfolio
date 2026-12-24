@@ -145,16 +145,39 @@ const show = (v: unknown) => (v === undefined || v === null || v === "" ? "—" 
     const $ = <T extends HTMLElement>(s: string) => form.querySelector<T>(s)!;
     const message = $<HTMLElement>("#wb-message");
     const say = (t: string, kind = "") => { message.textContent = t; message.dataset.kind = kind; };
+    const submit = $<HTMLButtonElement>("button[type=submit]");
+    /** The file as base64; null if the browser can't read it. */
+    const readFile = (file: File) =>
+      new Promise<string | null>((done) => {
+        const r = new FileReader();
+        r.onload = () => done(String(r.result).replace(/^data:[^,]*,/, ""));
+        r.onerror = () => done(null);
+        r.readAsDataURL(file);
+      });
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (submit.disabled) return;
       const file = $<HTMLInputElement>("#m-file").files?.[0];
       if (!file) return say("Choose an image file first.", "error");
       say("Adding…");
-      const data = await new Promise<string>((done) => {
-        const r = new FileReader();
-        r.onload = () => done(String(r.result).replace(/^data:[^,]*,/, ""));
-        r.readAsDataURL(file);
-      });
+      submit.disabled = true;
+      form.setAttribute("aria-busy", "true");
+      try {
+        await add(file);
+      } catch {
+        // No answer at all: the dev server stopped, or the connection dropped.
+        // The image may or may not have been added, so don't claim either.
+        say("The workbench didn't answer. Is `pnpm dev` still running? Reload this page and look under Items to see whether the image was added.", "error");
+      } finally {
+        submit.disabled = false;
+        form.removeAttribute("aria-busy");
+      }
+    });
+
+    // Called only from the submit handler, after this line has run.
+    const add = async (file: File) => {
+      const data = await readFile(file);
+      if (data === null) return say("The file couldn't be read. Choose it again.", "error");
       const own = (form.querySelector("input[name=m-own]:checked") as HTMLInputElement | null)?.value;
       const item = {
         id: $<HTMLInputElement>("#m-id").value.trim(),
@@ -176,6 +199,6 @@ const show = (v: unknown) => (v === undefined || v === null || v === "" ? "—" 
       if (!res.ok) return say(json.error ?? "The workbench refused.", "error");
       say(`Added ${json.file}. Reloading…`, "ok");
       setTimeout(() => location.reload(), 600);
-    });
+    };
   }
 </script>

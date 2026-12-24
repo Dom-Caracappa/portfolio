@@ -84,7 +84,7 @@ const checkedReference = (collection: string) =>
         ctx.addIssue({ code: z.ZodIssueCode.custom, message: `"${id}" in media is a draft. Finish it, and set its draft to false, before using it` });
       }
     })
-    .pipe(reference(collection as any));
+    .pipe(reference(collection));
 
 const schemasWith = (image: () => any) => makeSchemas({ reference: checkedReference, image });
 
