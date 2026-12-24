@@ -122,6 +122,7 @@ Every report and reference says who verified each fact:
 - [0057: CI runs the content checker and the tests](decisions/0057-ci-runs-tests.md)
 - [0058: Screenshots in a pinned Playwright image](decisions/0058-pinned-playwright-image.md)
 - [0059: The workbench answers only this computer](decisions/0059-workbench-local-connections.md)
+- [0060: A type check on every pull request](decisions/0060-type-checking.md)
 
 ### Assignments
 - [Phase 0 reconnaissance brief](assignments/2026-12-18-phase-0-reconnaissance-brief.md)
