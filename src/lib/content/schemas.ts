@@ -345,6 +345,9 @@ export function makeSchemas({ reference, image }: SchemaHelpers) {
           transcript: text(),
         })
         .strict(),
+      // `as unknown as`: discriminatedUnion() needs a list TypeScript knows is
+      // non-empty. This one starts with a spread array (one schema per image
+      // kind), so TypeScript can't tell; without the cast it reports TS2345.
     ] as unknown as [z.ZodDiscriminatedUnionOption<"kind">, ...z.ZodDiscriminatedUnionOption<"kind">[]])
     .superRefine((data: Record<string, unknown>, ctx) => {
       if (data.ownWork === false) {

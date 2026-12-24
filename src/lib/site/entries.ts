@@ -53,6 +53,10 @@ export const collectionNames: Record<EntryCollection, { label: string; singular:
 const wrap = (collection: EntryCollection, e: CollectionEntry<EntryCollection>): Entry => ({
   collection,
   id: e.id,
+  // `as unknown as`: the four collections have different data types, and
+  // EntryData is the shared view pages use. It promises fields (title,
+  // summary) that a draft may lack, so code that handles drafts must check
+  // them (engineering assessment, finding F7).
   data: e.data as unknown as EntryData,
   body: e.body,
   raw: e,
