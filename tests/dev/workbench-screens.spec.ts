@@ -169,3 +169,51 @@ test("an empty Planned list is saved as empty, not removed (lab entries need the
   await expect(page.locator("#wb-message")).toContainText("Saved");
   expect(readFileSync(join(root, labFile), "utf8")).toMatch(/^planned: \[\]$/m);
 });
+
+// When the dev server doesn't answer (it stopped, or the connection dropped),
+// the forms say so and can be used again, instead of waiting forever.
+test("New entry says so when the workbench doesn't answer, and can be used again", async ({ page }) => {
+  const unanswered = "workbench-test-unanswered";
+  await page.goto("/_workbench/new/");
+  await page.route("**/_workbench/api/new", (route) => route.abort("connectionrefused"));
+  await page.getByLabel(/^Title/).fill("Workbench Test Unanswered");
+  const button = page.getByRole("button", { name: "Create the draft" });
+  await button.click();
+  await expect(page.locator("#wb-message")).toContainText("The workbench didn't answer");
+  await expect(button).toBeEnabled();
+  await expect(page.locator("#wb-new")).not.toHaveAttribute("aria-busy");
+  expect(existsSync(join(root, `src/content/work/${unanswered}.md`))).toBe(false);
+});
+
+test("Add an image says so when the workbench doesn't answer, and can be used again", async ({ page }) => {
+  await page.goto("/_workbench/media/");
+  await page.route("**/_workbench/api/media", (route) => route.abort("connectionrefused"));
+  await page.getByLabel(/^Image file/).setInputFiles({ name: "test.png", mimeType: "image/png", buffer: Buffer.from(PNG, "base64") });
+  await page.getByLabel(/^Id/).fill("workbench-test-unanswered");
+  const button = page.getByRole("button", { name: "Add the image" });
+  const listBefore = readFileSync(mediaList, "utf8");
+  await button.click();
+  await expect(page.locator("#wb-message")).toContainText("The workbench didn't answer");
+  await expect(button).toBeEnabled();
+  await expect(page.locator("#wb-media")).not.toHaveAttribute("aria-busy");
+  expect(readFileSync(mediaList, "utf8")).toBe(listBefore);
+});
+
+test("Add an image says so when the browser can't read the file", async ({ page }) => {
+  // Make every file read fail, as it does when a file is moved or its
+  // permissions change after it was chosen.
+  await page.addInitScript(() => {
+    FileReader.prototype.readAsDataURL = function () {
+      setTimeout(() => this.onerror?.(new ProgressEvent("error") as ProgressEvent<FileReader>), 0);
+    };
+  });
+  let asked = false;
+  await page.route("**/_workbench/api/media", (route) => { asked = true; return route.continue(); });
+  await page.goto("/_workbench/media/");
+  await page.getByLabel(/^Image file/).setInputFiles({ name: "test.png", mimeType: "image/png", buffer: Buffer.from(PNG, "base64") });
+  const button = page.getByRole("button", { name: "Add the image" });
+  await button.click();
+  await expect(page.locator("#wb-message")).toContainText("The file couldn't be read. Choose it again.");
+  await expect(button).toBeEnabled();
+  expect(asked).toBe(false);
+});
