@@ -18,7 +18,8 @@
     "test:docker": "scripts/playwright-docker.sh",
     "test:responsive": "playwright test tests/responsive.spec.ts",
     "test:a11y": "playwright test tests/a11y.spec.ts",
-    "test:workbench": "playwright test --config playwright.workbench.config.ts"
+    "test:workbench": "playwright test --config playwright.workbench.config.ts",
+    "typecheck": "astro check"
   },
   "dependencies": {
     "@astrojs/react": "^4.2.3",
@@ -30,10 +31,13 @@
     "three": "^0.175.0"
   },
   "devDependencies": {
+    "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.63.0",
+    "@types/node": "22.20.8",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.1",
-    "@types/three": "^0.175.0"
+    "@types/three": "^0.175.0",
+    "typescript": "5.8.3"
   }
 }

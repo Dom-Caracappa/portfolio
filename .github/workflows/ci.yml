@@ -76,6 +76,11 @@ jobs:
       - name: Check content
         run: pnpm content:check
 
+      # astro check: TypeScript over .ts, .tsx, .mjs and .astro files
+      # (decision 0060). Only errors fail it, as is astro check's default.
+      - name: Type check
+        run: pnpm typecheck
+
       # Builds again and serves dist/ itself (playwright.config.ts). With CI
       # set, a stray test.only fails the run. The browsers come with the image.
       - name: Site tests (built site)

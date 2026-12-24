@@ -190,31 +190,44 @@ test("an empty Planned list is saved as empty, not removed (lab entries need the
   expect(readFileSync(join(root, labFile), "utf8")).toMatch(/^planned: \[\]$/m);
 });
 
+/**
+ * Fill in a form and submit it until `message` shows `expected`.
+ *
+ * Vite reloads open pages when content files change. The tests above write and
+ * remove entries and images, so that reload can arrive just after the page
+ * opens and clear what was typed or chosen (the form then says "Choose an
+ * image file first."). Filling in again after such a reload is what a person
+ * would do; the assertions that follow still check the real behaviour.
+ */
+async function submitUntil(page: Page, fill: () => Promise<void>, button: string, expected: string) {
+  await expect(async () => {
+    await fill();
+    await page.getByRole("button", { name: button }).click();
+    await expect(page.locator("#wb-message")).toContainText(expected, { timeout: 2000 });
+  }).toPass({ timeout: 20000 });
+}
+
 // When the dev server doesn't answer (it stopped, or the connection dropped),
 // the forms say so and can be used again, instead of waiting forever.
 test("New entry says so when the workbench doesn't answer, and can be used again", async ({ page }) => {
   const unanswered = "workbench-test-unanswered";
   await page.goto("/_workbench/new/");
   await page.route("**/_workbench/api/new", (route) => route.abort("connectionrefused"));
-  await page.getByLabel(/^Title/).fill("Workbench Test Unanswered");
-  const button = page.getByRole("button", { name: "Create the draft" });
-  await button.click();
-  await expect(page.locator("#wb-message")).toContainText("The workbench didn't answer");
-  await expect(button).toBeEnabled();
+  await submitUntil(page, () => page.getByLabel(/^Title/).fill("Workbench Test Unanswered"), "Create the draft", "The workbench didn't answer");
+  await expect(page.getByRole("button", { name: "Create the draft" })).toBeEnabled();
   await expect(page.locator("#wb-new")).not.toHaveAttribute("aria-busy");
   expect(existsSync(join(root, `src/content/work/${unanswered}.md`))).toBe(false);
 });
 
 test("Add an image says so when the workbench doesn't answer, and can be used again", async ({ page }) => {
+  const listBefore = readFileSync(mediaList, "utf8");
   await page.goto("/_workbench/media/");
   await page.route("**/_workbench/api/media", (route) => route.abort("connectionrefused"));
-  await page.getByLabel(/^Image file/).setInputFiles({ name: "test.png", mimeType: "image/png", buffer: Buffer.from(PNG, "base64") });
-  await page.getByLabel(/^Id/).fill("workbench-test-unanswered");
-  const button = page.getByRole("button", { name: "Add the image" });
-  const listBefore = readFileSync(mediaList, "utf8");
-  await button.click();
-  await expect(page.locator("#wb-message")).toContainText("The workbench didn't answer");
-  await expect(button).toBeEnabled();
+  await submitUntil(page, async () => {
+    await page.getByLabel(/^Image file/).setInputFiles({ name: "test.png", mimeType: "image/png", buffer: Buffer.from(PNG, "base64") });
+    await page.getByLabel(/^Id/).fill("workbench-test-unanswered");
+  }, "Add the image", "The workbench didn't answer");
+  await expect(page.getByRole("button", { name: "Add the image" })).toBeEnabled();
   await expect(page.locator("#wb-media")).not.toHaveAttribute("aria-busy");
   expect(readFileSync(mediaList, "utf8")).toBe(listBefore);
 });
@@ -230,10 +243,8 @@ test("Add an image says so when the browser can't read the file", async ({ page 
   let asked = false;
   await page.route("**/_workbench/api/media", (route) => { asked = true; return route.continue(); });
   await page.goto("/_workbench/media/");
-  await page.getByLabel(/^Image file/).setInputFiles({ name: "test.png", mimeType: "image/png", buffer: Buffer.from(PNG, "base64") });
-  const button = page.getByRole("button", { name: "Add the image" });
-  await button.click();
-  await expect(page.locator("#wb-message")).toContainText("The file couldn't be read. Choose it again.");
-  await expect(button).toBeEnabled();
+  await submitUntil(page, () => page.getByLabel(/^Image file/).setInputFiles({ name: "test.png", mimeType: "image/png", buffer: Buffer.from(PNG, "base64") }),
+    "Add the image", "The file couldn't be read. Choose it again.");
+  await expect(page.getByRole("button", { name: "Add the image" })).toBeEnabled();
   expect(asked).toBe(false);
 });

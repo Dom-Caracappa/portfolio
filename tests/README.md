@@ -51,4 +51,4 @@ When `@playwright/test` is updated, update the image in `ci.yml` to the same ver
 
 Every test passes in the pinned image: 498 in the main suite and 17 in the workbench suite (2026-12-24). Outside the image, the 88 screenshot tests are skipped.
 
-Both suites run in CI on every pull request into `main`, in the "Install and build" check (`.github/workflows/ci.yml`, decision 0057), after the build and `pnpm content:check`. If a test fails there, the run keeps the Playwright report for 7 days under the run's Artifacts.
+Both suites run in CI on every pull request into `main`, in the "Install and build" check (`.github/workflows/ci.yml`, decision 0057), after the build, `pnpm content:check` and `pnpm typecheck`. If a test fails there, the run keeps the Playwright report for 7 days under the run's Artifacts.

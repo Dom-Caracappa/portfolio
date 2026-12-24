@@ -158,6 +158,7 @@ Three checks, from quickest to final:
 |---|---|---|
 | The workbench | Edit screen, or Problems | One entry's problems and readiness, as you work |
 | `pnpm content:check` | In a terminal | Every problem in every entry, with file and line |
+| `pnpm typecheck` | In a terminal | TypeScript's errors in the code, `.astro` files included (decision 0060) |
 | `pnpm build` | In a terminal | The final word: Netlify runs the same build. It must end with `Complete!` |
 
 **Errors** stop the build; fix each one (the message says how). **To do** items are unfinished work in a draft: allowed while it's a draft, errors once you untick Draft. "Ready to publish" means a draft passes everything: untick Draft and save.
@@ -219,14 +220,14 @@ Pages read content through `src/lib/site/entries.ts`, which leaves drafts out in
 - **A new topic:** add it to `src/content/topics.yaml` (id, label, optionally destination). Never remove or rename one that entries use.
 - **Colours, type and spacing:** the design tokens in `src/styles/tokens.css`. The design-system gallery at `/design-system/` shows every component; change it there first and look. Concept E is the design authority.
 - **A field's rules:** `src/lib/content/schemas.ts`. Then run `pnpm content:check`, the build, and the tests (`pnpm test`); add a parity case in `tests/parity.spec.ts` for a new rule; and add the field to `src/workbench/fields.mjs` so the form offers it.
-- **Before merging any change:** `pnpm build` and `pnpm test`. The tests check every page for sideways scrolling at eight widths and for accessibility (axe) at the narrowest and widest, compare screenshots, check every internal link and image, and check that no draft is built. Outside the pinned Playwright image `pnpm test` skips the screenshot comparisons; run `pnpm test:visual` (needs Docker) or rely on CI, which runs in that image. A screenshot difference you intended is accepted with `pnpm test:visual:update` (decision 0058).
+- **Before merging any change:** `pnpm build`, `pnpm typecheck` and `pnpm test`. The tests check every page for sideways scrolling at eight widths and for accessibility (axe) at the narrowest and widest, compare screenshots, check every internal link and image, and check that no draft is built. Outside the pinned Playwright image `pnpm test` skips the screenshot comparisons; run `pnpm test:visual` (needs Docker) or rely on CI, which runs in that image. A screenshot difference you intended is accepted with `pnpm test:visual:update` (decision 0058).
 - **The workbench:** `pnpm test:workbench` runs its own tests in a dev server.
 
 ## 10. Build and deploy
 
 - **Build:** `pnpm build` writes the site to `dist/`. `pnpm preview` serves `dist/` at `http://localhost:4321/` to look at it.
 - **Deploy:** Netlify (site tech-writing-portfolio) builds and publishes `main` on every merge, with `pnpm build` and `dist/` (`netlify.toml`). There is nothing to run by hand.
-- **Checks on GitHub:** each pull request into `main` runs "Install and build" (`.github/workflows/ci.yml`): a frozen install, `pnpm build`, `pnpm content:check`, `pnpm test` (the built site) and `pnpm test:workbench` (the dev server). The job runs inside Playwright's pinned Docker image (decision 0058). If a test fails, the run keeps the Playwright report for 7 days under the run's Artifacts. The check only blocks a merge if `main` is protected on GitHub (Settings → Branches → require "Install and build"); otherwise it warns. Decision 0057.
+- **Checks on GitHub:** each pull request into `main` runs "Install and build" (`.github/workflows/ci.yml`): a frozen install, `pnpm build`, `pnpm content:check`, `pnpm typecheck`, `pnpm test` (the built site) and `pnpm test:workbench` (the dev server). The job runs inside Playwright's pinned Docker image (decision 0058). If a test fails, the run keeps the Playwright report for 7 days under the run's Artifacts. The check only blocks a merge if `main` is protected on GitHub (Settings → Branches → require "Install and build"); otherwise it warns. Decision 0057.
 - **Maintenance mode:** while the `MAINTENANCE MODE` block is in `netlify.toml`, every address shows the "Under construction" page. How to turn it off: [`maintenance/README.md`](../../maintenance/README.md).
 - **Old addresses:** `/projects/` and `/projects/docs-as-code-starter/` send visitors to `/work/` (the `redirects` in `astro.config.mjs`). `/civicgrid/` and `/projects/thermal-battery-docs/` are still pages.
 
