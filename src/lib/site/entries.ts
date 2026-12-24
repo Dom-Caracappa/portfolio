@@ -55,8 +55,9 @@ const wrap = (collection: EntryCollection, e: CollectionEntry<EntryCollection>):
   id: e.id,
   // `as unknown as`: the four collections have different data types, and
   // EntryData is the shared view pages use. It promises fields (title,
-  // summary) that a draft may lack, so code that handles drafts must check
-  // them (engineering assessment, finding F7).
+  // summary) that only a published entry is sure to have: entries() returns
+  // published entries only, and entry() callers that may get a draft (the
+  // workbench preview) must not assume them.
   data: e.data as unknown as EntryData,
   body: e.body,
   raw: e,
@@ -69,10 +70,11 @@ export const isPublished = (data: { draft?: unknown }) => data.draft !== true;
 
 /**
  * Published entries of a collection, newest first; practice by its `order`.
- * `includeDrafts` is for the workbench preview only.
+ * Never drafts: the sort relies on every entry having a title, which the
+ * content rules guarantee only once an entry is published.
  */
-export async function entries(collection: EntryCollection, { includeDrafts = false } = {}): Promise<Entry[]> {
-  const all = await getCollection(collection, (e) => includeDrafts || isPublished(e.data as { draft?: unknown }));
+export async function entries(collection: EntryCollection): Promise<Entry[]> {
+  const all = await getCollection(collection, (e) => isPublished(e.data as { draft?: unknown }));
   const list = all.map((e) => wrap(collection, e));
   if (collection === "practice") return list.sort((a, b) => Number(a.data.order ?? 999) - Number(b.data.order ?? 999));
   return list.sort(newestFirst);
