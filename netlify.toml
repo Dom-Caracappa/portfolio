@@ -2,6 +2,18 @@
 command = "pnpm build"
 publish = "dist"
 
+# Security headers for every address (decision 0062). Not part of maintenance
+# mode: keep this block when the maintenance block is removed. The content
+# security policy itself is a <meta> tag in src/layouts/BaseLayout.astro.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    X-Frame-Options = "SAMEORIGIN"
+    Content-Security-Policy = "frame-ancestors 'self'"
+
 # ── MAINTENANCE MODE: START ─────────────────────────────────────────────────
 # Temporary. Every address on the site shows public/maintenance.html, and the
 # address bar keeps the address the visitor asked for (status 200 = rewrite).

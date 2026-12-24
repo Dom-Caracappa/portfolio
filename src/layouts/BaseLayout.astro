@@ -12,6 +12,7 @@ import ColourKey from "../components/ds/ColourKey.astro";
 import Footer from "../components/ds/Footer.astro";
 import Masthead from "../components/ds/Masthead.astro";
 import type { Destination } from "../components/ds/palette";
+import { CONTENT_SECURITY_POLICY } from "../lib/site/security";
 
 interface Props {
   /** Page name. Omit on the homepage to use the site name alone. */
@@ -62,6 +63,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    {/* Production only: the dev server and the workbench add their own scripts. Decision 0062. */}
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />}
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{pageTitle}</title>
