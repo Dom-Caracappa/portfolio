@@ -21,12 +21,24 @@ The page also has `<meta name="robots" content="noindex, nofollow">`, and it nam
 
 ## Turning it off: restoring the normal site
 
-1. In `netlify.toml`, delete everything from the line `# ── MAINTENANCE MODE: START` to the line `# ── MAINTENANCE MODE: END`, both included. Leave the `[build]` section as it is. The file should then read:
+1. In `netlify.toml`, delete everything from the line `# ── MAINTENANCE MODE: START` to the line `# ── MAINTENANCE MODE: END`, both included. Leave the `[build]` section and the security headers block above the markers as they are (decision 0062). The file should then read:
 
    ```toml
    [build]
    command = "pnpm build"
    publish = "dist"
+
+   # Security headers for every address (decision 0062). Not part of maintenance
+   # mode: keep this block when the maintenance block is removed. The content
+   # security policy itself is a <meta> tag in src/layouts/BaseLayout.astro.
+   [[headers]]
+     for = "/*"
+     [headers.values]
+       X-Content-Type-Options = "nosniff"
+       Referrer-Policy = "strict-origin-when-cross-origin"
+       Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+       X-Frame-Options = "SAMEORIGIN"
+       Content-Security-Policy = "frame-ancestors 'self'"
    ```
 
 2. Commit it on a branch, open a pull request, and check its Netlify deploy preview: the homepage, `/work/` and an entry page should show the real site. Merge it; Netlify publishes `main`.

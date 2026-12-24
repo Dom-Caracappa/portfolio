@@ -17,6 +17,8 @@ Names and identifiers only. Never record secret values here.
 | Install scripts | esbuild and sharp denied (`pnpm-workspace.yaml`) |
 | Deploy previews | On; they report to GitHub pull requests |
 | Contact form | Formspree, not Netlify Forms; integration requires owner verification |
+| Security headers | `nosniff`, referrer policy, permissions policy and same-site framing for every address (`netlify.toml`); a content security policy on the Astro pages (decision 0062) |
+| Analytics | Cloudflare Web Analytics, added by Cloudflare (on, per Dom, 2026-12-24) |
 | Last verified production deploy | Commit `4f2fae4` (merge of PR #1), published 2026-12-19. Deploy ID to be supplied by Dom |
 | Baseline tag | `baseline/pre-phase2` |
 
