@@ -13,7 +13,7 @@ Names and identifiers only. Never record secret values here.
 | Build image | `noble-new-builds` |
 | Node.js | 22.23.4, pinned by `.nvmrc` after PR #1 |
 | pnpm | 10.30.3, pinned by `packageManager` after PR #1 |
-| Framework | Astro 5.6.1, static output |
+| Framework | Astro 5.18.2, static output (decision 0061) |
 | Install scripts | esbuild and sharp denied (`pnpm-workspace.yaml`) |
 | Deploy previews | On; they report to GitHub pull requests |
 | Contact form | Formspree, not Netlify Forms; integration requires owner verification |

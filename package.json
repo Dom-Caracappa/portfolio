@@ -22,12 +22,12 @@
     "typecheck": "astro check"
   },
   "dependencies": {
-    "@astrojs/react": "^4.2.3",
+    "@astrojs/react": "^4.4.2",
     "@formspree/react": "^3.0.0",
-    "@react-three/fiber": "^9.1.1",
-    "astro": "^5.6.1",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
+    "@react-three/fiber": "^9.8.2",
+    "astro": "^5.18.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "three": "^0.175.0"
   },
   "devDependencies": {
@@ -35,8 +35,8 @@
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.63.0",
     "@types/node": "22.20.8",
-    "@types/react": "^19.1.0",
-    "@types/react-dom": "^19.1.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@types/three": "^0.175.0",
     "typescript": "5.8.3"
   }
