@@ -3,7 +3,10 @@
 // workbench integration.
 //
 // Safety (H6):
-// - The dev server listens on localhost, its default.
+// - The dev server listens on localhost, its default. Whatever it listens
+//   on, the endpoint and the workbench's pages answer only connections from
+//   this computer: the connection's own address must be a loopback address
+//   (decision 0059). Headers can be forged by any program; the address can't.
 // - Every request must come from the dev server's own page: its Origin must
 //   be a localhost address on this server's port, and it must send JSON,
 //   which a form on another website can't send without the browser asking.
@@ -40,6 +43,34 @@ const MAX_MEDIA_FILE = 8 * 1024 * 1024;
 const MAX_MEDIA_BODY = Math.ceil(MAX_MEDIA_FILE * 1.4) + 64 * 1024;
 
 export const hashOf = (text) => createHash("sha256").update(text).digest("hex");
+
+/**
+ * True if a connection's address is this computer: 127.0.0.0/8, ::1, or an
+ * IPv4 loopback address on an IPv6 socket (::ffff:127.x.x.x). Anything else,
+ * a missing address included, is false (decision 0059).
+ * @param {string | undefined} address the socket's remoteAddress
+ */
+export function isLoopback(address) {
+  if (typeof address !== "string") return false;
+  if (address === "::1") return true;
+  const v4 = address.startsWith("::ffff:") ? address.slice(7) : address;
+  return /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v4);
+}
+
+/**
+ * Connect middleware for the workbench's pages: refuses /_workbench… to any
+ * connection that isn't from this computer, so a phone or another computer
+ * on the network never sees the token, the drafts or the Changes screen
+ * when the dev server runs with --host (decision 0059).
+ */
+export function localPagesOnly(req, res, next) {
+  const path = (req.url ?? "/").split("?")[0];
+  if (!/^\/_workbench(\/|$)/.test(path) || isLoopback(req.socket?.remoteAddress)) return next();
+  res.statusCode = 403;
+  res.setHeader("Content-Type", "text/plain; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.end("The workbench opens only on the computer running the dev server.");
+}
 
 /** A refusal: the status and a message in plain words. */
 class Refusal extends Error {
@@ -123,6 +154,7 @@ function readJson(req, limit = MAX_BODY) {
  * @param {string} token
  */
 export function checkRequest(req, token) {
+  if (!isLoopback(req.socket?.remoteAddress)) throw new Refusal(403, "The workbench only answers requests from this computer.");
   if (req.method !== "POST") throw new Refusal(405, "Only POST is accepted.");
   const host = req.headers.host ?? "";
   const hostname = host.replace(/:\d+$/, "");

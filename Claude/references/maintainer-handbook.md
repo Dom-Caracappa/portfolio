@@ -41,7 +41,7 @@ The site is at `http://localhost:4321/` and the workbench at `http://localhost:4
 
 ## 2. The workbench
 
-The workbench is a set of pages that exist only while `pnpm dev` runs on your computer. The built site and Netlify never have them (a test checks this).
+The workbench is a set of pages that exist only while `pnpm dev` runs on your computer. The built site and Netlify never have them (a test checks this). They answer only the computer running `pnpm dev`: with `pnpm dev --host`, a phone on your network can preview the site's pages, but gets a refusal for the workbench (decision 0059).
 
 | Screen | What it does |
 |---|---|

@@ -34,9 +34,11 @@ export default function workbench() {
       // Only `astro dev` runs this hook; a build never starts a dev server.
       // The endpoint is imported here, not at the top, so a build never loads it.
       "astro:server:setup": async ({ server }) => {
-        const { createApi } = await import("./api.mjs");
+        const { createApi, localPagesOnly } = await import("./api.mjs");
         const token = randomUUID();
         globalThis.__workbenchToken = token;
+        // Pages and endpoint answer only this computer, even with --host (decision 0059).
+        server.middlewares.use(localPagesOnly);
         server.middlewares.use(createApi({ root, token }));
       },
     },

@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { Readable } from "node:stream";
 import { editEntry, newEntry, readEntry } from "../src/workbench/write.mjs";
-import { createApi, hashOf } from "../src/workbench/api.mjs";
+import { createApi, hashOf, isLoopback, localPagesOnly } from "../src/workbench/api.mjs";
 
 const fromAstro = createRequire(createRequire(import.meta.url).resolve("astro/package.json"));
 const yaml = fromAstro("js-yaml");
@@ -142,10 +142,12 @@ const TOKEN = "test-token";
 type Reply = { status: number; data: { error?: string; [key: string]: unknown } };
 
 /** Calls the endpoint as the dev server would. */
-async function call(root: string, action: string, body: unknown, headers: Record<string, string | undefined> = {}, method = "POST"): Promise<Reply> {
+async function call(root: string, action: string, body: unknown, headers: Record<string, string | undefined> = {}, method = "POST", remoteAddress: string | null = "127.0.0.1"): Promise<Reply> {
   const api = createApi({ root, token: TOKEN });
   const req = Object.assign(Readable.from([Buffer.from(JSON.stringify(body))]), {
     method,
+    // null stands for a connection with no address (a default parameter would replace undefined).
+    socket: { remoteAddress: remoteAddress ?? undefined },
     url: `/_workbench/api/${action}`,
     headers: { host: "localhost:4321", origin: "http://localhost:4321", "content-type": "application/json", "x-workbench-token": TOKEN, ...headers },
   });
@@ -187,6 +189,54 @@ test.describe("endpoint: only the workbench's own page (H6)", () => {
       expect(snapshot(root)).toEqual(before);
     });
   }
+
+  // Decision 0059: the connection's own address decides, not the headers.
+  const addresses: [string, string | null, Record<string, string | undefined>, number][] = [
+    ["a network address, with honest headers", "192.168.1.5", { host: "192.168.1.5:4321", origin: "http://192.168.1.5:4321" }, 403],
+    ["a network address with forged Host, Origin and the right token", "192.168.1.5", {}, 403],
+    ["an IPv6 network address with forged headers", "fe80::1", {}, 403],
+    ["a mapped network address with forged headers", "::ffff:192.168.1.5", {}, 403],
+    ["a connection with no address", null, {}, 403],
+  ];
+  for (const [name, address, headers, status] of addresses) {
+    test(`refuses ${name}`, async () => {
+      const root = project();
+      const before = snapshot(root);
+      const reply = await call(root, "save", { file, hash: "", changes: { title: "Changed" } }, headers, "POST", address);
+      expect(reply.status).toBe(status);
+      expect(reply.data.error).toContain("from this computer");
+      expect(snapshot(root)).toEqual(before);
+    });
+  }
+  for (const address of ["127.0.0.1", "127.0.0.2", "::1", "::ffff:127.0.0.1"]) {
+    test(`accepts this computer as ${address}`, async () => {
+      expect((await call(project(), "load", { file }, {}, "POST", address)).status).toBe(200);
+    });
+  }
+
+  test("isLoopback accepts only loopback addresses", () => {
+    for (const a of ["127.0.0.1", "127.255.0.9", "::1", "::ffff:127.0.0.1"]) expect(isLoopback(a), a).toBe(true);
+    for (const a of ["192.168.1.5", "10.0.0.1", "0.0.0.0", "::", "fe80::1", "::ffff:10.0.0.1", "127.0.0.1.example", "", undefined]) expect(isLoopback(a), String(a)).toBe(false);
+  });
+
+  test("the workbench's pages answer only this computer", () => {
+    const visit = (url: string, remoteAddress: string | undefined) => {
+      const res = { statusCode: 200, body: "", setHeader() {}, end(text: string) { res.body = text; } };
+      let passed = false;
+      localPagesOnly({ url, socket: { remoteAddress } }, res, () => (passed = true));
+      return { passed, status: res.statusCode, body: res.body };
+    };
+    expect(visit("/_workbench/edit/?file=x", "127.0.0.1").passed).toBe(true);
+    expect(visit("/_workbench", "::1").passed).toBe(true);
+    const refused = visit("/_workbench/edit/?file=x", "192.168.1.5");
+    expect(refused.passed).toBe(false);
+    expect(refused.status).toBe(403);
+    expect(refused.body).toContain("only on the computer running the dev server");
+    expect(visit("/_workbench", undefined).passed).toBe(false);
+    // The site's own pages stay available to a phone when the dev server runs with --host.
+    expect(visit("/work/", "192.168.1.5").passed).toBe(true);
+    expect(visit("/_workbenchy/", "192.168.1.5").passed).toBe(true);
+  });
 
   test("refuses GET", async () => {
     expect((await call(project(), "load", { file }, {}, "GET")).status).toBe(405);
