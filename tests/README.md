@@ -15,7 +15,7 @@ pnpm exec playwright install chromium
 | Command | What it checks |
 |---|---|
 | `pnpm test` | Everything below |
-| `pnpm test:visual` | Full-page screenshots of each page at 390, 760, 761, 880, 959, 960, 961 and 1440px, compared with the baselines in `__screenshots__/` |
+| `pnpm test:visual` | Full-page screenshots of each page at 390, 760, 761, 880, 959, 960, 961 and 1440px, compared with the baselines in `__screenshots__/`. Runs in the pinned Playwright image, so it needs Docker (see Baselines below) |
 | `pnpm test:responsive` | No page scrolls sideways at any of those widths |
 | `pnpm test:a11y` | axe-core scan for WCAG 2.2 A and AA rules at 390 and 1440px |
 | `pnpm exec playwright test tests/interaction.spec.ts` | Hover, press, reduced-motion, touch, keyboard-focus and forced-colours states of the design-system primitives on the gallery (decision D10) |
@@ -28,13 +28,20 @@ pnpm exec playwright install chromium
 | `pnpm exec playwright test tests/workbench-write.spec.ts` | The workbench's field writer and local endpoint (Phase 5 step P5-4a). Writer: every entry and template, saved unchanged, gives the same bytes; one changed field changes only its line; lists keep their style; values read back exactly; nested fields and fields with comments are refused; a new entry starts from its template as a draft. Endpoint, called as the dev server calls it, on a temporary copy: it refuses another origin, a missing or old token, a host other than localhost, GET and form posts; it refuses paths outside `src/content/`, `src/assets/` and `public/media/`, links leading out included; a save changes only its file and refuses a file changed since loading; a check writes nothing. No browser needed |
 | `pnpm exec playwright test tests/content-templates.spec.ts` | Content templates (Phase 4 step P4-5): each template in `Claude/templates/content/`, filled in, passes its schema and the Markdown checks; copied without editing, it fails; and every field shown commented out is a real field. No browser needed |
 | `pnpm exec playwright test tests/topic-chips.spec.ts` | Topic chips (Phase 4 step P4-4): on both gallery pages every topic chip has the label and colour `src/content/topics.yaml` gives it, and the gallery's Topics section lists every topic |
-| `pnpm test:visual:update` | Re-records the screenshot baselines. Use it only for an intended visual change, and review the new images before committing them |
+| `pnpm test:visual:update` | Re-records the screenshot baselines, in the pinned image (needs Docker). Use it only for an intended visual change, and review the new images before committing them |
+| `pnpm test:docker` | The whole main suite in the pinned image, exactly as CI runs it (needs Docker). Arguments go to `playwright test` |
 
 After a run, `pnpm exec playwright show-report` opens the HTML report, which shows screenshot differences side by side. Each accessibility test saves the full axe results as `test-results/<test>/axe-results.json`.
 
-## Baselines and platforms
+## Baselines and the pinned image
 
-Fonts render differently on each operating system, so baseline file names end in the platform (for example `home-1440-linux.png`). The committed baselines were recorded on Linux. On macOS the first `pnpm test:visual` run fails because no `-darwin` baselines exist yet; record them with `pnpm test:visual:update` from a known-good commit.
+Text renders slightly differently from one machine to another, enough to change where lines wrap. So the screenshot baselines are recorded and compared in one place only: Playwright's official Docker image for version 1.63.0 on Ubuntu 24.04, pinned by digest in `.github/workflows/ci.yml` (decision 0058).
+
+- **CI** runs its whole job in that image.
+- **Locally,** `pnpm test:visual`, `pnpm test:visual:update` and `pnpm test:docker` run in the same image through `scripts/playwright-docker.sh`. They need Docker (Docker Desktop on a Mac).
+- **Anywhere else,** for example `pnpm test` on your own machine, `tests/visual.spec.ts` is skipped and says why. Every other test runs as usual.
+
+When `@playwright/test` is updated, update the image in `ci.yml` to the same version, and re-record the baselines with `pnpm test:visual:update` in the same pull request. CI checks that the two versions match.
 
 ## Content checks in the build
 
@@ -42,6 +49,6 @@ Fonts render differently on each operating system, so baseline file names end in
 
 ## Current state
 
-Every test passes: 498 in the main suite and 17 in the workbench suite (2026-12-24).
+Every test passes in the pinned image: 498 in the main suite and 17 in the workbench suite (2026-12-24). Outside the image, the 88 screenshot tests are skipped.
 
 Both suites run in CI on every pull request into `main`, in the "Install and build" check (`.github/workflows/ci.yml`, decision 0057), after the build and `pnpm content:check`. If a test fails there, the run keeps the Playwright report for 7 days under the run's Artifacts.
