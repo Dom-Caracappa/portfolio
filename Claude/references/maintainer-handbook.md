@@ -23,13 +23,48 @@ This handbook explains how to run, write for, check, publish and safely change d
 
 ## 1. Running the site on your computer
 
-You need Node.js 22 (the version in `.nvmrc`) and pnpm 10. Once, after cloning:
+### Setting up a computer
 
-```bash
-pnpm install --frozen-lockfile
-```
+Once per computer, for example a new one. Nothing in the project is tied to a particular machine: there are no secrets or credentials to copy, Netlify publishes from GitHub, and CI runs on GitHub.
 
-Then, each time:
+1. **GitHub access**, so you can push branches: an SSH key or Git credentials for your GitHub account on this computer.
+2. **The project:**
+
+   ```bash
+   git clone https://github.com/Dom-Caracappa/portfolio.git
+   ```
+
+   Run the remaining steps in the `portfolio` folder.
+3. **Node.js 22.23.4**, the version in `.nvmrc`. A version manager reads that file. With [nvm](https://github.com/nvm-sh/nvm):
+
+   ```bash
+   nvm install
+   ```
+
+4. **pnpm 10.30.3**, the version `package.json` pins. Node's Corepack provides it:
+
+   ```bash
+   corepack enable
+   ```
+
+5. **The packages:**
+
+   ```bash
+   pnpm install --frozen-lockfile
+   ```
+
+   This installs exactly the versions in `pnpm-lock.yaml`. `node_modules` is never copied between computers.
+6. **The test browser** (for `pnpm test`), once:
+
+   ```bash
+   pnpm exec playwright install chromium
+   ```
+
+7. **Docker Desktop** (only for the screenshot tests). `pnpm test:visual` runs them in the same pinned Playwright image as CI (decision 0058). The first run downloads the image, about 3.5 GB. Without Docker, `pnpm test` runs everything else and skips the screenshot comparisons, saying why.
+
+### Running the site
+
+Each time:
 
 ```bash
 pnpm dev
