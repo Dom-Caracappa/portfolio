@@ -4,8 +4,9 @@
  * Everything here is scoped to .ds, so pages without that class are untouched.
  * Put class="ds" on the element that wraps a design-system page or sample.
  *
- * These rules sit on top of Tailwind's preflight reset, which global.css still
- * loads site-wide: preflight removes heading sizes, margins and link
+ * These rules sit on top of the site-wide reset in reset.css (Tailwind's
+ * preflight, kept as plain CSS when Tailwind was removed in R3). The reset
+ * removes heading sizes, margins and link
  * underlines, so the rules below set them again where the design needs them.
  */
 

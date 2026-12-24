@@ -14,7 +14,7 @@ import { checkAll } from "../src/lib/content/check-all.mjs";
 test.describe.configure({ mode: "parallel", timeout: 180_000 });
 
 const root = process.cwd();
-const COPY = ["src", "public", "astro.config.mjs", "package.json", "tsconfig.json", "tailwind.config.mjs", "postcss.config.mjs"];
+const COPY = ["src", "public", "astro.config.mjs", "package.json", "tsconfig.json"];
 
 /** A copy of the project to change, with node_modules linked rather than copied. */
 function copyProject(): string {
