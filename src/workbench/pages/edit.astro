@@ -111,7 +111,7 @@ const token = (globalThis as { __workbenchToken?: string }).__workbenchToken ?? 
                   {label}{help}
                   <select id={inputId} name={name} aria-describedby={helpId}>
                     {!f.options.includes(current) && <option value={current} selected>{current ? `${current} (not a valid choice yet)` : "Choose…"}</option>}
-                    {f.options.map((o) => <option value={o} selected={o === current}>{o}</option>)}
+                    {f.options.map((o: string) => <option value={o} selected={o === current}>{o}</option>)}
                   </select>
                 </div>
               );

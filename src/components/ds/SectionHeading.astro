@@ -25,7 +25,7 @@ interface Props {
 
 const { title, id, number, destination, link, aside, on = "cream", level = 2, class: className } = Astro.props;
 const hasAside = aside || Astro.slots.has("aside");
-const H = `h${level}`;
+const H = level === 3 ? "h3" : "h2";
 ---
 
 <div class:list={["section-heading", on === "leaf" && "section-heading--leaf", className]}>

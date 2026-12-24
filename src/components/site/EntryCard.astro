@@ -17,7 +17,7 @@ interface Props {
   showCollection?: boolean;
 }
 const { entry, level = 2, showCollection = false } = Astro.props;
-const H = `h${level}`;
+const H = level === 3 ? "h3" : "h2";
 const href = hrefFor(entry);
 const external = isExternal(entry);
 const destination = collectionNames[entry.collection].destination;
