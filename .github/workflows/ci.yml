@@ -4,6 +4,12 @@
 # Astro production build, the content checker, the site tests on the built
 # site and the workbench tests on the dev server. It does not deploy, has no
 # access to Netlify or to any secret, and adds no dependencies.
+#
+# The job runs inside Playwright's official image, pinned by digest
+# (decision 0058), so screenshots render the same on every run and match the
+# baselines recorded in that image. scripts/playwright-docker.sh reads the
+# image from this file: change it here only, together with @playwright/test
+# in package.json and the screenshot baselines.
 name: CI
 
 on:
@@ -23,8 +29,14 @@ jobs:
     name: Install and build
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    container:
+      # Playwright v1.63.0 on Ubuntu 24.04 (noble), with its browsers.
+      image: mcr.microsoft.com/playwright@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+      options: --ipc=host
     env:
       ASTRO_TELEMETRY_DISABLED: "1"
+      # Tells tests/visual.spec.ts it runs in the pinned image.
+      PLAYWRIGHT_PINNED_IMAGE: "1"
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,19 +61,17 @@ jobs:
       - name: Install (frozen lockfile)
         run: pnpm install --frozen-lockfile
 
+      - name: Confirm Playwright matches the image
+        run: test "$(pnpm exec playwright --version)" = "Version 1.63.0"
+
       - name: Build
         run: pnpm build
 
       - name: Check content
         run: pnpm content:check
 
-      # Downloads Playwright's own Chromium for the pinned @playwright/test,
-      # with the system libraries it needs.
-      - name: Install the test browser
-        run: pnpm exec playwright install --with-deps chromium
-
       # Builds again and serves dist/ itself (playwright.config.ts). With CI
-      # set, a stray test.only fails the run.
+      # set, a stray test.only fails the run. The browsers come with the image.
       - name: Site tests (built site)
         run: pnpm test --reporter=line
 
