@@ -8,6 +8,7 @@ export const prerender = false;
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkAll } from "../../lib/content/check-all.mjs";
+import { ENTRY_COLLECTIONS } from "../../lib/content/collections.mjs";
 import WorkbenchLayout from "../WorkbenchLayout.astro";
 import { IMAGE_KINDS } from "../media.mjs";
 import { yaml } from "../write.mjs";
@@ -19,7 +20,7 @@ const items = ((existsSync(join(root, listFile)) ? yaml.load(readFileSync(join(r
 const problems = (await checkAll(root)).filter((p) => p.file === listFile);
 
 // Which entries name each media item.
-const entryFiles = ["practice", "work", "lab", "journal"].flatMap((c) =>
+const entryFiles = ENTRY_COLLECTIONS.flatMap((c) =>
   existsSync(join(root, "src/content", c)) ? readdirSync(join(root, "src/content", c)).filter((n) => n.endsWith(".md")).map((n) => `src/content/${c}/${n}`) : [],
 );
 const texts = Object.fromEntries(entryFiles.map((f) => [f, readFileSync(join(root, f), "utf8")]));

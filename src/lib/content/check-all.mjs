@@ -18,6 +18,7 @@ import { createRequire } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
 import { z } from "astro/zod";
 import { duplicateIds, yamlDraftIds, yamlItemIds } from "./ids.ts";
+import { ENTRY_COLLECTIONS } from "./collections.mjs";
 import { checkTree, PLACEHOLDER } from "./markdown-checks.mjs";
 import { isDraft, isSlug, isUnfinished, makeSchemas, SLUG_MAX } from "./schemas.ts";
 
@@ -25,8 +26,8 @@ const fromAstro = createRequire(createRequire(import.meta.url).resolve("astro/pa
 const yaml = fromAstro("js-yaml");
 const { createMarkdownProcessor } = await import(fromAstro.resolve("@astrojs/markdown-remark"));
 
-/** Collections that are folders of Markdown files. */
-export const MARKDOWN_COLLECTIONS = ["practice", "work", "lab", "journal"];
+/** Collections that are folders of Markdown files (collections.mjs). */
+export const MARKDOWN_COLLECTIONS = ENTRY_COLLECTIONS;
 /** Collections stored as one YAML list each. Kept in step with src/content.config.ts. */
 export const DATA_COLLECTIONS = { topics: "topics.yaml", media: "media.yaml" };
 

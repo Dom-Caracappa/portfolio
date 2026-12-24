@@ -7,8 +7,9 @@
 // is rendered, and it runs in `astro dev` only.
 import { getCollection, getEntry, type CollectionEntry } from "astro:content";
 import type { Destination } from "~/components/ds/palette";
+import { ENTRY_COLLECTIONS } from "~/lib/content/collections.mjs";
 
-export type EntryCollection = "practice" | "work" | "lab" | "journal";
+export type EntryCollection = (typeof ENTRY_COLLECTIONS)[number];
 
 /** An image used by an entry (content model §6.2). */
 export interface ImageUse {
@@ -109,7 +110,9 @@ export const topicIds = (e: Pick<Entry, "data">): string[] =>
 export async function related(e: Entry, limit = 3): Promise<Entry[]> {
   const mine = new Set(topicIds(e));
   if (mine.size === 0) return [];
-  const pool = (await Promise.all((["work", "lab", "journal", "practice"] as EntryCollection[]).map((c) => entries(c)))).flat();
+  // This order decides ties, so it stays as it is (collections.mjs).
+  const order: EntryCollection[] = ["work", "lab", "journal", "practice"];
+  const pool = (await Promise.all(order.map((c) => entries(c)))).flat();
   return pool
     .filter((other) => !(other.collection === e.collection && other.id === e.id))
     .map((other) => ({ other, shared: topicIds(other).filter((t) => mine.has(t)).length }))
@@ -121,7 +124,7 @@ export async function related(e: Entry, limit = 3): Promise<Entry[]> {
 
 /** Published entries, in any collection, with this topic. */
 export async function withTopic(topic: string): Promise<Entry[]> {
-  const pool = (await Promise.all((["practice", "work", "lab", "journal"] as EntryCollection[]).map((c) => entries(c)))).flat();
+  const pool = (await Promise.all(ENTRY_COLLECTIONS.map((c) => entries(c)))).flat();
   return pool.filter((e) => topicIds(e).includes(topic));
 }
 

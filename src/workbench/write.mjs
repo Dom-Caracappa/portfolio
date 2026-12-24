@@ -13,6 +13,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { isEntryCollection } from "../lib/content/collections.mjs";
 
 const fromAstro = createRequire(createRequire(import.meta.url).resolve("astro/package.json"));
 const yaml = fromAstro("js-yaml");
@@ -164,7 +165,7 @@ export function editEntry(text, changes, { body } = {}) {
  * @param {{ body?: string }} [options]
  */
 export function newEntry(root, collection, changes, options) {
-  if (!["work", "lab", "journal", "practice"].includes(collection)) throw new WriteError(`"${collection}" isn't a collection with entries.`);
+  if (!isEntryCollection(collection)) throw new WriteError(`"${collection}" isn't a collection with entries.`);
   const template = readFileSync(join(root, "Claude", "templates", "content", `${collection}.md`), "utf8");
   return editEntry(template, { ...changes, draft: true }, options);
 }
