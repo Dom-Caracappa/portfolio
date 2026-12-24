@@ -124,6 +124,7 @@ Every report and reference says who verified each fact:
 - [0059: The workbench answers only this computer](decisions/0059-workbench-local-connections.md)
 - [0060: A type check on every pull request](decisions/0060-type-checking.md)
 - [0061: Dependencies refreshed within Astro 5; the dev server's reloads kept](decisions/0061-dependency-refresh.md)
+- [0062: Security headers and a content security policy](decisions/0062-security-headers.md)
 
 ### Assignments
 - [Phase 0 reconnaissance brief](assignments/2026-12-18-phase-0-reconnaissance-brief.md)
