@@ -131,6 +131,8 @@ The **preview** is the real page template, in the real layout, drafts included, 
 
 If you edit the file in your editor while the form is open, the dev server reloads the page. With no unsaved changes in the form, that just shows your edit. With unsaved changes, the browser asks before leaving: stay, then decide which version to keep.
 
+The workbench's own writes do the same. About half a second after **Create the draft** or **Save**, the dev server reloads the page, because Astro reloads every open page when anything in `src/content/` changes. Let that reload finish before you type. If you start typing first, the browser asks whether to leave the page: choose to stay, and your typing is kept. Decision 0061.
+
 ## 5. Images and other media
 
 Every image used by an entry is recorded in `src/content/media.yaml`, with who made it, whether it's your own work (otherwise credit and licence), whether it's AI-generated (it must not be), and, for a diagram, chart or screenshot, a text equivalent. Alt text is written per use, in the entry, because the same image can mean different things in different places.
