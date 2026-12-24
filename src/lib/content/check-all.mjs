@@ -15,9 +15,10 @@
 // Node with type stripping (for schemas.ts), under Vite and in the tests.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { z } from "astro/zod";
 import { duplicateIds, yamlDraftIds, yamlItemIds } from "./ids.ts";
+import { ENTRY_COLLECTIONS } from "./collections.mjs";
 import { checkTree, PLACEHOLDER } from "./markdown-checks.mjs";
 import { isDraft, isSlug, isUnfinished, makeSchemas, SLUG_MAX } from "./schemas.ts";
 
@@ -25,8 +26,8 @@ const fromAstro = createRequire(createRequire(import.meta.url).resolve("astro/pa
 const yaml = fromAstro("js-yaml");
 const { createMarkdownProcessor } = await import(fromAstro.resolve("@astrojs/markdown-remark"));
 
-/** Collections that are folders of Markdown files. */
-export const MARKDOWN_COLLECTIONS = ["practice", "work", "lab", "journal"];
+/** Collections that are folders of Markdown files (collections.mjs). */
+export const MARKDOWN_COLLECTIONS = ENTRY_COLLECTIONS;
 /** Collections stored as one YAML list each. Kept in step with src/content.config.ts. */
 export const DATA_COLLECTIONS = { topics: "topics.yaml", media: "media.yaml" };
 
@@ -175,6 +176,122 @@ async function treeOf(processor, captured, body) {
 }
 
 /**
+ * Every problem in one Markdown entry: its file name, its front matter
+ * against the schemas, and its body against the Markdown checks.
+ * @param {string} file the entry's absolute path
+ * @param {string} collection the collection it belongs to
+ * @param {{ ids: ReturnType<typeof existingIds>, processor: any, captured: { tree: unknown }, add: (problem: object) => void }} context
+ */
+async function checkMarkdownEntry(file, collection, { ids, processor, captured, add }) {
+  const folder = dirname(file);
+  const entry = basename(file, ".md");
+  const source = readFileSync(file, "utf8");
+
+  if (!isSlug(entry)) {
+    add({
+      severity: "error",
+      file,
+      entry,
+      message: `The file name must be lower-case words joined by hyphens, up to ${SLUG_MAX} characters (for example civicgrid-500.md).`,
+    });
+  }
+
+  const { frontmatterText, body, bodyLine, hasFrontmatter } = splitFrontmatter(source);
+  let frontmatter = {};
+  if (!hasFrontmatter) {
+    add({ severity: "error", file, entry, line: 1, message: "The file has no front matter. Start it with a line of three hyphens (---), as the templates do." });
+  } else {
+    try {
+      frontmatter = yaml.load(frontmatterText) ?? {};
+    } catch (error) {
+      const line = typeof error.mark?.line === "number" ? error.mark.line + 2 : undefined;
+      add({ severity: "error", file, entry, line, message: `The front matter isn't valid YAML: ${error.reason ?? error.message}.` });
+      return;
+    }
+  }
+
+  // Every rule in full; in a draft, unfinished fields are warnings (H4).
+  const schema = schemasFor(ids, folder).strict[collection];
+  const result = schema.safeParse(frontmatter);
+  if (!result.success) {
+    for (const issue of result.error.issues) {
+      add({
+        severity: isDraft(frontmatter) && isUnfinished(issue, frontmatter) ? "warning" : "error",
+        file,
+        entry,
+        field: issue.path.join(".") || undefined,
+        line: fieldLine(frontmatterText, issue.path, 2),
+        message: issueMessage(issue, frontmatter),
+      });
+    }
+  }
+
+  const tree = await treeOf(processor, captured, body);
+  const { errors, warnings } = checkTree(tree, { collection, frontmatter });
+  for (const message of errors) {
+    const written = asWritten(message, body, bodyLine);
+    add({ severity: "error", file, entry, line: written.line ?? (body.trim() ? bodyLine : undefined), message: written.message });
+  }
+  for (const message of warnings) {
+    const written = asWritten(message, body, bodyLine);
+    add({ severity: "warning", file, entry, line: written.line ?? bodyLine, message: written.message });
+  }
+}
+
+/**
+ * Every problem in one YAML collection file: duplicate ids, the YAML itself,
+ * and each item against the schemas.
+ * @param {string} file the file's absolute path
+ * @param {string} collection the collection it holds
+ * @param {{ ids: ReturnType<typeof existingIds>, add: (problem: object) => void }} context
+ */
+function checkDataFile(file, collection, { ids, add }) {
+  const text = readFileSync(file, "utf8");
+
+  for (const id of duplicateIds(yamlItemIds(text))) {
+    add({
+      severity: "error",
+      file,
+      entry: id,
+      line: itemLine(text, id),
+      message: `"${id}" is used as the id of more than one item. Each id must be unique (V9).`,
+    });
+  }
+
+  let items;
+  try {
+    items = yaml.load(text) ?? [];
+  } catch (error) {
+    const line = typeof error.mark?.line === "number" ? error.mark.line + 1 : undefined;
+    add({ severity: "error", file, line, message: `The file isn't valid YAML: ${error.reason ?? error.message}.` });
+    return;
+  }
+  if (!Array.isArray(items)) {
+    add({ severity: "error", file, line: 1, message: "The file must be a list of items, each starting with \"- id:\"." });
+    return;
+  }
+
+  const schema = schemasFor(ids, dirname(file)).strict[collection];
+  for (const item of items) {
+    const id = typeof item?.id === "string" ? item.id : undefined;
+    const result = schema.safeParse(item);
+    if (result.success) continue;
+    const start = id ? itemLine(text, id) : undefined;
+    for (const issue of result.error.issues) {
+      const top = issue.path[0];
+      add({
+        severity: isDraft(item) && isUnfinished(issue, item) ? "warning" : "error",
+        file,
+        entry: id,
+        field: issue.path.join(".") || undefined,
+        line: start && typeof top === "string" ? fieldLineInItem(text, start, top) : start,
+        message: issueMessage(issue, item),
+      });
+    }
+  }
+}
+
+/**
  * Check every entry under `root`/src/content/.
  * @param {string} [root] the project root; the current folder by default
  * @returns {Promise<Problem[]>} every problem, errors and warnings, in file order
@@ -191,115 +308,19 @@ export async function checkAll(root = process.cwd()) {
     syntaxHighlight: false,
   });
 
-  // Markdown collections.
+  // Markdown collections, file by file in name order.
   for (const collection of MARKDOWN_COLLECTIONS) {
     const folder = join(contentDir, collection);
     if (!existsSync(folder)) continue;
     for (const name of readdirSync(folder).sort()) {
-      if (!name.endsWith(".md")) continue;
-      const file = join(folder, name);
-      const entry = name.slice(0, -3);
-      const source = readFileSync(file, "utf8");
-
-      if (!isSlug(entry)) {
-        add({
-          severity: "error",
-          file,
-          entry,
-          message: `The file name must be lower-case words joined by hyphens, up to ${SLUG_MAX} characters (for example civicgrid-500.md).`,
-        });
-      }
-
-      const { frontmatterText, body, bodyLine, hasFrontmatter } = splitFrontmatter(source);
-      let frontmatter = {};
-      if (!hasFrontmatter) {
-        add({ severity: "error", file, entry, line: 1, message: "The file has no front matter. Start it with a line of three hyphens (---), as the templates do." });
-      } else {
-        try {
-          frontmatter = yaml.load(frontmatterText) ?? {};
-        } catch (error) {
-          const line = typeof error.mark?.line === "number" ? error.mark.line + 2 : undefined;
-          add({ severity: "error", file, entry, line, message: `The front matter isn't valid YAML: ${error.reason ?? error.message}.` });
-          continue;
-        }
-      }
-
-      // Every rule in full; in a draft, unfinished fields are warnings (H4).
-      const schema = schemasFor(ids, folder).strict[collection];
-      const result = schema.safeParse(frontmatter);
-      if (!result.success) {
-        for (const issue of result.error.issues) {
-          add({
-            severity: isDraft(frontmatter) && isUnfinished(issue, frontmatter) ? "warning" : "error",
-            file,
-            entry,
-            field: issue.path.join(".") || undefined,
-            line: fieldLine(frontmatterText, issue.path, 2),
-            message: issueMessage(issue, frontmatter),
-          });
-        }
-      }
-
-      const tree = await treeOf(processor, captured, body);
-      const { errors, warnings } = checkTree(tree, { collection, frontmatter });
-      for (const message of errors) {
-        const written = asWritten(message, body, bodyLine);
-        add({ severity: "error", file, entry, line: written.line ?? (body.trim() ? bodyLine : undefined), message: written.message });
-      }
-      for (const message of warnings) {
-        const written = asWritten(message, body, bodyLine);
-        add({ severity: "warning", file, entry, line: written.line ?? bodyLine, message: written.message });
-      }
+      if (name.endsWith(".md")) await checkMarkdownEntry(join(folder, name), collection, { ids, processor, captured, add });
     }
   }
 
   // YAML collections.
   for (const [collection, fileName] of Object.entries(DATA_COLLECTIONS)) {
     const file = join(contentDir, fileName);
-    if (!existsSync(file)) continue;
-    const text = readFileSync(file, "utf8");
-
-    for (const id of duplicateIds(yamlItemIds(text))) {
-      add({
-        severity: "error",
-        file,
-        entry: id,
-        line: itemLine(text, id),
-        message: `"${id}" is used as the id of more than one item. Each id must be unique (V9).`,
-      });
-    }
-
-    let items;
-    try {
-      items = yaml.load(text) ?? [];
-    } catch (error) {
-      const line = typeof error.mark?.line === "number" ? error.mark.line + 1 : undefined;
-      add({ severity: "error", file, line, message: `The file isn't valid YAML: ${error.reason ?? error.message}.` });
-      continue;
-    }
-    if (!Array.isArray(items)) {
-      add({ severity: "error", file, line: 1, message: "The file must be a list of items, each starting with \"- id:\"." });
-      continue;
-    }
-
-    const schema = schemasFor(ids, dirname(file)).strict[collection];
-    for (const item of items) {
-      const id = typeof item?.id === "string" ? item.id : undefined;
-      const result = schema.safeParse(item);
-      if (result.success) continue;
-      const start = id ? itemLine(text, id) : undefined;
-      for (const issue of result.error.issues) {
-        const top = issue.path[0];
-        add({
-          severity: isDraft(item) && isUnfinished(issue, item) ? "warning" : "error",
-          file,
-          entry: id,
-          field: issue.path.join(".") || undefined,
-          line: start && typeof top === "string" ? fieldLineInItem(text, start, top) : start,
-          message: issueMessage(issue, item),
-        });
-      }
-    }
+    if (existsSync(file)) checkDataFile(file, collection, { ids, add });
   }
 
   return problems;

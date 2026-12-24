@@ -7,11 +7,12 @@ export const prerender = false;
 // published. Development only, and never indexed.
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import EntryDetail from "../../components/site/EntryDetail.astro";
-import { collectionNames, entry as getEntry, type EntryCollection } from "../../lib/site/entries";
+import { entryFile } from "../../lib/content/collections.mjs";
+import { collectionNames, entry as getEntry } from "../../lib/site/entries";
 
 const file = Astro.url.searchParams.get("file") ?? "";
-const match = /^src\/content\/(practice|work|lab|journal)\/([a-z0-9-]+)\.md$/.exec(file);
-const e = match ? await getEntry(match[1] as EntryCollection, match[2]) : undefined;
+const target = entryFile(file);
+const e = target ? await getEntry(target.collection, target.id) : undefined;
 const destination = e ? collectionNames[e.collection].destination : undefined;
 const linkTo = e && typeof e.data.linkTo === "string" ? e.data.linkTo : undefined;
 ---

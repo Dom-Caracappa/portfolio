@@ -9,21 +9,22 @@ export const prerender = false;
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readEntry, yaml } from "../write.mjs";
-import { checkAll, MARKDOWN_COLLECTIONS } from "../../lib/content/check-all.mjs";
+import { checkAll } from "../../lib/content/check-all.mjs";
+import { entryFile } from "../../lib/content/collections.mjs";
 import WorkbenchLayout from "../WorkbenchLayout.astro";
 import { FIELDS, HAND_EDITED } from "../fields.mjs";
 import { readiness } from "../readiness.mjs";
 
 const root = process.cwd();
 const file = Astro.url.searchParams.get("file") ?? "";
-const match = /^src\/content\/(practice|work|lab|journal)\/([a-z0-9-]+)\.md$/.exec(file);
-const path = match ? join(root, file) : "";
-const found = match && existsSync(path) && MARKDOWN_COLLECTIONS.includes(match[1]);
+const target = entryFile(file);
+const path = target ? join(root, file) : "";
+const found = target !== undefined && existsSync(path);
 
 let collection = "", id = "", fields: Record<string, unknown> = {}, lines: Record<string, number> = {}, body = "";
 let readError = "";
 if (found) {
-  [, collection, id] = match!;
+  ({ collection, id } = target);
   try {
     const entry = readEntry(readFileSync(path, "utf8"));
     for (const f of entry.fields) lines[f.name] = f.start + 1;
