@@ -1,3 +1,4 @@
+// @ts-check
 // Adding an image to the media list (Portfolio V1; requirements R14–R16;
 // content model §6). Checks the record is complete before anything is
 // written: who made it, whether it's your own work, credit and licence
@@ -6,12 +7,15 @@
 // endpoint writes it.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { WriteError, yaml } from "./write.mjs";
+import { isRecord, WriteError, yaml } from "./write.mjs";
 
 export const IMAGE_KINDS = ["photo", "illustration", "diagram", "chart", "screenshot", "logo"];
 const NEEDS_TEXT = ["diagram", "chart", "screenshot"];
 
-/** File types the site's images may use, with the bytes each starts with. */
+/**
+ * File types the site's images may use, with the bytes each starts with.
+ * @type {Record<string, (bytes: Buffer) => boolean>}
+ */
 const SIGNATURES = {
   png: (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
   jpg: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
@@ -19,17 +23,18 @@ const SIGNATURES = {
   gif: (b) => b.subarray(0, 4).toString("latin1") === "GIF8",
 };
 
+/** A field's text, trimmed; "" for anything that isn't text. @param {unknown} v */
 const text = (v) => (typeof v === "string" ? v.trim() : "");
 
 /**
  * @param {string} root
- * @param {Record<string, unknown>} item the record's fields
- * @param {string} fileName the uploaded file's name, for its type
- * @param {string} data the file, as base64
+ * @param {unknown} item the record's fields
+ * @param {unknown} fileName the uploaded file's name, for its type
+ * @param {unknown} data the file, as base64
  * @param {number} maxBytes
  */
 export function addMedia(root, item, fileName, data, maxBytes) {
-  if (!item || typeof item !== "object") throw new WriteError("No media record was given.");
+  if (!isRecord(item)) throw new WriteError("No media record was given.");
   const id = text(item.id);
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || id.length > 60) throw new WriteError("The id must be lower-case letters, digits and single hyphens, up to 60 characters, such as civicgrid-diagram.");
   const kind = text(item.kind);

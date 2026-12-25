@@ -1,3 +1,4 @@
+// @ts-check
 // The workbench's local endpoint (Phase 5 step P5-4a; architecture H6;
 // requirements R7, R13, R23, R31). Added to the dev server only, by the
 // workbench integration.
@@ -32,7 +33,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { checkAll } from "../lib/content/check-all.mjs";
 import { addMedia } from "./media.mjs";
-import { editEntry, newEntry, readEntry, WriteError } from "./write.mjs";
+import { editEntry, isRecord, newEntry, readEntry, WriteError } from "./write.mjs";
 
 /** The only folders the workbench may write in (R7). */
 export const WRITABLE = ["src/content", "src/assets", "public/media"];
@@ -42,6 +43,15 @@ const MAX_BODY = 1024 * 1024;
 const MAX_MEDIA_FILE = 8 * 1024 * 1024;
 const MAX_MEDIA_BODY = Math.ceil(MAX_MEDIA_FILE * 1.4) + 64 * 1024;
 
+/** @typedef {import("node:http").IncomingMessage} Request */
+/** @typedef {import("node:http").ServerResponse} Response */
+
+/**
+ * A request's JSON body. Every field is checked before it is used.
+ * @typedef {{ file?: unknown, hash?: unknown, changes?: unknown, body?: unknown, collection?: unknown, id?: unknown, item?: unknown, fileName?: unknown, data?: unknown }} Body
+ */
+
+/** @param {string | Buffer} text */
 export const hashOf = (text) => createHash("sha256").update(text).digest("hex");
 
 /**
@@ -62,6 +72,9 @@ export function isLoopback(address) {
  * connection that isn't from this computer, so a phone or another computer
  * on the network never sees the token, the drafts or the Changes screen
  * when the dev server runs with --host (decision 0059).
+ * @param {Request} req
+ * @param {Response} res
+ * @param {() => void} next
  */
 export function localPagesOnly(req, res, next) {
   const path = (req.url ?? "/").split("?")[0];
@@ -74,6 +87,7 @@ export function localPagesOnly(req, res, next) {
 
 /** A refusal: the status and a message in plain words. */
 class Refusal extends Error {
+  /** @param {number} status @param {string} message */
   constructor(status, message) {
     super(message);
     this.status = status;
@@ -102,7 +116,12 @@ export function allowedPath(root, file) {
   return real;
 }
 
-/** The project's problems with `file` written as `text`, from a temporary copy. Writes nothing in the project. */
+/**
+ * The project's problems with `file` written as `text`, from a temporary copy. Writes nothing in the project.
+ * @param {string} root
+ * @param {string} file a path from the project root
+ * @param {string} text
+ */
 async function problemsWith(root, file, text) {
   const copy = mkdtempSync(join(tmpdir(), "workbench-check-"));
   try {
@@ -115,7 +134,7 @@ async function problemsWith(root, file, text) {
   }
 }
 
-/** The fields the form shows, and those it leaves to hand edits. */
+/** The fields the form shows, and those it leaves to hand edits. @param {string} text */
 function describe(text) {
   const entry = readEntry(text);
   return {
@@ -125,10 +144,15 @@ function describe(text) {
   };
 }
 
-/** Reads a JSON body of at most `limit` bytes (1 MB unless said otherwise). */
+/**
+ * Reads a JSON body of at most `limit` bytes (1 MB unless said otherwise).
+ * @param {Request} req
+ * @returns {Promise<unknown>}
+ */
 function readJson(req, limit = MAX_BODY) {
   return new Promise((done, fail) => {
     let size = 0;
+    /** @type {Buffer[]} */
     const chunks = [];
     req.on("data", (chunk) => {
       size += chunk.length;
@@ -165,14 +189,34 @@ export function checkRequest(req, token) {
 }
 
 /**
+ * A request's field changes. JSON has no undefined: the form sends null for
+ * a field to remove.
+ * @param {unknown} changes
+ * @returns {Record<string, unknown>}
+ */
+function removals(changes) {
+  if (changes === undefined || changes === null) return {};
+  if (!isRecord(changes)) throw new Refusal(400, "The changes must be a set of fields.");
+  return Object.fromEntries(Object.entries(changes).map(([k, v]) => [k, v === null ? undefined : v]));
+}
+
+/**
+ * A request's body text, or undefined if it sent none.
+ * @param {unknown} body
+ * @returns {string | undefined}
+ */
+function bodyText(body) {
+  if (body === undefined) return undefined;
+  if (typeof body !== "string") throw new Refusal(400, "The body must be text.");
+  return body;
+}
+
+/**
  * The endpoint as Connect middleware, for Vite's dev server.
  * @param {{ root: string, token?: string }} options
  */
-/** JSON has no undefined: the form sends null for a field to remove. */
-const removals = (changes) =>
-  Object.fromEntries(Object.entries(changes ?? {}).map(([k, v]) => [k, v === null ? undefined : v]));
-
 export function createApi({ root, token = randomUUID() }) {
+  /** @type {Record<string, (request: Body) => Promise<object>>} */
   const routes = {
     async load({ file }) {
       const path = allowedPath(root, file);
@@ -185,7 +229,7 @@ export function createApi({ root, token = randomUUID() }) {
       const rel = relative(realpathSync(root), path);
       const current = existsSync(path) ? readFileSync(path, "utf8") : undefined;
       if (current === undefined) throw new Refusal(404, `"${file}" doesn't exist.`);
-      return { problems: await problemsWith(root, rel, editEntry(current, removals(changes), { body })) };
+      return { problems: await problemsWith(root, rel, editEntry(current, removals(changes), { body: bodyText(body) })) };
     },
     async save({ file, hash, changes = {}, body }) {
       const path = allowedPath(root, file);
@@ -193,7 +237,7 @@ export function createApi({ root, token = randomUUID() }) {
       if (!existsSync(path)) throw new Refusal(404, `"${file}" doesn't exist.`);
       const current = readFileSync(path, "utf8");
       if (hash !== hashOf(current)) throw new Refusal(409, `"${file}" changed since the form loaded it, perhaps by a hand edit. Reload to see the change; nothing was saved.`);
-      const text = editEntry(current, removals(changes), { body });
+      const text = editEntry(current, removals(changes), { body: bodyText(body) });
       if (text !== current) writeFileSync(path, text);
       return { hash: hashOf(text), problems: await problemsWith(root, rel, text) };
     },
@@ -201,10 +245,11 @@ export function createApi({ root, token = randomUUID() }) {
       if (typeof id !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
         throw new Refusal(400, "The id must be lower-case letters, digits and single hyphens, such as my-new-entry.");
       }
+      if (typeof collection !== "string") throw new Refusal(400, "No collection was given.");
       const file = `src/content/${collection}/${id}.md`;
       const path = allowedPath(root, file);
       if (existsSync(path)) throw new Refusal(409, `"${file}" already exists. Choose another id.`);
-      const text = newEntry(root, collection, removals(changes), { body });
+      const text = newEntry(root, collection, removals(changes), { body: bodyText(body) });
       // Astro's dev server doesn't notice the first file in a collection that
       // was empty when it started, so the preview needs a restart then.
       const folder = dirname(path);
@@ -228,15 +273,17 @@ export function createApi({ root, token = randomUUID() }) {
         rmSync(imagePath, { force: true });
         throw error;
       }
-      const problems = (await checkAll(root)).filter((p) => p.file === "src/content/media.yaml" && p.entry === item.id);
+      const problems = (await checkAll(root)).filter((p) => p.file === "src/content/media.yaml" && isRecord(item) && p.entry === item.id);
       return { file: imageFile, problems };
     },
   };
 
+  /** @param {Request} req @param {Response} res @param {() => void} next */
   return async function workbenchApi(req, res, next) {
     const url = new URL(req.url ?? "/", "http://localhost");
     const name = url.pathname.replace(/^\/_workbench\/api\//, "").replace(/\/$/, "");
     if (!url.pathname.startsWith("/_workbench/api/")) return next();
+    /** @param {number} status @param {unknown} data */
     const send = (status, data) => {
       res.statusCode = status;
       res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -246,7 +293,9 @@ export function createApi({ root, token = randomUUID() }) {
     try {
       if (!Object.hasOwn(routes, name)) throw new Refusal(404, "There's no such workbench action.");
       checkRequest(req, token);
-      send(200, await routes[name](await readJson(req, name === "media" ? MAX_MEDIA_BODY : MAX_BODY)));
+      const request = await readJson(req, name === "media" ? MAX_MEDIA_BODY : MAX_BODY);
+      if (!isRecord(request)) throw new Refusal(400, "The request must be a JSON object.");
+      send(200, await routes[name](request));
     } catch (error) {
       if (error instanceof Refusal) send(error.status, { error: error.message });
       else if (error instanceof WriteError) send(422, { error: error.message });

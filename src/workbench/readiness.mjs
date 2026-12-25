@@ -1,3 +1,4 @@
+// @ts-check
 // Whether an entry is ready to publish (Portfolio V1; requirement R10).
 // The same rules as the build: the problems come from checkAll, and a
 // problem that is an error in a published entry stops the build.

@@ -1,3 +1,4 @@
+// @ts-check
 // The workbench integration (Phase 5 step P5-3d; workbench architecture H2).
 // Adds the workbench's pages only when Astro runs in development
 // (`astro dev`). A build, preview or sync gets nothing from it, so none of
@@ -12,8 +13,10 @@
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
+/** An injected page's file. @param {string} name */
 const page = (name) => fileURLToPath(new URL(`./pages/${name}.astro`, import.meta.url));
 
+/** @returns {import("astro").AstroIntegration} */
 export default function workbench() {
   let root = process.cwd();
   return {
@@ -36,7 +39,8 @@ export default function workbench() {
       "astro:server:setup": async ({ server }) => {
         const { createApi, localPagesOnly } = await import("./api.mjs");
         const token = randomUUID();
-        globalThis.__workbenchToken = token;
+        // The pages read it as globalThis.__workbenchToken.
+        Object.assign(globalThis, { __workbenchToken: token });
         // Pages and endpoint answer only this computer, even with --host (decision 0059).
         server.middlewares.use(localPagesOnly);
         server.middlewares.use(createApi({ root, token }));
