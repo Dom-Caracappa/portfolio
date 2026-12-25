@@ -25,6 +25,7 @@ export const ENTRY_COLLECTIONS = ["practice", "work", "lab", "journal"];
  * @param {unknown} name
  * @returns {name is EntryCollection}
  */
+// The cast only lets includes() accept any value; includes() is the check.
 export const isEntryCollection = (name) => ENTRY_COLLECTIONS.includes(/** @type {EntryCollection} */ (name));
 
 /**
