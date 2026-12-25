@@ -1,6 +1,6 @@
 # 0058: Screenshots in a pinned Playwright image
 
-- **Status:** Accepted. Branch `claude/ci-visual-docker`; in effect once Dom merges it
+- **Status:** Accepted, in effect since its pull request merged. Updated 2026-12-25 for Playwright 1.66.1 (see the end)
 - **Date:** 2026-12-24
 - **Decided by:** Dom Caracappa (chose "Pinned Docker image" after the first CI run under 0057); Claude Code (the method below)
 
@@ -34,3 +34,15 @@ The screenshot baselines are recorded, and compared, only in Playwright's offici
 - `pnpm test` on your own machine runs every test except the 88 comparisons.
 - The image is 3.5 GB; CI downloads it at the start of each run, which adds time (measured on the first run).
 - Supersedes the "Install the test browser" step of decision 0057.
+
+## Update, 2026-12-25: Playwright 1.66.1
+
+Playwright moved from 1.63.0 to 1.66.1, approved by Dom. The pinned image is now:
+
+`mcr.microsoft.com/playwright@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199` (tag `v1.66.1-noble`)
+
+The CI step checks for 1.66.1. Everything else in this decision holds.
+
+- **Baselines:** 80 of the 88 are unchanged. The 8 of `/civicgrid/` were re-recorded: the new image's system monospace font, used for code names under decision D14, is slightly narrower, so one line in the "Reusable content" card wraps differently. Visitors see their own computer's monospace font, so the site itself doesn't change.
+- **`scripts/playwright-docker.sh`:** the new image's Node.js 26 has no corepack, so the script installs pnpm at the version `package.json`'s `packageManager` names. Inside the container the tests run on Node 26. CI still installs Node 22 from `.nvmrc`, which has corepack, so CI is unchanged.
+- **Playwright's breaking changes from 1.64 to 1.66** (actions wait for elements that aren't inert; CSS imports in tests; text in closed `<details>` left out of accessible names; cookie, proxy and API-request changes) don't affect these tests: the full suite passed in the new image apart from the 8 baselines.
