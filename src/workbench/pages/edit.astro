@@ -8,7 +8,8 @@ export const prerender = false;
 // endpoint (api.mjs), which writes only inside src/content/.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { readEntry, yaml } from "../write.mjs";
+import { parseYaml } from "../../lib/content/yaml.mjs";
+import { readEntry } from "../write.mjs";
 import { checkAll } from "../../lib/content/check-all.mjs";
 import { entryFile } from "../../lib/content/collections.mjs";
 import WorkbenchLayout from "../WorkbenchLayout.astro";
@@ -28,7 +29,8 @@ if (found) {
   try {
     const entry = readEntry(readFileSync(path, "utf8"));
     for (const f of entry.fields) lines[f.name] = f.start + 1;
-    fields = (yaml.load(entry.lines.slice(1, entry.close).join("\n"), { schema: yaml.JSON_SCHEMA }) as Record<string, unknown>) ?? {};
+    // Dates stay as text, as they are shown in the form.
+    fields = (parseYaml(entry.lines.slice(1, entry.close).join("\n"), { dates: false }) as Record<string, unknown>) ?? {};
     body = entry.body;
   } catch (e) {
     readError = (e as Error).message;
@@ -42,7 +44,7 @@ const spec = (FIELDS as Record<string, Record<string, any>>)[collection] ?? {};
 const handNotes: Record<string, string> = HAND_EDITED;
 const handEdited = Object.keys(fields).filter((name) => !(name in spec));
 
-const topicList = (yaml.load(readFileSync(join(root, "src/content/topics.yaml"), "utf8")) as { id: string; label: string }[]) ?? [];
+const topicList = (parseYaml(readFileSync(join(root, "src/content/topics.yaml"), "utf8")) as { id: string; label: string }[]) ?? [];
 const practiceFolder = join(root, "src/content/practice");
 const practiceIds = existsSync(practiceFolder)
   ? readdirSync(practiceFolder).filter((n) => n.endsWith(".md")).map((n) => {

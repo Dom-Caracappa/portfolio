@@ -47,7 +47,7 @@ const quadrants = destinationLinks.map((d, i) => ({ ...d, ...copy[d.destination]
               style={`background:var(--dest-${q.destination})`}
             >
               <span class="corner" aria-hidden="true">
-                <Chip kind="number" on="colour">{q.n}</Chip><span class="corner-label">{q.label}</span>
+                <Chip kind="number" on="colour">{q.n}</Chip>{" "}<span class="corner-label">{q.label}</span>
               </span>
               <span>
                 <span class="type-display-tile q-title">{q.label}</span>

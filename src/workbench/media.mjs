@@ -7,7 +7,8 @@
 // endpoint writes it.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { isRecord, WriteError, yaml } from "./write.mjs";
+import { parseYaml, toYaml } from "../lib/content/yaml.mjs";
+import { isRecord, WriteError } from "./write.mjs";
 
 export const IMAGE_KINDS = ["photo", "illustration", "diagram", "chart", "screenshot", "logo"];
 const NEEDS_TEXT = ["diagram", "chart", "screenshot"];
@@ -59,7 +60,7 @@ export function addMedia(root, item, fileName, data, maxBytes) {
 
   const listPath = join(root, "src/content/media.yaml");
   const current = existsSync(listPath) ? readFileSync(listPath, "utf8") : "";
-  const list = (current.trim() ? yaml.load(current) : []) ?? [];
+  const list = (current.trim() ? parseYaml(current) : []) ?? [];
   if (Array.isArray(list) && list.some((m) => m?.id === id)) throw new WriteError(`There's already a media item called "${id}". Choose another id.`);
 
   const record = {
@@ -75,7 +76,7 @@ export function addMedia(root, item, fileName, data, maxBytes) {
     aiGenerated: false,
     ...(text(item.textEquivalent) ? { textEquivalent: text(item.textEquivalent) } : {}),
   };
-  const block = yaml.dump([record], { lineWidth: -1, quotingType: '"', forceQuotes: false });
+  const block = toYaml([record]);
   const yamlText = `${current.replace(/\s*$/, "\n")}\n# Added with the workbench.\n${block}`;
 
   return { imageFile: `src/assets/media/${id}.${ext}`, imageBytes: bytes, yamlText };

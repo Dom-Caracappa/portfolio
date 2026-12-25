@@ -26,7 +26,7 @@ const { lead, pictureText = "Owner portrait or original illustration", picture }
 <section class="hero wrap" aria-labelledby="hero-h">
   <div class="hero-text">
     <p class="hero-chips" aria-hidden="true">
-      {destinationLinks.map((d) => <Chip kind="destination" destination={d.destination}>{d.label}</Chip>)}
+      {destinationLinks.map((d) => <><Chip kind="destination" destination={d.destination}>{d.label}</Chip>{" "}</>)}
     </p>
     <h1 id="hero-h" class="type-display-hero"><slot /></h1>
     <p class="type-lead hero-lead">{lead}</p>

@@ -3,7 +3,8 @@
 // live in src/lib/content/schemas.ts so tests can check them on their own.
 // No page reads these collections yet: pages come in Phase 6.
 import { readdirSync, readFileSync } from "node:fs";
-import { defineCollection, reference, z } from "astro:content";
+import { defineCollection, reference } from "astro:content";
+import { z } from "astro/zod";
 import { file, glob } from "astro/loaders";
 import { duplicateIds, yamlDraftIds, yamlItemIds } from "./lib/content/ids";
 import { isSlug, makeSchemas, SLUG_MAX } from "./lib/content/schemas";
@@ -79,9 +80,9 @@ const checkedReference = (collection: string) =>
     .string()
     .superRefine((id, ctx) => {
       if (!existingIds(collection).has(id)) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: `There is no "${id}" in ${collection}` });
+        ctx.addIssue({ code: "custom", message: `There is no "${id}" in ${collection}` });
       } else if (collection === "media" && draftMediaIds().has(id)) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: `"${id}" in media is a draft. Finish it, and set its draft to false, before using it` });
+        ctx.addIssue({ code: "custom", message: `"${id}" in media is a draft. Finish it, and set its draft to false, before using it` });
       }
     })
     .pipe(reference(collection));

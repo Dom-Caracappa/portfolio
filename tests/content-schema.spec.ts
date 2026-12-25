@@ -14,7 +14,7 @@ const workBase = { ...base, kind: "project" };
 const labBase = { ...base, status: "in-development", works: ["Renders"], planned: [], limitations: ["Desktop only"] };
 
 /** Issues for a value, as "path: message" lines, or [] when it's valid. */
-function issues(schema: z.ZodTypeAny, value: unknown): string[] {
+function issues(schema: z.ZodType, value: unknown): string[] {
   const result = schema.safeParse(value);
   return result.success ? [] : result.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`);
 }
@@ -60,7 +60,7 @@ const cases: { rule: string; schema: keyof typeof schemas; value: unknown; error
   { rule: "V17 valid language tag", schema: "journal", value: { ...base, format: "essay", lang: "es-MX" } },
   { rule: "V17 invalid language tag", schema: "journal", value: { ...base, format: "essay", lang: "spanish!" }, error: /^lang:/ },
   // W3: placeholders left from a template (P5-0, audit finding G4)
-  { rule: "W3 placeholder in a title", schema: "work", value: { ...workBase, title: "<<Title, up to 120 characters>>" }, error: /^title: `title` still holds the placeholder <<Title, up to 120 characters>>/ },
+  { rule: "W3 placeholder in a title", schema: "work", value: { ...workBase, title: "<<Title, up to 120 characters>>" }, error: /^title: Still holds the placeholder <<Title, up to 120 characters>>/ },
   { rule: "W3 placeholder in a list item", schema: "work", value: { ...workBase, tools: ["<<A tool>>"] }, error: /^tools\.0:.*placeholder/ },
   { rule: "W3 placeholder in a topic label", schema: "topics", value: { id: "sample", label: "<<As shown on the chip>>" }, error: /^label:.*placeholder/ },
   { rule: "W3 placeholder in a video path", schema: "media", value: { id: "v", kind: "video", file: "/media/<<file-name.mp4>>", creator: "Me", ownWork: true, aiGenerated: false, silent: true, transcript: "Words." }, error: /^file:.*placeholder/ },
@@ -128,9 +128,9 @@ test.describe("drafts (H4)", () => {
     { rule: "a draft still refuses a real date that doesn't exist", schema: "work", value: { ...workBase, draft: true, date: "2026-02-30" }, error: /not a real calendar date/ },
     { rule: "a draft still refuses a wrong value that isn't a placeholder", schema: "work", value: { ...workBase, draft: true, kind: "blog" }, error: /^kind:/ },
     { rule: "a draft media item still refuses aiGenerated: true", schema: "media", value: { ...image, kind: "photo", draft: true, aiGenerated: true }, error: /aiGenerated/ },
-    { rule: "published, a placeholder fails", schema: "work", value: { ...workBase, draft: false, title: "<<Title>>" }, error: /still holds the placeholder <<Title>>/ },
+    { rule: "published, a placeholder fails", schema: "work", value: { ...workBase, draft: false, title: "<<Title>>" }, error: /Still holds the placeholder <<Title>>/ },
     { rule: "published, a missing field fails", schema: "work", value: { ...workBase, title: undefined }, error: /^title:/ },
-    { rule: "published media, a placeholder fails", schema: "media", value: { ...image, kind: "photo", creator: "<<Who made it>>" }, error: /still holds the placeholder/ },
+    { rule: "published media, a placeholder fails", schema: "media", value: { ...image, kind: "photo", creator: "<<Who made it>>" }, error: /Still holds the placeholder/ },
   ];
   for (const c of draftCases) {
     test(c.rule, () => {

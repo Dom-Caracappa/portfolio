@@ -12,12 +12,9 @@
 // cover) aren't written: `editEntry` refuses them and says which line to
 // edit by hand.
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { join } from "node:path";
 import { isEntryCollection } from "../lib/content/collections.mjs";
-
-const fromAstro = createRequire(createRequire(import.meta.url).resolve("astro/package.json"));
-const yaml = fromAstro("js-yaml");
+import { parseYaml } from "../lib/content/yaml.mjs";
 
 /** Fields written as quoted dates, as the content model asks. */
 const DATE_FIELDS = new Set(["date", "updated"]);
@@ -51,7 +48,8 @@ export function readEntry(text) {
     while (end > i + 1 && /^\s*#/.test(lines[end - 1])) end--;
     fields.push({ name: match[1], start: i, end, value: undefined });
   }
-  const data = yaml.load(lines.slice(1, close).join("\n")) ?? {};
+  const parsed = parseYaml(lines.slice(1, close).join("\n"));
+  const data = isRecord(parsed) ? parsed : {};
   for (const field of fields) field.value = data[field.name];
   return { lines, close, fields, data, body: lines.slice(close + 1).join("\n") };
 }
@@ -87,8 +85,8 @@ function hasComment(fieldLines, value) {
     if (!/\s#/.test(line)) return false;
     const without = fieldLines.map((l, j) => (j === i ? l.replace(/\s+#.*$/, "") : l));
     try {
-      const back = yaml.load(without.join("\n"));
-      return back && sameValue(Object.values(back)[0], value);
+      const back = parseYaml(without.join("\n"));
+      return isRecord(back) && sameValue(Object.values(back)[0], value);
     } catch {
       return false;
     }
@@ -110,8 +108,8 @@ function scalar(value, { quote = false, flow = false } = {}) {
   const text = String(value);
   if (!quote && text === text.trim() && text !== "" && !/[\n"'\\]/.test(text)) {
     try {
-      const back = yaml.load(flow ? `v: [${text}]` : `v: ${text}`);
-      if (back && (flow ? sameValue(back.v, [text]) : back.v === text)) return text;
+      const back = parseYaml(flow ? `v: [${text}]` : `v: ${text}`);
+      if (isRecord(back) && (flow ? sameValue(back.v, [text]) : back.v === text)) return text;
     } catch {
       // Not plain YAML: quote it.
     }
@@ -192,4 +190,3 @@ export function newEntry(root, collection, changes, options) {
   const template = readFileSync(join(root, "Claude", "templates", "content", `${collection}.md`), "utf8");
   return editEntry(template, { ...changes, draft: true }, options);
 }
-export { yaml };

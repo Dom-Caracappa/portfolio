@@ -34,7 +34,7 @@ Every choice that is Dom's to make is listed in the [decision register](#13-deci
 2. **The build is the first reviewer.** Anything a schema can check, it checks, and an entry that fails doesn't build.
 3. **Accessibility is part of the content, not a finishing step.** Each requirement in §2 says who or what checks it.
 4. **Nothing is invented.** Collections without real material stay empty. Claude moves existing text unchanged and writes none in Dom's voice (Q9).
-5. **No new dependencies.** Everything here is buildable with Astro 5.6.1's built-in Content Collections, loaders and Zod. MDX is a separate decision (Q2).
+5. **No new dependencies.** Everything here is buildable with Astro's built-in Content Collections, loaders and Zod (Astro 5.6.1 when this was written; Astro 7 since decision 0064, which also added the `yaml` package for the content checker). MDX is a separate decision (Q2).
 6. **Public by default.** The repository is public, so anything committed can be read on GitHub, even if the site doesn't publish it (Q10).
 
 ## 2. Accessibility target and how requirements are enforced

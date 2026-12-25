@@ -11,21 +11,18 @@
 // file, field and line, so `pnpm content:check` and, later, the workbench
 // can show them all together.
 //
-// It needs nothing beyond what Astro already installs: js-yaml and
-// @astrojs/markdown-remark, the parsers Astro itself uses. It runs under
-// Node with type stripping (for schemas.ts), under Vite and in the tests.
+// It reads YAML as Astro does (yaml.mjs) and Markdown with the pipeline the
+// site uses (@astrojs/markdown-remark, decision 0064). It runs under Node
+// with type stripping (for schemas.ts), under Vite and in the tests.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { z } from "astro/zod";
 import { duplicateIds, yamlDraftIds, yamlItemIds } from "./ids.ts";
 import { ENTRY_COLLECTIONS } from "./collections.mjs";
 import { checkTree, PLACEHOLDER } from "./markdown-checks.mjs";
 import { isDraft, isSlug, isUnfinished, makeSchemas, SLUG_MAX } from "./schemas.ts";
-
-const fromAstro = createRequire(createRequire(import.meta.url).resolve("astro/package.json"));
-const yaml = fromAstro("js-yaml");
-const { createMarkdownProcessor } = await import(fromAstro.resolve("@astrojs/markdown-remark"));
+import { asFrontmatter, parseYaml, yamlFailure } from "./yaml.mjs";
+import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 
 /** Collections that are folders of Markdown files (collections.mjs). */
 export const MARKDOWN_COLLECTIONS = ENTRY_COLLECTIONS;
@@ -39,7 +36,7 @@ const DATA_NAMES = ["topics", "media"];
 
 /** @typedef {import("./markdown-checks.mjs").MdNode} MdNode */
 /** @typedef {import("./collections.mjs").EntryCollection} EntryCollection */
-/** @typedef {import("astro/zod").ZodIssue} ZodIssue */
+/** @typedef {import("astro/zod").z.core.$ZodIssue} ZodIssue */
 /** @typedef {Record<string, Set<string>>} Ids the ids in each collection, and draftMedia: the draft media items */
 /** @typedef {{ render: (body: string) => Promise<unknown> }} MarkdownProcessor Astro's Markdown processor */
 
@@ -66,7 +63,7 @@ function splitFrontmatter(source) {
  * item of a list written one item per line ("works:" then "  - …"), the
  * item's own line.
  * @param {string} text the front matter
- * @param {(string | number)[]} path the field's path, as a schema issue gives it
+ * @param {PropertyKey[]} path the field's path, as a schema issue gives it
  * @param {number} offset the line the front matter starts on
  * @returns {number | undefined}
  */
@@ -109,7 +106,7 @@ function fieldLineInItem(text, start, key) {
 /**
  * The value at an issue's path in the entry, if there is one.
  * @param {unknown} data
- * @param {(string | number)[]} path
+ * @param {PropertyKey[]} path
  * @returns {unknown}
  */
 function valueAt(data, path) {
@@ -130,7 +127,9 @@ function issueMessage(issue, data) {
   const field = issue.path.join(".");
   if (!field || issue.message.startsWith(`\`${field}\``)) return issue.message;
   const value = valueAt(data, issue.path);
-  if (value === undefined && issue.code === "invalid_type") return `\`${field}\` is missing. Add it`;
+  // A field left out: Zod 4 reports a wrong type, or, for a choice, a wrong
+  // option. A rule of our own (code "custom") says what it needs itself.
+  if (value === undefined && (issue.code === "invalid_type" || issue.code === "invalid_value")) return `\`${field}\` is missing. Add it`;
   const placeholder = typeof value === "string" ? PLACEHOLDER.exec(value) : null;
   if (placeholder) return `\`${field}\` still holds the placeholder ${placeholder[0]}. Replace it with your text`;
   return `${field}: ${issue.message}`;
@@ -196,15 +195,15 @@ function schemasFor(ids, entryDir) {
     reference: (collection) =>
       z.string().superRefine((id, ctx) => {
         if (!ids[collection]?.has(id)) {
-          ctx.addIssue({ code: z.ZodIssueCode.custom, message: `There is no "${id}" in ${collection}` });
+          ctx.addIssue({ code: "custom", message: `There is no "${id}" in ${collection}` });
         } else if (collection === "media" && ids.draftMedia.has(id)) {
-          ctx.addIssue({ code: z.ZodIssueCode.custom, message: `"${id}" in media is a draft. Finish it, and set its draft to false, before using it` });
+          ctx.addIssue({ code: "custom", message: `"${id}" in media is a draft. Finish it, and set its draft to false, before using it` });
         }
       }),
     image: () =>
       z.string().superRefine((path, ctx) => {
         if (!existsSync(resolve(entryDir, path))) {
-          ctx.addIssue({ code: z.ZodIssueCode.custom, message: `There is no image file at ${path}` });
+          ctx.addIssue({ code: "custom", message: `There is no image file at ${path}` });
         }
       }),
   });
@@ -221,17 +220,6 @@ async function treeOf(processor, captured, body) {
   await processor.render(body);
   if (!captured.tree) throw new Error("Astro's Markdown processor gave no tree.");
   return captured.tree;
-}
-
-/**
- * Where and why js-yaml couldn't read a file: its 0-based line, if it gives one.
- * @param {unknown} error
- * @returns {{ line: number | undefined, reason: string }}
- */
-function yamlFailure(error) {
-  /** @type {{ mark?: { line?: unknown }, reason?: unknown, message?: unknown }} */
-  const e = typeof error === "object" && error !== null ? error : {};
-  return { line: typeof e.mark?.line === "number" ? e.mark.line : undefined, reason: String(e.reason ?? e.message) };
 }
 
 /**
@@ -262,10 +250,11 @@ async function checkMarkdownEntry(file, collection, { ids, processor, captured, 
     add({ severity: "error", file, entry, line: 1, message: "The file has no front matter. Start it with a line of three hyphens (---), as the templates do." });
   } else {
     try {
-      frontmatter = yaml.load(frontmatterText) ?? {};
+      frontmatter = asFrontmatter(parseYaml(frontmatterText));
     } catch (error) {
       const { line, reason } = yamlFailure(error);
-      add({ severity: "error", file, entry, line: line === undefined ? undefined : line + 2, message: `The front matter isn't valid YAML: ${reason}.` });
+      // The front matter starts on the file's second line.
+      add({ severity: "error", file, entry, line: line === undefined ? undefined : line + 1, message: `The front matter isn't valid YAML: ${reason}.` });
       return;
     }
   }
@@ -321,10 +310,10 @@ function checkDataFile(file, collection, { ids, add }) {
   /** @type {unknown} */
   let items;
   try {
-    items = yaml.load(text) ?? [];
+    items = parseYaml(text) ?? [];
   } catch (error) {
     const { line, reason } = yamlFailure(error);
-    add({ severity: "error", file, line: line === undefined ? undefined : line + 1, message: `The file isn't valid YAML: ${reason}.` });
+    add({ severity: "error", file, line, message: `The file isn't valid YAML: ${reason}.` });
     return;
   }
   if (!Array.isArray(items)) {
@@ -426,7 +415,7 @@ export function listEntries(root = process.cwd()) {
       /** @type {Record<string, unknown>} */
       let frontmatter = {};
       try {
-        frontmatter = yaml.load(splitFrontmatter(readFileSync(file, "utf8")).frontmatterText) ?? {};
+        frontmatter = asFrontmatter(parseYaml(splitFrontmatter(readFileSync(file, "utf8")).frontmatterText));
       } catch {
         // Unreadable front matter: listed by id; checkAll reports the problem.
       }
@@ -439,7 +428,7 @@ export function listEntries(root = process.cwd()) {
     /** @type {unknown} */
     let items = [];
     try {
-      items = yaml.load(readFileSync(mediaFile, "utf8")) ?? [];
+      items = parseYaml(readFileSync(mediaFile, "utf8")) ?? [];
     } catch {
       items = [];
     }

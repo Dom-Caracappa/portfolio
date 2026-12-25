@@ -4,21 +4,16 @@
 // copied without editing, each one fails. Fields shown commented out must be
 // real fields.
 //
-// The templates are read with the YAML parser and Markdown processor that
-// Astro itself uses, loaded through Astro's own dependencies, so nothing
-// extra is installed.
+// The templates are read as the build reads them: YAML with Astro's own
+// parser options (yaml.mjs) and Markdown with the site's remark pipeline
+// (decision 0064).
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import { expect, test } from "@playwright/test";
-import { z, type ZodTypeAny } from "astro/zod";
+import { z } from "astro/zod";
 import { checkTree } from "../src/lib/content/markdown-checks.mjs";
 import { makeSchemas } from "../src/lib/content/schemas";
-
-const fromAstro = createRequire(createRequire(import.meta.url).resolve("astro/package.json"));
-const yaml = fromAstro("js-yaml") as { load: (text: string) => unknown };
-const { createMarkdownProcessor } = (await import(fromAstro.resolve("@astrojs/markdown-remark"))) as {
-  createMarkdownProcessor: (options: unknown) => Promise<{ render: (body: string) => Promise<unknown> }>;
-};
+import { parseYaml } from "../src/lib/content/yaml.mjs";
 
 const schemas = makeSchemas({ reference: () => z.string(), image: () => z.string() });
 const read = (name: string) => readFileSync(new URL(`../Claude/templates/content/${name}`, import.meta.url), "utf8");
@@ -55,32 +50,33 @@ function fill(value: unknown, key = "", kind?: string): unknown {
 function parse(source: string): { frontmatter: Record<string, unknown>; body: string } {
   const match = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(source);
   if (!match) throw new Error("No front matter");
-  return { frontmatter: yaml.load(match[1]) as Record<string, unknown>, body: match[2] };
+  return { frontmatter: parseYaml(match[1]) as Record<string, unknown>, body: match[2] };
 }
 
-function issues(schema: ZodTypeAny, value: unknown): string[] {
+function issues(schema: z.ZodType, value: unknown): string[] {
   const result = schema.safeParse(value);
   return result.success ? [] : result.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`);
 }
 
-/** Every field name a schema knows, at any depth. */
-function fieldNames(schema: ZodTypeAny, names = new Set<string>()): Set<string> {
-  const def = (schema as { _def: Record<string, any> })._def;
+/** Every field name a schema knows, at any depth. Walks Zod 4's schema definitions. */
+function fieldNames(schema: z.ZodType, names = new Set<string>()): Set<string> {
+  const def = (schema as { def: Record<string, any> }).def;
   if (def.shape) {
-    for (const [name, inner] of Object.entries(def.shape() as Record<string, ZodTypeAny>)) {
+    for (const [name, inner] of Object.entries(def.shape as Record<string, z.ZodType>)) {
       names.add(name);
       fieldNames(inner, names);
     }
   }
-  for (const inner of [def.schema, def.innerType, def.type, def.in, def.out]) {
-    if (inner && typeof inner === "object" && "_def" in inner) fieldNames(inner, names);
+  // Optional and default wrap innerType; a list has its element; a pipe (a transform) has in and out.
+  for (const inner of [def.innerType, def.element, def.in, def.out]) {
+    if (inner && typeof inner === "object" && "def" in inner) fieldNames(inner, names);
   }
   for (const option of def.options ?? []) fieldNames(option, names);
   return names;
 }
 
 const knownFields = new Set<string>();
-for (const schema of [...Object.values(schemas.strict), schemas.imageUse]) fieldNames(schema as ZodTypeAny, knownFields);
+for (const schema of [...Object.values(schemas.strict), schemas.imageUse]) fieldNames(schema as z.ZodType, knownFields);
 
 /** Field names in lines that are commented out, such as "# venue: …" or "#   - label: …". */
 function commentedFields(source: string): string[] {
@@ -152,7 +148,7 @@ for (const template of markdownTemplates) {
 for (const template of [{ file: "topic.yaml", schema: "topics" }, { file: "media.yaml", schema: "media" }] as const) {
   test.describe(`template ${template.file}`, () => {
     const source = read(template.file);
-    const items = yaml.load(source) as Record<string, unknown>[];
+    const items = parseYaml(source) as Record<string, unknown>[];
     const schema = schemas[template.schema];
 
     test("filled in, every item passes the schema", () => {
