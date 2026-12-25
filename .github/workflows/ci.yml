@@ -30,8 +30,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     container:
-      # Playwright v1.63.0 on Ubuntu 24.04 (noble), with its browsers.
-      image: mcr.microsoft.com/playwright@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+      # Playwright v1.66.1 on Ubuntu 24.04 (noble), with its browsers.
+      image: mcr.microsoft.com/playwright@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host
     env:
       ASTRO_TELEMETRY_DISABLED: "1"
@@ -68,7 +68,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Confirm Playwright matches the image
-        run: test "$(pnpm exec playwright --version)" = "Version 1.63.0"
+        run: test "$(pnpm exec playwright --version)" = "Version 1.66.1"
 
       - name: Build
         run: pnpm build

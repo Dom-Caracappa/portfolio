@@ -36,7 +36,7 @@ After a run, `pnpm exec playwright show-report` opens the HTML report, which sho
 
 ## Baselines and the pinned image
 
-Text renders slightly differently from one machine to another, enough to change where lines wrap. So the screenshot baselines are recorded and compared in one place only: Playwright's official Docker image for version 1.63.0 on Ubuntu 24.04, pinned by digest in `.github/workflows/ci.yml` (decision 0058).
+Text renders slightly differently from one machine to another, enough to change where lines wrap. So the screenshot baselines are recorded and compared in one place only: Playwright's official Docker image for version 1.66.1 on Ubuntu 24.04, pinned by digest in `.github/workflows/ci.yml` (decision 0058).
 
 - **CI** runs its whole job in that image.
 - **Locally,** `pnpm test:visual`, `pnpm test:visual:update` and `pnpm test:docker` run in the same image through `scripts/playwright-docker.sh`. They need Docker (Docker Desktop on a Mac).
