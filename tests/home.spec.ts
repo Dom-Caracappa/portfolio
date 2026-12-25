@@ -120,3 +120,20 @@ test("contact form: every field has a label and the submit button is named", asy
   }
   await expect(page.getByRole("button", { name: "Send message" })).toBeVisible();
 });
+
+test("contact form: the gallery's copy sends nothing and shows the success panel (decision 0063)", async ({ page }) => {
+  const sent: string[] = [];
+  await page.route("https://formspree.io/**", (route) => {
+    sent.push(route.request().url());
+    return route.abort();
+  });
+  await page.goto(gallery);
+  await page.locator(".ds-form").scrollIntoViewIfNeeded();
+  await page.getByLabel("Name", { exact: true }).fill("Test");
+  await page.getByLabel("Email", { exact: true }).fill("test@example.com");
+  await page.getByLabel("Message", { exact: true }).fill("Hello");
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(page.getByRole("status")).toContainText("Thanks for reaching out!");
+  await expect(page.getByRole("status")).toContainText("nothing was sent");
+  expect(sent).toEqual([]);
+});

@@ -3,7 +3,7 @@
 // A reference page for reviewing the system against the Concept E canvas.
 // Production page, unlinked and marked noindex. P3-4 adds the primitives.
 import BaseLayout from "~/layouts/BaseLayout.astro";
-import ContactForm from "~/components/ds/ContactForm";
+import ContactFormDemo from "~/components/ds/ContactFormDemo";
 import GlobeExhibit from "~/components/ds/GlobeExhibit";
 import Marker from "~/components/ds/Marker.astro";
 import Button from "~/components/ds/Button.astro";
@@ -380,10 +380,10 @@ const contents = [
       <SectionHeading number="12" id="form" title="Form fields" />
       <p class="type-body note">
         The contact form restyled: labels always shown, cream fields with a 3px ink border, the standard focus
-        ring, and Formspree's errors shown beside the field and in a summary. This is the same form the live
-        homepage uses, so a message sent here is a real message.
+        ring, and Formspree's errors shown beside the field and in a summary. This copy sends nothing: submitting
+        it shows the success message. The form on the Contact page sends through Formspree.
       </p>
-      <ContactForm client:visible formId="xovdbaze" />
+      <ContactFormDemo client:visible />
     </section>
 
     <!-- 13 Interactive exhibit -->
