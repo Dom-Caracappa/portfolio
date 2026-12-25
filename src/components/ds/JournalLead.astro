@@ -22,7 +22,7 @@ const { title, excerpt, format, topic, minutes, href } = Astro.props;
 
 <article class="journal-lead">
   <p class="lead-meta">
-    <Chip kind="format">{format}</Chip><TopicChip id={topic} /><span class="minutes">{minutes} min</span>
+    <Chip kind="format">{format}</Chip>{" "}<TopicChip id={topic} />{" "}<span class="minutes">{minutes} min</span>
   </p>
   <h3 class="type-title-serif-lead">{title}</h3>
   <p class="type-body-reading">{excerpt}</p>
