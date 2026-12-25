@@ -11,12 +11,12 @@ import { checkAll } from "../../lib/content/check-all.mjs";
 import { ENTRY_COLLECTIONS } from "../../lib/content/collections.mjs";
 import WorkbenchLayout from "../WorkbenchLayout.astro";
 import { IMAGE_KINDS } from "../media.mjs";
-import { yaml } from "../write.mjs";
+import { parseYaml } from "../../lib/content/yaml.mjs";
 
 const root = process.cwd();
 const token = (globalThis as { __workbenchToken?: string }).__workbenchToken ?? "";
 const listFile = "src/content/media.yaml";
-const items = ((existsSync(join(root, listFile)) ? yaml.load(readFileSync(join(root, listFile), "utf8"), { schema: yaml.JSON_SCHEMA }) : []) ?? []) as Record<string, any>[];
+const items = ((existsSync(join(root, listFile)) ? parseYaml(readFileSync(join(root, listFile), "utf8"), { dates: false }) : []) ?? []) as Record<string, any>[];
 const problems = (await checkAll(root)).filter((p) => p.file === listFile);
 
 // Which entries name each media item.

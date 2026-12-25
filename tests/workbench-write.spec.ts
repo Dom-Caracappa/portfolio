@@ -5,23 +5,21 @@
 import { test, expect } from "@playwright/test";
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { Readable } from "node:stream";
 import { editEntry, newEntry, readEntry } from "../src/workbench/write.mjs";
 import { createApi, hashOf, isLoopback, localPagesOnly } from "../src/workbench/api.mjs";
 import { addMedia } from "../src/workbench/media.mjs";
+import { parseYaml } from "../src/lib/content/yaml.mjs";
 
-const fromAstro = createRequire(createRequire(import.meta.url).resolve("astro/package.json"));
-const yaml = fromAstro("js-yaml");
 
 const MARKDOWN = ["work", "lab", "journal", "practice"];
 const entryFiles = MARKDOWN.flatMap((c) =>
   existsSync(`src/content/${c}`) ? readdirSync(`src/content/${c}`).filter((n) => n.endsWith(".md")).map((n) => `src/content/${c}/${n}`) : [],
 );
 const templateFiles = MARKDOWN.map((c) => `Claude/templates/content/${c}.md`);
-const frontmatterOf = (text: string) => yaml.load(/^---\n([\s\S]*?)\n---/.exec(text)![1]);
+const frontmatterOf = (text: string) => parseYaml(/^---\n([\s\S]*?)\n---/.exec(text)![1]);
 
 test.describe("field writer: keeps files as they are (R8)", () => {
   for (const file of [...entryFiles, ...templateFiles]) {
