@@ -1,3 +1,4 @@
+// @ts-check
 // Check every content entry at once (Phase 5 step P5-3a; workbench
 // architecture §5.2, requirements R2 and R13–R16).
 //
@@ -30,6 +31,17 @@ const { createMarkdownProcessor } = await import(fromAstro.resolve("@astrojs/mar
 export const MARKDOWN_COLLECTIONS = ENTRY_COLLECTIONS;
 /** Collections stored as one YAML list each. Kept in step with src/content.config.ts. */
 export const DATA_COLLECTIONS = { topics: "topics.yaml", media: "media.yaml" };
+/**
+ * The names of DATA_COLLECTIONS, typed so each can pick its schema.
+ * @type {(keyof typeof DATA_COLLECTIONS)[]}
+ */
+const DATA_NAMES = ["topics", "media"];
+
+/** @typedef {import("./markdown-checks.mjs").MdNode} MdNode */
+/** @typedef {import("./collections.mjs").EntryCollection} EntryCollection */
+/** @typedef {import("astro/zod").ZodIssue} ZodIssue */
+/** @typedef {Record<string, Set<string>>} Ids the ids in each collection, and draftMedia: the draft media items */
+/** @typedef {{ render: (body: string) => Promise<unknown> }} MarkdownProcessor Astro's Markdown processor */
 
 /**
  * @typedef {object} Problem
@@ -41,7 +53,7 @@ export const DATA_COLLECTIONS = { topics: "topics.yaml", media: "media.yaml" };
  * @property {string} message what is wrong and what to do, in plain words
  */
 
-/** Split a Markdown file into its front matter and body, as the tests do. */
+/** Split a Markdown file into its front matter and body, as the tests do. @param {string} source */
 function splitFrontmatter(source) {
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(source);
   if (!match) return { frontmatterText: "", body: source, bodyLine: 1, hasFrontmatter: false };
@@ -53,6 +65,10 @@ function splitFrontmatter(source) {
  * The 1-based line of a front-matter field, counting from `offset`. For an
  * item of a list written one item per line ("works:" then "  - …"), the
  * item's own line.
+ * @param {string} text the front matter
+ * @param {(string | number)[]} path the field's path, as a schema issue gives it
+ * @param {number} offset the line the front matter starts on
+ * @returns {number | undefined}
  */
 function fieldLine(text, path, offset) {
   const [key, index] = path;
@@ -69,7 +85,7 @@ function fieldLine(text, path, offset) {
   return at + offset;
 }
 
-/** The 1-based line of the YAML list item whose id is `id`. */
+/** The 1-based line of the YAML list item whose id is `id`. @param {string} text @param {string} id */
 function itemLine(text, id) {
   const lines = text.split("\n");
   const pattern = new RegExp(`^-\\s+id:\\s*["']?${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']?\\s*(#.*)?$`);
@@ -77,7 +93,10 @@ function itemLine(text, id) {
   return at === -1 ? undefined : at + 1;
 }
 
-/** The 1-based line of `key:` inside the YAML list item that starts on `start`. */
+/**
+ * The 1-based line of `key:` inside the YAML list item that starts on `start`.
+ * @param {string} text @param {number} start @param {string} key
+ */
 function fieldLineInItem(text, start, key) {
   const lines = text.split("\n");
   for (let i = start; i < lines.length; i++) {
@@ -87,9 +106,15 @@ function fieldLineInItem(text, start, key) {
   return start;
 }
 
-/** The value at an issue's path in the entry, if there is one. */
+/**
+ * The value at an issue's path in the entry, if there is one.
+ * @param {unknown} data
+ * @param {(string | number)[]} path
+ * @returns {unknown}
+ */
 function valueAt(data, path) {
-  return path.reduce((value, key) => (value == null ? undefined : value[key]), data);
+  // Object() lets any value be read by key, as the entry's own lookups would.
+  return path.reduce((value, key) => (value == null ? undefined : Object(value)[key]), data);
 }
 
 /**
@@ -98,6 +123,8 @@ function valueAt(data, path) {
  * the rest get it in front. A placeholder left in a field that isn't text,
  * such as a date or true-or-false, otherwise fails as the wrong type, so
  * the message says it is a placeholder (friction log C2, C3).
+ * @param {ZodIssue} issue
+ * @param {unknown} data the entry's fields
  */
 function issueMessage(issue, data) {
   const field = issue.path.join(".");
@@ -110,12 +137,17 @@ function issueMessage(issue, data) {
 }
 
 /** Curly quotes and dashes back to the plain characters an author types. */
+/** @param {string} text */
 const plain = (text) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/–/g, "--").replace(/—/g, "---");
 
 /**
  * Body messages quote placeholders as Markdown renders them, with curly
  * apostrophes, which can't be found in the file (C6). Quote each one as
  * written instead, and give the line it is on.
+ * @param {string} message
+ * @param {string} body
+ * @param {number} bodyLine the line the body starts on
+ * @returns {{ message: string, line?: number }}
  */
 function asWritten(message, body, bodyLine) {
   const quoted = PLACEHOLDER.exec(message);
@@ -131,8 +163,13 @@ function asWritten(message, body, bodyLine) {
   return { message };
 }
 
-/** The ids that exist in each collection, read from the files. */
+/**
+ * The ids that exist in each collection, read from the files.
+ * @param {string} contentDir
+ * @returns {Ids}
+ */
 function existingIds(contentDir) {
+  /** @type {Ids} */
   const ids = {};
   for (const collection of MARKDOWN_COLLECTIONS) {
     const folder = join(contentDir, collection);
@@ -149,7 +186,11 @@ function existingIds(contentDir) {
   return ids;
 }
 
-/** Schemas whose references and images are checked against the files, for an entry in `entryDir`. */
+/**
+ * Schemas whose references and images are checked against the files, for an entry in `entryDir`.
+ * @param {Ids} ids
+ * @param {string} entryDir
+ */
 function schemasFor(ids, entryDir) {
   return makeSchemas({
     reference: (collection) =>
@@ -169,18 +210,36 @@ function schemasFor(ids, entryDir) {
   });
 }
 
-/** The Markdown tree Astro produces for a body. */
+/**
+ * The Markdown tree Astro produces for a body.
+ * @param {MarkdownProcessor} processor
+ * @param {{ tree: MdNode | undefined }} captured where the processor's plugin puts the tree
+ * @param {string} body
+ * @returns {Promise<MdNode>}
+ */
 async function treeOf(processor, captured, body) {
   await processor.render(body);
+  if (!captured.tree) throw new Error("Astro's Markdown processor gave no tree.");
   return captured.tree;
+}
+
+/**
+ * Where and why js-yaml couldn't read a file: its 0-based line, if it gives one.
+ * @param {unknown} error
+ * @returns {{ line: number | undefined, reason: string }}
+ */
+function yamlFailure(error) {
+  /** @type {{ mark?: { line?: unknown }, reason?: unknown, message?: unknown }} */
+  const e = typeof error === "object" && error !== null ? error : {};
+  return { line: typeof e.mark?.line === "number" ? e.mark.line : undefined, reason: String(e.reason ?? e.message) };
 }
 
 /**
  * Every problem in one Markdown entry: its file name, its front matter
  * against the schemas, and its body against the Markdown checks.
  * @param {string} file the entry's absolute path
- * @param {string} collection the collection it belongs to
- * @param {{ ids: ReturnType<typeof existingIds>, processor: any, captured: { tree: unknown }, add: (problem: object) => void }} context
+ * @param {EntryCollection} collection the collection it belongs to
+ * @param {{ ids: Ids, processor: MarkdownProcessor, captured: { tree: MdNode | undefined }, add: (problem: Problem) => void }} context
  */
 async function checkMarkdownEntry(file, collection, { ids, processor, captured, add }) {
   const folder = dirname(file);
@@ -197,6 +256,7 @@ async function checkMarkdownEntry(file, collection, { ids, processor, captured, 
   }
 
   const { frontmatterText, body, bodyLine, hasFrontmatter } = splitFrontmatter(source);
+  /** @type {Record<string, unknown>} */
   let frontmatter = {};
   if (!hasFrontmatter) {
     add({ severity: "error", file, entry, line: 1, message: "The file has no front matter. Start it with a line of three hyphens (---), as the templates do." });
@@ -204,8 +264,8 @@ async function checkMarkdownEntry(file, collection, { ids, processor, captured, 
     try {
       frontmatter = yaml.load(frontmatterText) ?? {};
     } catch (error) {
-      const line = typeof error.mark?.line === "number" ? error.mark.line + 2 : undefined;
-      add({ severity: "error", file, entry, line, message: `The front matter isn't valid YAML: ${error.reason ?? error.message}.` });
+      const { line, reason } = yamlFailure(error);
+      add({ severity: "error", file, entry, line: line === undefined ? undefined : line + 2, message: `The front matter isn't valid YAML: ${reason}.` });
       return;
     }
   }
@@ -242,8 +302,8 @@ async function checkMarkdownEntry(file, collection, { ids, processor, captured, 
  * Every problem in one YAML collection file: duplicate ids, the YAML itself,
  * and each item against the schemas.
  * @param {string} file the file's absolute path
- * @param {string} collection the collection it holds
- * @param {{ ids: ReturnType<typeof existingIds>, add: (problem: object) => void }} context
+ * @param {keyof typeof DATA_COLLECTIONS} collection the collection it holds
+ * @param {{ ids: Ids, add: (problem: Problem) => void }} context
  */
 function checkDataFile(file, collection, { ids, add }) {
   const text = readFileSync(file, "utf8");
@@ -258,12 +318,13 @@ function checkDataFile(file, collection, { ids, add }) {
     });
   }
 
+  /** @type {unknown} */
   let items;
   try {
     items = yaml.load(text) ?? [];
   } catch (error) {
-    const line = typeof error.mark?.line === "number" ? error.mark.line + 1 : undefined;
-    add({ severity: "error", file, line, message: `The file isn't valid YAML: ${error.reason ?? error.message}.` });
+    const { line, reason } = yamlFailure(error);
+    add({ severity: "error", file, line: line === undefined ? undefined : line + 1, message: `The file isn't valid YAML: ${reason}.` });
     return;
   }
   if (!Array.isArray(items)) {
@@ -298,13 +359,16 @@ function checkDataFile(file, collection, { ids, add }) {
  */
 export async function checkAll(root = process.cwd()) {
   const contentDir = join(root, "src", "content");
+  /** @type {Problem[]} */
   const problems = [];
+  /** @param {Problem} problem with `file` as an absolute path */
   const add = (problem) => problems.push({ ...problem, file: relative(root, problem.file) });
   const ids = existingIds(contentDir);
 
+  /** @type {{ tree: MdNode | undefined }} */
   const captured = { tree: undefined };
   const processor = await createMarkdownProcessor({
-    remarkPlugins: [() => (tree) => void (captured.tree = tree)],
+    remarkPlugins: [() => (/** @type {MdNode} */ tree) => void (captured.tree = tree)],
     syntaxHighlight: false,
   });
 
@@ -318,15 +382,15 @@ export async function checkAll(root = process.cwd()) {
   }
 
   // YAML collections.
-  for (const [collection, fileName] of Object.entries(DATA_COLLECTIONS)) {
-    const file = join(contentDir, fileName);
+  for (const collection of DATA_NAMES) {
+    const file = join(contentDir, DATA_COLLECTIONS[collection]);
     if (existsSync(file)) checkDataFile(file, collection, { ids, add });
   }
 
   return problems;
 }
 
-/** One problem as a line of text: "file:line  entry  message". */
+/** One problem as a line of text: "file:line  entry  message". @param {Problem} problem */
 export function formatProblem(problem) {
   const where = problem.line ? `${problem.file}:${problem.line}` : problem.file;
   return `${where}  ${problem.severity === "warning" ? "warning: " : ""}${problem.message}`;
@@ -350,6 +414,7 @@ export function formatProblem(problem) {
  */
 export function listEntries(root = process.cwd()) {
   const contentDir = join(root, "src", "content");
+  /** @type {EntrySummary[]} */
   const entries = [];
   for (const collection of MARKDOWN_COLLECTIONS) {
     const folder = join(contentDir, collection);
@@ -358,6 +423,7 @@ export function listEntries(root = process.cwd()) {
       if (!name.endsWith(".md")) continue;
       const file = join(folder, name);
       const id = name.slice(0, -3);
+      /** @type {Record<string, unknown>} */
       let frontmatter = {};
       try {
         frontmatter = yaml.load(splitFrontmatter(readFileSync(file, "utf8")).frontmatterText) ?? {};
@@ -370,6 +436,7 @@ export function listEntries(root = process.cwd()) {
   }
   const mediaFile = join(contentDir, DATA_COLLECTIONS.media);
   if (existsSync(mediaFile)) {
+    /** @type {unknown} */
     let items = [];
     try {
       items = yaml.load(readFileSync(mediaFile, "utf8")) ?? [];

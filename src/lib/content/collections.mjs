@@ -1,3 +1,4 @@
+// @ts-check
 // The collections of Markdown entries: practice, work, lab and journal
 // (content model §4). This is the one list; code that needs to know whether
 // something is an entry collection imports it rather than spelling the names
@@ -24,6 +25,7 @@ export const ENTRY_COLLECTIONS = ["practice", "work", "lab", "journal"];
  * @param {unknown} name
  * @returns {name is EntryCollection}
  */
+// The cast only lets includes() accept any value; includes() is the check.
 export const isEntryCollection = (name) => ENTRY_COLLECTIONS.includes(/** @type {EntryCollection} */ (name));
 
 /**

@@ -318,6 +318,27 @@ test.describe("endpoint: writes only where it may (R7)", () => {
     expect((await call(root, "new", { collection: "../../x", id: "a", changes: {} })).status).toBe(403);
     expect((await call(root, "new", { collection: "topics", id: "a", changes: {} })).status).toBe(422);
   });
+
+  test("a request with the wrong kinds of value is refused, and changes nothing", async () => {
+    const root = project();
+    const file = "src/content/work/pi-hole-setup.md";
+    const { hash } = (await call(root, "load", { file })).data;
+    const before = snapshot(root);
+    const cases: [unknown, string][] = [
+      [["a list, not an object"], "The request must be a JSON object."],
+      [{ file, hash, changes: "title: X" }, "The changes must be a set of fields."],
+      [{ file, hash, changes: {}, body: 5 }, "The body must be text."],
+    ];
+    for (const [body, error] of cases) {
+      const reply = await call(root, "save", body);
+      expect(reply.status).toBe(400);
+      expect(reply.data.error).toBe(error);
+    }
+    const reply = await call(root, "new", { collection: 7, id: "a", changes: {} });
+    expect(reply.status).toBe(400);
+    expect(reply.data.error).toBe("No collection was given.");
+    expect(snapshot(root)).toEqual(before);
+  });
 });
 
 test.describe("endpoint: adding an image writes nothing until every check passes", () => {

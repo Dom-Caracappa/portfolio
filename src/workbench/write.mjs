@@ -1,3 +1,4 @@
+// @ts-check
 // The workbench's field writer (Phase 5 step P5-4a; architecture H5;
 // requirements R7, R8, R26, R27). No new dependency.
 //
@@ -58,14 +59,28 @@ export function readEntry(text) {
 /** A refusal the author can act on, in plain words. */
 export class WriteError extends Error {}
 
-/** True for a value the writer can write: text, a date, true or false, or a list of text. */
+/**
+ * True for a plain object (not null, not a list), such as a JSON object.
+ * @param {unknown} value
+ * @returns {value is Record<string, unknown>}
+ */
+export const isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * True for a value the writer can write: text, a date, true or false, or a list of text.
+ * @param {unknown} value
+ */
 function isSimple(value) {
   if (value === undefined || value === null) return true;
   if (["string", "boolean", "number"].includes(typeof value)) return true;
   return Array.isArray(value) && value.every((item) => typeof item === "string" || typeof item === "number");
 }
 
-/** True if any of the field's lines carries a comment: a whole-line one, or one after the value. */
+/**
+ * True if any of the field's lines carries a comment: a whole-line one, or one after the value.
+ * @param {string[]} fieldLines
+ * @param {unknown} value the field's value as read
+ */
 function hasComment(fieldLines, value) {
   if (fieldLines.slice(1).some((line) => /^\s*#/.test(line))) return true;
   return fieldLines.some((line, i) => {
@@ -80,12 +95,15 @@ function hasComment(fieldLines, value) {
   });
 }
 
+/** @param {unknown} a @param {unknown} b */
 const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
  * A scalar as YAML text: plain when YAML reads it back unchanged, otherwise
  * double-quoted. `flow` checks it as an item of a one-line list, where a
  * comma or bracket would split it.
+ * @param {unknown} value
+ * @param {{ quote?: boolean, flow?: boolean }} [options]
  */
 function scalar(value, { quote = false, flow = false } = {}) {
   if (typeof value === "boolean" || typeof value === "number") return String(value);
@@ -101,7 +119,12 @@ function scalar(value, { quote = false, flow = false } = {}) {
   return JSON.stringify(text);
 }
 
-/** The lines for one field. `like` is the field's current lines, to keep their list style. */
+/**
+ * The lines for one field. `like` is the field's current lines, to keep their list style.
+ * @param {string} name
+ * @param {unknown} value
+ * @param {string[]} [like]
+ */
 function fieldLines(name, value, like = []) {
   if (Array.isArray(value)) {
     const flow = like.length === 1 && /:\s*\[/.test(like[0]);

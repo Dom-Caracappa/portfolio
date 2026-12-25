@@ -1,38 +1,87 @@
+// @ts-check
 // The edit screen's script (Portfolio V1). Reads the form, sends changes
 // to the local endpoint with the page's token, and shows the result: the
 // entry's problems, its readiness, and a refreshed preview. Runs in the
 // browser, on the workbench's own page only.
 
-/** Posts to a workbench action; returns the JSON answer, or throws its message. */
+/**
+ * One problem, as the endpoint sends it (check-all.mjs's Problem).
+ * @typedef {import("../lib/content/check-all.mjs").Problem} Problem
+ */
+
+/**
+ * The endpoint's answer. Each action sends some of these.
+ * @typedef {{ error?: string, hash?: string, problems?: Problem[] }} Answer
+ */
+
+/**
+ * The element `selector` finds in `scope`, of the kind the script needs. The
+ * edit page always has it; if a change to the page lost it, the error says
+ * which one.
+ * @template {Element} T
+ * @param {ParentNode} scope
+ * @param {string} selector
+ * @param {{ new (): T, prototype: T }} kind such as HTMLTextAreaElement
+ * @returns {T}
+ */
+function find(scope, selector, kind) {
+  const element = scope.querySelector(selector);
+  if (!(element instanceof kind)) throw new Error(`The edit page has no ${kind.name} at "${selector}".`);
+  return element;
+}
+
+/**
+ * A field's text control: its input, text area or menu.
+ * @param {ParentNode} field
+ */
+function controlOf(field) {
+  const control = field.querySelector("input, textarea, select");
+  if (control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement || control instanceof HTMLSelectElement) return control;
+  throw new Error("A field on the edit page has no input, text area or menu.");
+}
+
+/**
+ * Posts to a workbench action; returns the JSON answer, or throws its message.
+ * @param {string} action
+ * @param {string} token
+ * @param {object} data
+ * @returns {Promise<Answer>}
+ */
 async function call(action, token, data) {
   const res = await fetch(`/_workbench/api/${action}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-workbench-token": token },
     body: JSON.stringify(data),
   });
+  /** @type {Answer} */
   const json = await res.json().catch(() => ({ error: "The workbench gave an answer that isn't JSON." }));
   if (!res.ok) throw new Error(json.error ?? `The workbench refused (${res.status}).`);
   return json;
 }
 
-/** The form's values, as the writer takes them. An empty optional field is removed. */
+/**
+ * The form's values, as the writer takes them. An empty optional field is removed.
+ * @param {ParentNode} form
+ * @returns {Record<string, unknown>}
+ */
 export function readForm(form) {
+  /** @type {Record<string, unknown>} */
   const changes = {};
   for (const field of form.querySelectorAll("[data-name]")) {
-    const name = field.dataset.name;
+    if (!(field instanceof HTMLElement)) continue;
+    const name = field.dataset.name ?? "";
     const type = field.dataset.type;
     if (type === "boolean") {
-      const on = field.querySelector("input").checked;
+      const on = find(field, "input", HTMLInputElement).checked;
       changes[name] = name === "draft" ? on : on || undefined;
     } else if (type === "refs") {
-      const ids = [...field.querySelectorAll("input:checked")].map((i) => i.value);
+      const ids = [...field.querySelectorAll("input:checked")].flatMap((i) => (i instanceof HTMLInputElement ? [i.value] : []));
       changes[name] = ids.length ? ids : undefined;
     } else if (type === "list") {
-      const items = field.querySelector("textarea").value.split("\n").map((s) => s.trim()).filter(Boolean);
+      const items = find(field, "textarea", HTMLTextAreaElement).value.split("\n").map((s) => s.trim()).filter(Boolean);
       changes[name] = items.length || field.dataset.keepEmpty ? items : undefined;
     } else {
-      const control = field.querySelector("input, textarea, select");
-      const value = control.value.trim();
+      const value = controlOf(field).value.trim();
       if (value === "") changes[name] = undefined;
       else if (type === "number" && /^\d+$/.test(value)) changes[name] = Number(value);
       else changes[name] = value;
@@ -43,10 +92,20 @@ export function readForm(form) {
   return changes;
 }
 
+/** @type {Record<string, string>} */
+const ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
+
+/** Text made safe to put in HTML. @param {unknown} text */
 function escape(text) {
-  return String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  return String(text).replace(/[&<>"]/g, (c) => ENTITIES[c]);
 }
 
+/**
+ * The entry's state: its kind, a label and what to do.
+ * @param {Problem[]} problems
+ * @param {boolean} draft
+ * @returns {[string, string, string]}
+ */
 function readiness(problems, draft) {
   const errors = problems.filter((p) => p.severity === "error").length;
   const warnings = problems.length - errors;
@@ -57,6 +116,7 @@ function readiness(problems, draft) {
   return ["published", "Published and passing", "This entry is on the site once it's merged into main."];
 }
 
+/** @param {HTMLElement} box @param {Problem[]} problems @param {boolean} draft */
 function showProblems(box, problems, draft) {
   const [kind, label, detail] = readiness(problems, draft);
   box.innerHTML =
@@ -73,15 +133,20 @@ function showProblems(box, problems, draft) {
 
 export function initEdit() {
   const root = document.querySelector(".wb-edit");
-  if (!root) return;
-  const { file, token } = root.dataset;
-  const form = root.querySelector("#wb-form");
-  const message = root.querySelector("#wb-message");
-  const ready = root.querySelector("#wb-ready");
-  const body = root.querySelector("#f-body");
+  if (!(root instanceof HTMLElement)) return;
+  // A function declared below can be called before this line, so the check
+  // above doesn't carry into it; `page` holds the checked element.
+  const page = root;
+  const { file = "", token = "" } = root.dataset;
+  const form = find(root, "#wb-form", HTMLFormElement);
+  const message = find(root, "#wb-message", HTMLElement);
+  const ready = find(root, "#wb-ready", HTMLElement);
+  const body = find(root, "#f-body", HTMLTextAreaElement);
+  const checkButton = find(form, '[data-action="check"]', HTMLButtonElement);
   let hash = "";
   let busy = false;
 
+  /** @param {string} text @param {string} [kind] "ok", "error" or none */
   const say = (text, kind = "") => {
     message.textContent = text;
     message.dataset.kind = kind;
@@ -96,12 +161,14 @@ export function initEdit() {
   if (remembered && Date.now() - remembered.at < 30_000) {
     say(remembered.text ?? "Saved. The checks above are for the saved file.", remembered.kind ?? "ok");
   }
+  /** @param {string | undefined} text @param {string} kind */
   const remember = (text, kind) => sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), text, kind }));
 
   call("load", token, { file })
-    .then((r) => (hash = r.hash))
+    .then((r) => (hash = r.hash ?? ""))
     .catch((e) => say(e.message, "error"));
 
+  /** @param {"save" | "check"} action */
   async function run(action) {
     if (busy) return;
     busy = true;
@@ -115,14 +182,15 @@ export function initEdit() {
     try {
       const result = await call(action, token, { file, hash, changes, body: body.value });
       if (result.hash) hash = result.hash;
-      showProblems(ready, result.problems, changes.draft === true);
-      const errors = result.problems.filter((p) => p.severity === "error").length;
+      const problems = result.problems ?? [];
+      showProblems(ready, problems, changes.draft === true);
+      const errors = problems.filter((p) => p.severity === "error").length;
       if (action === "save") {
         const text = errors ? `Saved, with ${errors} ${errors === 1 ? "error" : "errors"} to fix before it can be published.` : "Saved.";
         say(text, errors ? "error" : "ok");
         // The dev server may still reload the page: keep the message for it.
         remember(text, errors ? "error" : "ok");
-        for (const frame of root.querySelectorAll("iframe")) frame.src = frame.src;
+        for (const frame of page.querySelectorAll("iframe")) frame.src = frame.src;
       } else {
         say(errors ? `Checked: ${errors} ${errors === 1 ? "error" : "errors"}. Nothing was saved.` : "Checked: no errors. Nothing was saved yet.", errors ? "error" : "ok");
       }
@@ -130,7 +198,7 @@ export function initEdit() {
     } catch (e) {
       sessionStorage.removeItem(key);
       if (action === "save") dirty = true;
-      say(e.message, "error");
+      say(e instanceof Error ? e.message : String(e), "error");
     } finally {
       busy = false;
       form.removeAttribute("aria-busy");
@@ -154,5 +222,5 @@ export function initEdit() {
     e.preventDefault();
     run("save");
   });
-  form.querySelector('[data-action="check"]').addEventListener("click", () => run("check"));
+  checkButton.addEventListener("click", () => run("check"));
 }

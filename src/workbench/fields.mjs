@@ -1,3 +1,4 @@
+// @ts-check
 // The workbench form's fields (Portfolio V1; workbench screens S3–S7).
 // One description per field the form can edit: what it is, an example and
 // what kind of input it takes. The rules themselves stay in the schemas

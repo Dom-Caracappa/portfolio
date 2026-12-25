@@ -35,32 +35,58 @@ Once per computer, for example a new one. Nothing in the project is tied to a pa
    ```
 
    Run the remaining steps in the `portfolio` folder.
-3. **Node.js 22.23.4**, the version in `.nvmrc`. A version manager reads that file. With [nvm](https://github.com/nvm-sh/nvm):
+3. **nvm**, the [Node version manager](https://github.com/nvm-sh/nvm), so the project's own Node version is used. On a Mac, in Terminal (zsh), make sure the shell's settings file exists, so the installer can add nvm to it:
+
+   ```bash
+   touch ~/.zshrc
+   ```
+
+   Then install nvm:
+
+   ```bash
+   curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
+   ```
+
+   Open a new Terminal window, then check that it's there:
+
+   ```bash
+   nvm --version
+   ```
+
+   It prints `0.42.0`. If it says `command not found`, close the window, open a new one, and try again. Use nvm's Node for this project, not Homebrew's: a Homebrew Node can be a different version, and can break when Homebrew updates its libraries (for example, `node` fails with "Library not loaded").
+4. **Node.js 22.23.4**, the version in `.nvmrc`. nvm reads that file:
 
    ```bash
    nvm install
    ```
 
-4. **pnpm 10.30.3**, the version `package.json` pins. Node's Corepack provides it:
+   Then check it:
+
+   ```bash
+   node --version
+   ```
+
+   It prints `v22.23.4`.
+5. **pnpm 10.30.3**, the version `package.json` pins. Node's Corepack provides it:
 
    ```bash
    corepack enable
    ```
 
-5. **The packages:**
+6. **The packages:**
 
    ```bash
    pnpm install --frozen-lockfile
    ```
 
    This installs exactly the versions in `pnpm-lock.yaml`. `node_modules` is never copied between computers.
-6. **The test browser** (for `pnpm test`), once:
+7. **The test browser** (for `pnpm test`), once:
 
    ```bash
    pnpm exec playwright install chromium
    ```
 
-7. **Docker Desktop** (only for the screenshot tests). `pnpm test:visual` runs them in the same pinned Playwright image as CI (decision 0058). The first run downloads the image, about 3.5 GB. Without Docker, `pnpm test` runs everything else and skips the screenshot comparisons, saying why.
+8. **Docker Desktop** (only for the screenshot tests). `pnpm test:visual` runs them in the same pinned Playwright image as CI (decision 0058). The first run downloads the image, about 3.5 GB. Without Docker, `pnpm test` runs everything else and skips the screenshot comparisons, saying why.
 
 ### Running the site
 
@@ -220,6 +246,7 @@ Pages read content through `src/lib/site/entries.ts`, which leaves drafts out in
 - **A new topic:** add it to `src/content/topics.yaml` (id, label, optionally destination). Never remove or rename one that entries use.
 - **Colours, type and spacing:** the design tokens in `src/styles/tokens.css`. The design-system gallery at `/design-system/` shows every component; change it there first and look. Concept E is the design authority.
 - **A field's rules:** `src/lib/content/schemas.ts`. Then run `pnpm content:check`, the build, and the tests (`pnpm test`); add a parity case in `tests/parity.spec.ts` for a new rule; and add the field to `src/workbench/fields.mjs` so the form offers it.
+- **A new `.mjs` file under `src/`:** start it with `// @ts-check`, as every existing one does, so `pnpm typecheck` checks it. Its types are JSDoc comments (`@param`, `@returns`, `@type`). Check a value's kind (`typeof`, `instanceof`) rather than casting it; a cast needs a comment saying why (decision 0060).
 - **Before merging any change:** `pnpm build`, `pnpm typecheck` and `pnpm test`. The tests check every page for sideways scrolling at eight widths and for accessibility (axe) at the narrowest and widest, compare screenshots, check every internal link and image, and check that no draft is built. Outside the pinned Playwright image `pnpm test` skips the screenshot comparisons; run `pnpm test:visual` (needs Docker) or rely on CI, which runs in that image. A screenshot difference you intended is accepted with `pnpm test:visual:update` (decision 0058).
 - **The workbench:** `pnpm test:workbench` runs its own tests in a dev server.
 
