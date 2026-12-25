@@ -3,13 +3,13 @@
 // are its validation checklist (§12) and the "A" numbers its accessibility
 // requirements (§2). Astro's `reference()` and `image()` helpers are passed
 // in, so tests can check these schemas without running a build.
-import { z, type ZodTypeAny } from "astro/zod";
+import { z } from "astro/zod";
 
 export interface SchemaHelpers {
   /** Astro's `reference(collection)`, or a stand-in in tests. */
-  reference: (collection: string) => ZodTypeAny;
+  reference: (collection: string) => z.ZodType;
   /** Astro's `image()` from the schema context, or a stand-in in tests. */
-  image: () => ZodTypeAny;
+  image: () => z.ZodType;
 }
 
 // ---------------------------------------------------------------------------
@@ -34,7 +34,7 @@ export function isSlug(value: string): boolean {
 export const plainDate = z
   .any()
   .superRefine((value, ctx) => {
-    const issue = (message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+    const issue = (message: string) => ctx.addIssue({ code: "custom", message });
     if (value instanceof Date) return issue('Put the date in quotes, for example date: "2026-12-21"');
     if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
       return issue('Use a date in quotes in the form "YYYY-MM-DD"');
@@ -58,7 +58,6 @@ export const languageTag = z.string().refine((value) => {
 
 /** An absolute http(s) address. */
 export const webAddress = z
-  .string()
   .url()
   .refine((value) => /^https?:\/\//.test(value), "Use an http or https address");
 
@@ -72,11 +71,17 @@ export const siteOrWebAddress = z
 
 /** A placeholder left from a template, such as <<Title>> (W3; audit finding G4). No space just inside the brackets, so "x << 2 and y >> 3" isn't one. */
 export const PLACEHOLDER = /<<(?!\s)[^<>]+(?<!\s)>>/;
-/** Fails a value that still holds a placeholder. The message names the field, because Astro's build output leaves the field out of custom messages. */
+/**
+ * The start of the message for a value that still holds a placeholder. The
+ * build names the field in front of it ("title: Still holds…"); the content
+ * checker words it "`title` still holds…" (check-all.mjs).
+ */
+export const PLACEHOLDER_MESSAGE = "Still holds the placeholder";
+/** Fails a value that still holds a placeholder. */
 const noPlaceholder = (value: string, ctx: z.RefinementCtx) => {
   const match = PLACEHOLDER.exec(value);
   if (match) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: `\`${ctx.path.join(".")}\` still holds the placeholder ${match[0]}. Replace it with your text` });
+    ctx.addIssue({ code: "custom", message: `${PLACEHOLDER_MESSAGE} ${match[0]}. Replace it with your text` });
   }
 };
 
@@ -110,8 +115,8 @@ export const caseStudySections = ["Problem", "My role", "Approach", "Work perfor
 // every rule applies in full, as before.
 
 /** The value at a path in an entry. */
-function valueAt(data: unknown, path: (string | number)[]): unknown {
-  return path.reduce<unknown>((value, key) => (value == null ? undefined : (value as Record<string | number, unknown>)[key]), data);
+function valueAt(data: unknown, path: PropertyKey[]): unknown {
+  return path.reduce<unknown>((value, key) => (value == null ? undefined : (value as Record<PropertyKey, unknown>)[key]), data);
 }
 
 /**
@@ -119,7 +124,7 @@ function valueAt(data: unknown, path: (string | number)[]): unknown {
  * empty, a value that is still a placeholder, or a use of a draft media
  * item. Anything else is a real mistake, even in a draft.
  */
-export function isUnfinished(issue: z.ZodIssue, entry: unknown): boolean {
+export function isUnfinished(issue: z.core.$ZodIssue, entry: unknown): boolean {
   const value = valueAt(entry, issue.path);
   if (value === undefined || value === "" || (Array.isArray(value) && value.length === 0)) return true;
   if (typeof value === "string" && PLACEHOLDER.test(value)) return true;
@@ -131,14 +136,17 @@ export const isDraft = (entry: unknown): boolean =>
   typeof entry === "object" && entry !== null && (entry as { draft?: unknown }).draft === true;
 
 /** A schema that lets a draft's unfinished fields through, and applies every other rule. */
-function draftAware(schema: ZodTypeAny): ZodTypeAny {
+function draftAware(schema: z.ZodType): z.ZodType {
   return z.unknown().transform((value, ctx) => {
     const result = schema.safeParse(value);
     if (result.success) return result.data;
     const draft = isDraft(value);
     const problems = result.error.issues.filter((issue) => !(draft && isUnfinished(issue, value)));
     if (problems.length === 0) return value;
-    for (const issue of problems) ctx.addIssue(issue as z.IssueData);
+    // Each problem is passed on with its own path and message, as the build
+    // reports it ("title: …"). Its code becomes "custom": Zod 4 takes back
+    // only issues it is building, not finished ones.
+    for (const issue of problems) ctx.addIssue({ code: "custom", path: [...issue.path], message: issue.message });
     return z.NEVER;
   });
 }
@@ -188,7 +196,7 @@ export function makeSchemas({ reference, image }: SchemaHelpers) {
   /** `updated` may not be earlier than `date` (V3). */
   const datesInOrder = (data: { date?: string; updated?: string }, ctx: z.RefinementCtx) => {
     if (data.date && data.updated && data.updated < data.date) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["updated"], message: "`updated` is earlier than `date`" });
+      ctx.addIssue({ code: "custom", path: ["updated"], message: "`updated` is earlier than `date`" });
     }
   };
 
@@ -204,7 +212,7 @@ export function makeSchemas({ reference, image }: SchemaHelpers) {
     .superRefine((value, ctx) => {
       // A download says its format and size in the link text (A10).
       if (value.format.toUpperCase() !== "HTML" && !value.size) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["size"], message: "A download needs its size, for example \"1.2 MB\"" });
+        ctx.addIssue({ code: "custom", path: ["size"], message: "A download needs its size, for example \"1.2 MB\"" });
       }
     });
 
@@ -228,10 +236,10 @@ export function makeSchemas({ reference, image }: SchemaHelpers) {
     .superRefine((data, ctx) => {
       datesInOrder(data, ctx);
       if (data.kind === "case-study" && !data.role) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["role"], message: "A case study needs `role` (Charter §5.2)" });
+        ctx.addIssue({ code: "custom", path: ["role"], message: "A case study needs `role` (Charter §5.2)" });
       }
       if (data.kind === "publication" && !data.venue) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["venue"], message: "A publication needs `venue`" });
+        ctx.addIssue({ code: "custom", path: ["venue"], message: "A publication needs `venue`" });
       }
     });
 
@@ -253,10 +261,10 @@ export function makeSchemas({ reference, image }: SchemaHelpers) {
       // Empty only for planned work (Q12, V6).
       if (data.status !== "planned") {
         if (data.works.length === 0) {
-          ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["works"], message: "Say what works; only a planned entry may leave this empty" });
+          ctx.addIssue({ code: "custom", path: ["works"], message: "Say what works; only a planned entry may leave this empty" });
         }
         if (data.limitations.length === 0) {
-          ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["limitations"], message: "State the limitations; only a planned entry may leave this empty" });
+          ctx.addIssue({ code: "custom", path: ["limitations"], message: "State the limitations; only a planned entry may leave this empty" });
         }
       }
     });
@@ -303,9 +311,7 @@ export function makeSchemas({ reference, image }: SchemaHelpers) {
     credit: text().optional(),
     licence: text().optional(),
     sourceUrl: webAddress.optional(),
-    aiGenerated: z.literal(false, {
-      errorMap: () => ({ message: "Set `aiGenerated: false`. AI-generated media can't be used (Charter §7)" }),
-    }),
+    aiGenerated: z.literal(false, { error: "Set `aiGenerated: false`. AI-generated media can't be used (Charter §7)" }),
   };
 
   const mediaPath = z
@@ -348,29 +354,32 @@ export function makeSchemas({ reference, image }: SchemaHelpers) {
       // `as unknown as`: discriminatedUnion() needs a list TypeScript knows is
       // non-empty. This one starts with a spread array (one schema per image
       // kind), so TypeScript can't tell; without the cast it reports TS2345.
-    ] as unknown as [z.ZodDiscriminatedUnionOption<"kind">, ...z.ZodDiscriminatedUnionOption<"kind">[]])
-    .superRefine((data: Record<string, unknown>, ctx) => {
+    ] as unknown as [z.core.$ZodTypeDiscriminable, ...z.core.$ZodTypeDiscriminable[]])
+    .superRefine((value, ctx) => {
+      // The cast above leaves the union's type unknown to TypeScript; every
+      // option is an object, so its fields are read by name.
+      const data = value as Record<string, unknown>;
       if (data.ownWork === false) {
         for (const field of ["credit", "licence"]) {
           if (!data[field]) {
-            ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message: `Media that isn't your own work needs \`${field}\`` });
+            ctx.addIssue({ code: "custom", path: [field], message: `Media that isn't your own work needs \`${field}\`` });
           }
         }
       }
       if ((informationKinds as readonly string[]).includes(data.kind as string) && !data.textEquivalent) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           path: ["textEquivalent"],
           message: `A ${data.kind} needs \`textEquivalent\`: the information it shows, in words (A3)`,
         });
       }
       if (data.kind === "video" && data.silent !== true) {
         if (!data.captions) {
-          ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["captions"], message: "A video with sound needs captions (WebVTT)" });
+          ctx.addIssue({ code: "custom", path: ["captions"], message: "A video with sound needs captions (WebVTT)" });
         }
         if (!data.audioDescription) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: "custom",
             path: ["audioDescription"],
             message: "Give an audio-described version, or `visuals-in-audio` if the soundtrack already conveys everything shown",
           });
