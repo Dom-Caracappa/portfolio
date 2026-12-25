@@ -1,3 +1,4 @@
+// @ts-check
 // Markdown checks for content entries (Phase 4 step P4-2; decisions R1–R3).
 // Runs while Astro renders each Markdown entry in src/content/ and checks the
 // body rules a schema can't see. The "V" numbers are the validation
@@ -21,7 +22,20 @@
 // contentChecks() integration fails the build at the end if there were any.
 // Plain JavaScript with no dependencies, so it needs nothing installed.
 
-/** Problems found in this run, as "path: message" lines. */
+/**
+ * A node of the Markdown tree (mdast), with the fields these checks read.
+ * @typedef {{ type: string, value?: unknown, alt?: string | null, url?: unknown, depth?: number, children?: MdNode[] }} MdNode
+ */
+
+/**
+ * The file remark passes to a plugin (a VFile), with the fields used here.
+ * @typedef {{ path?: string, history?: string[], data?: { astro?: { frontmatter?: Record<string, unknown> } } }} MdFile
+ */
+
+/**
+ * Problems found in this run, as "path: message" lines.
+ * @type {string[]}
+ */
 const problems = [];
 
 /** Sections a case study's body must have, in order (Q8). Kept in step with schemas.ts. */
@@ -41,7 +55,11 @@ export const TYPED_BULLET = /^[ \t]*([•·▪–]|(?![©®™])\p{Extended_Pict
 /** A placeholder left from a template, such as <<Title>> (W3). */
 export const PLACEHOLDER = /<<(?!\s)[^<>]+(?<!\s)>>/;
 
-/** Plain text of a Markdown node and its children. */
+/**
+ * Plain text of a Markdown node and its children.
+ * @param {MdNode | undefined} node
+ * @returns {string}
+ */
 export function textOf(node) {
   if (!node) return "";
   if (typeof node.value === "string" && node.type !== "html") return node.value;
@@ -49,19 +67,31 @@ export function textOf(node) {
   return (node.children ?? []).map(textOf).join("");
 }
 
-/** Text of a node and its children as written, raw HTML included and code left out. */
+/**
+ * Text of a node and its children as written, raw HTML included and code left out.
+ * @param {MdNode | undefined} node
+ * @returns {string}
+ */
 function rawTextOf(node) {
   if (!node || node.type === "code" || node.type === "inlineCode") return "";
   if (typeof node.value === "string") return node.value;
   return (node.children ?? []).map(rawTextOf).join("");
 }
 
+/**
+ * Calls `visit` on a node and every node under it.
+ * @param {MdNode} node
+ * @param {(node: MdNode) => void} visit
+ */
 function walk(node, visit) {
   visit(node);
   for (const child of node.children ?? []) walk(child, visit);
 }
 
-/** Which collection a file belongs to, from its path, or undefined outside src/content/. */
+/**
+ * Which collection a file belongs to, from its path, or undefined outside src/content/.
+ * @param {string | undefined} path
+ */
 export function collectionOf(path) {
   const match = /[\\/]src[\\/]content[\\/]([^\\/]+)[\\/][^\\/]+\.md$/.exec(path ?? "");
   return match?.[1];
@@ -70,9 +100,14 @@ export function collectionOf(path) {
 /**
  * Check one Markdown tree. Returns { errors, warnings }, each a list of
  * messages. `frontmatter` is the entry's front matter.
+ * @param {MdNode} tree
+ * @param {{ collection?: string, frontmatter?: Record<string, unknown> }} [options]
+ * @returns {{ errors: string[], warnings: string[] }}
  */
 export function checkTree(tree, { collection, frontmatter = {} } = {}) {
+  /** @type {string[]} */
   const errors = [];
+  /** @type {string[]} */
   const warnings = [];
   const hasBody = (tree.children ?? []).some((node) => node.type !== "yaml" && node.type !== "toml");
 
@@ -86,12 +121,14 @@ export function checkTree(tree, { collection, frontmatter = {} } = {}) {
   walk(tree, (node) => {
     if (node.type !== "heading") return;
     const label = textOf(node).trim();
-    if (node.depth === 1) {
+    // Every heading node has a depth; 1 only satisfies the type.
+    const depth = node.depth ?? 1;
+    if (depth === 1) {
       errors.push(`Heading "${label}" is level 1. The title is the page's only level-1 heading; start the body at ## (V14).`);
-    } else if (node.depth > previous + 1) {
-      errors.push(`Heading "${label}" is level ${node.depth} after level ${previous}. Don't skip heading levels (V14).`);
+    } else if (depth > previous + 1) {
+      errors.push(`Heading "${label}" is level ${depth} after level ${previous}. Don't skip heading levels (V14).`);
     }
-    previous = node.depth;
+    previous = depth;
   });
 
   // V7: case-study sections, present and in order.
@@ -163,6 +200,7 @@ export function checkTree(tree, { collection, frontmatter = {} } = {}) {
 
 /** The remark plugin registered in astro.config.mjs. */
 export default function markdownChecks() {
+  /** @param {MdNode} tree @param {MdFile} file */
   return (tree, file) => {
     const path = file.path ?? file.history?.[0];
     const collection = collectionOf(path);
@@ -183,6 +221,7 @@ export default function markdownChecks() {
 /**
  * The integration registered in astro.config.mjs. Fails `astro build` when
  * the Markdown checks found problems; `astro dev` only logs them.
+ * @returns {import("astro").AstroIntegration}
  */
 export function contentChecks() {
   const failIfProblems = () => {

@@ -1,3 +1,4 @@
+// @ts-check
 // The collections of Markdown entries: practice, work, lab and journal
 // (content model §4). This is the one list; code that needs to know whether
 // something is an entry collection imports it rather than spelling the names
