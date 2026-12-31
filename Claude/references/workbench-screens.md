@@ -16,7 +16,7 @@ The workbench is a local tool (K1, K7), so it doesn't use the site's masthead or
 |---|---|---|
 | Entry list | Frame, WorkRow-style rows, Chip | S1 |
 | Problems | ContactForm's error text and summary | S2 |
-| Entry form | ContactForm's labels, inputs, errors, summary; Button | S3, S4, S5, S6, S7 |
+| Entry form | ContactForm's labels, inputs, errors, summary; Button | S3, S4, S5, S6, S7 (New entry: S12) |
 | Preview | The real components; Button | S8 |
 | Add media | ContactForm's fields; Button | S4, S9 |
 | Hand-off | Frame; the code style (`--font-mono`, decision 0024); Button | S10, S11 |
@@ -86,6 +86,17 @@ A list. Each item has the file's path in the code style and its change as a word
 ### S11. Commands to copy
 
 A block in the code style (`--font-mono`, 0.9em), inside a Frame with an ink border, the same as code samples on the site. There is no window frame or terminal styling. A secondary Button, "Copy commands", follows the block; a polite live region says "Copied". The workbench never runs the commands (R23).
+
+### S12. New entry: collection cards, slug and page address
+
+Added 2026-12-31 at Dom's request (the New entry UX brief). It changes how the New entry screen applies S5; S5 still holds for the other lists of choices.
+
+- **Two numbered steps**, "Choose a collection" and "Name the entry", each under a 4px rule with a number in a small yellow box, like the site's section headings.
+- **Collection cards.** The four collections are a `fieldset` of native radio buttons, each inside a `label` that is the whole card, so the card is one large target and the group keeps the browser's arrow-key behaviour. Each radio is named by the collection alone; its description is its accessible description. The card has a 6px strip in the collection's destination colour, the colour the site already uses for it. The chosen card gets the heavy border, a hard ink shadow and a "Selected" tag, so the choice shows in words and shape, not colour alone. The focus ring goes round the whole card. Work stays first and chosen to begin with.
+- **URL slug** (was "Address"). The slug follows the title until the author types in it. Under it, a framed box shows the **page address** and the **file**, built from the collection's route (`collectionNames`) and the site's address (`astro.config.mjs`), so the address is never spelled out twice. Until the slug is valid, the box says "(a valid slug)" rather than show an address that can't exist.
+- **Checks.** No error before a field has been used. Afterwards, each field is checked when the author leaves it, and the slug as they type. Errors use the contact form's style (a pink strip, bold text), sit between the help text and the field, are linked with `aria-describedby`, and set `aria-invalid`. One message names every problem with the slug. Pressing Create checks both fields and moves focus to the first problem. The rule is the checker's own (`SLUG`, `SLUG_MAX`). The endpoint still checks everything, and its answer is final: a taken slug is shown on the slug field. Leaving a field for the Create button doesn't show an error, because the message would push the button down mid-click; pressing Create shows it.
+- **Sending.** One request at a time. The button stays disabled, and the form `aria-busy`, until the answer comes, and after a success until the editor opens. A refusal or no answer keeps everything typed. No answer at all says only that the workbench didn't answer and to check the Entry list.
+- **Layout.** The form's actions follow the fields rather than stick to the window's bottom, since the form is short. The cards are one column below 640px and two above; the address box stacks its labels below 640px.
 
 ## 3. What Dom approved
 

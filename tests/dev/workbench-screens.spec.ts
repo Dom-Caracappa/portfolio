@@ -101,9 +101,9 @@ test("Changes doesn't scroll sideways with a long uncommitted path, and has no a
 test("create, edit, check, save and preview an entry", async ({ page }) => {
   rmSync(join(root, file), { force: true });
   await page.goto("/_workbench/new/");
-  await page.getByRole("radio", { name: /Work: a case study/ }).check();
+  await page.getByRole("radio", { name: "Work", exact: true }).check();
   await page.getByLabel(/^Title/).fill("Workbench Test Entry");
-  await expect(page.getByLabel(/^Address/)).toHaveValue(id);
+  await expect(page.getByLabel(/^URL slug/)).toHaveValue(id);
   // Two loads: the edit screen, then the reload the new file causes.
   await withReload(page, () => page.getByRole("button", { name: "Create the draft" }).click(), 2);
   await expect(page).toHaveURL(/\/_workbench\/edit\/\?file=/);
@@ -216,9 +216,9 @@ test("an empty Planned list is saved as empty, not removed (lab entries need the
       await page.goto(`/_workbench/edit/?file=${encodeURIComponent(labFile)}`);
     } else {
       await page.goto("/_workbench/new/");
-      await page.getByRole("radio", { name: /Laboratory/ }).check();
+      await page.getByRole("radio", { name: "Laboratory", exact: true }).check();
       await page.getByLabel(/^Title/).fill("Workbench Test Lab");
-      await page.getByLabel(/^Address/).fill("workbench-test-lab");
+      await page.getByLabel(/^URL slug/).fill("workbench-test-lab");
       await page.getByRole("button", { name: "Create the draft" }).click();
     }
     await expect(page).toHaveURL(/\/_workbench\/edit\/\?file=/, { timeout: 5000 });

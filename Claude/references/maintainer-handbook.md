@@ -125,7 +125,7 @@ The workbench is a set of pages that exist only while `pnpm dev` runs on your co
 
 ## 3. Creating each kind of content
 
-In the workbench: **New entry**, choose the collection, give a title (the address is made from it), and **Create the draft**. The edit screen opens. Or copy a template from `Claude/templates/content/` by hand.
+In the workbench: **New entry**, choose the collection, give a title (the URL slug is made from it, and the screen shows the page address it gives), and **Create the draft**. The edit screen opens. Or copy a template from `Claude/templates/content/` by hand.
 
 | Collection | Use it for | It must have |
 |---|---|---|

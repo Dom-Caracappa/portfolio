@@ -2,37 +2,82 @@
 // Rendered on each request (the dev server only), so it sees the query and the files as they are now.
 export const prerender = false;
 // Workbench: start a new entry from its template (Portfolio V1; requirement
-// R2; screen pattern S8). The entry starts as a draft with the template's
+// R2; screen pattern S12). The entry starts as a draft with the template's
 // <<placeholders>>; the edit screen opens next.
+//
+// The page address shown under the slug is built from the same routes the
+// site uses (collectionNames) and the site's address (astro.config.mjs), and
+// the slug rule is the content checker's own (SLUG, SLUG_MAX). The checks here
+// only help the author: the endpoint (api.mjs) still checks the slug and
+// refuses a file that exists, and its answer is final.
 import WorkbenchLayout from "../WorkbenchLayout.astro";
+import { collectionNames } from "../../lib/site/entries";
+import { SLUG, SLUG_MAX } from "../../lib/content/schemas";
 
 const token = (globalThis as { __workbenchToken?: string }).__workbenchToken ?? "";
+const site = (Astro.site?.href ?? "https://domcaracappa.com/").replace(/\/$/, "");
+// The order and the descriptions are for the author choosing; Work is first
+// and chosen to begin with, as before.
 const collections = [
-  { id: "work", label: "Work: a case study, project, publication, research or artifact" },
-  { id: "lab", label: "Laboratory: an experiment, with its status" },
-  { id: "journal", label: "Journal: an essay, research piece or note" },
-  { id: "practice", label: "Practice: an area, discipline or philosophy" },
-];
+  { id: "work", description: "Projects, case studies, publications, research and professional accomplishments." },
+  { id: "lab", description: "Experiments, prototypes, technical explorations and things being built." },
+  { id: "journal", description: "Essays, research pieces, observations and shorter written work." },
+  { id: "practice", description: "Professional disciplines, areas of expertise and working philosophies." },
+] as const;
+const TITLE_MAX = 120;
 ---
 
 <WorkbenchLayout title="New entry" current="new">
-  <form id="wb-new" class="wb-form" data-token={token} novalidate>
-    <fieldset class="wb-field">
-      <legend class="wb-field-label">Collection <span class="wb-required">(required)</span></legend>
-      <div class="wb-choices wb-choices--stack">
-        {collections.map((c, i) => <label class="wb-choice"><input type="radio" name="collection" value={c.id} checked={i === 0} /> {c.label}</label>)}
+  <p class="wb-summary">Creating an entry starts a draft from the collection's template and opens it in the editor. A draft isn't built into the site, so nothing is published yet.</p>
+  <form
+    id="wb-new"
+    class="wb-form wb-new"
+    data-token={token}
+    data-slug-pattern={SLUG.source}
+    data-slug-max={SLUG_MAX}
+    data-site={site}
+    novalidate
+  >
+    <section class="wb-step" aria-labelledby="n-step-1">
+      <h2 id="n-step-1" class="wb-step-title"><span class="wb-step-number" aria-hidden="true">1</span> Choose a collection</h2>
+      <fieldset class="wb-field">
+        <legend class="wb-hidden">Collection</legend>
+        <p class="wb-help">Where the entry belongs on the site. Each collection has its own page and its own fields.</p>
+        <div class="wb-cards">
+          {collections.map((c, i) => (
+            <label class="wb-card" data-destination={c.id}>
+              <input type="radio" name="collection" value={c.id} data-path={collectionNames[c.id].path} checked={i === 0} aria-labelledby={`n-col-${c.id}-name`} aria-describedby={`n-col-${c.id}`} />
+              <span class="wb-card-name" id={`n-col-${c.id}-name`}>{collectionNames[c.id].label}</span>
+              <span class="wb-card-description" id={`n-col-${c.id}`}>{c.description}</span>
+              <span class="wb-card-selected" aria-hidden="true">Selected</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="wb-step" aria-labelledby="n-step-2">
+      <h2 id="n-step-2" class="wb-step-title"><span class="wb-step-number" aria-hidden="true">2</span> Name the entry</h2>
+      <div class="wb-field">
+        <label for="n-title" class="wb-field-label">Title <span class="wb-required">(required)</span></label>
+        <p id="n-title-help" class="wb-help">Up to {TITLE_MAX} characters. You can change it later.</p>
+        <p id="n-title-error" class="wb-error" hidden></p>
+        <input id="n-title" name="title" type="text" maxlength={TITLE_MAX} aria-describedby="n-title-help" required autocomplete="off" />
       </div>
-    </fieldset>
-    <div class="wb-field">
-      <label for="n-title" class="wb-field-label">Title <span class="wb-required">(required)</span></label>
-      <p id="n-title-help" class="wb-help">Up to 120 characters. You can change it later.</p>
-      <input id="n-title" name="title" type="text" maxlength="120" aria-describedby="n-title-help" required />
-    </div>
-    <div class="wb-field">
-      <label for="n-id" class="wb-field-label">Address <span class="wb-required">(required)</span></label>
-      <p id="n-id-help" class="wb-help">The last part of the page's address and the file's name: lower-case words joined by hyphens, up to 60 characters. Made from the title; change it if you like. Don't change it once the entry is published. Example: <code>civicgrid-500</code></p>
-      <input id="n-id" name="id" type="text" maxlength="60" pattern="[a-z0-9]+(-[a-z0-9]+)*" aria-describedby="n-id-help" required />
-    </div>
+      <div class="wb-field">
+        <label for="n-id" class="wb-field-label">URL slug <span class="wb-required">(required)</span></label>
+        <p id="n-id-help" class="wb-help">Used in the page URL and the Markdown filename. Lowercase letters, numbers, and single hyphens only. Generated from the title; you can change it.</p>
+        <p id="n-id-error" class="wb-error" hidden></p>
+        <input id="n-id" name="id" type="text" maxlength={SLUG_MAX} aria-describedby="n-id-help n-address" required autocomplete="off" spellcheck="false" autocapitalize="none" class="wb-mono" />
+        <dl id="n-address" class="wb-address">
+          <dt>Page address</dt>
+          <dd><span class="wb-address-site">{site}</span><span class="wb-address-path" data-address-path>/work/</span><span class="wb-address-slug" data-address-slug></span>/</dd>
+          <dt>File</dt>
+          <dd class="wb-mono">src/content/<span data-file-collection>work</span>/<span class="wb-address-slug" data-file-slug></span>.md</dd>
+        </dl>
+      </div>
+    </section>
+
     <div class="wb-actions">
       <button type="submit" class="wb-button wb-button--primary">Create the draft</button>
       <p id="wb-message" class="wb-message" role="status" aria-live="polite"></p>
@@ -46,36 +91,139 @@ const collections = [
     const title = form.querySelector<HTMLInputElement>("#n-title")!;
     const id = form.querySelector<HTMLInputElement>("#n-id")!;
     const message = form.querySelector<HTMLElement>("#wb-message")!;
-    let idEdited = false;
-    const slug = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
-    id.addEventListener("input", () => (idEdited = true));
-    title.addEventListener("input", () => { if (!idEdited) id.value = slug(title.value); });
     const submit = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+    const SLUG = new RegExp(form.dataset.slugPattern ?? "^[a-z0-9]+(?:-[a-z0-9]+)*$");
+    const SLUG_MAX = Number(form.dataset.slugMax ?? 60);
+    const radios = [...form.querySelectorAll<HTMLInputElement>("input[name=collection]")];
+    const chosen = () => radios.find((r) => r.checked) ?? radios[0];
+
+    // The slug follows the title until the author types in the slug.
+    let idEdited = false;
+    const slug = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, SLUG_MAX).replace(/-+$/, "");
+
+    // The page address and file name, from the chosen collection's route.
+    const set = (sel: string, text: string) => form.querySelectorAll<HTMLElement>(sel).forEach((el) => (el.textContent = text));
+    // An invalid slug isn't shown as if it were an address: the box waits
+    // for a valid one, and the field's own message says what to change.
+    const updateAddress = () => {
+      const r = chosen();
+      const value = idProblem() ? "" : id.value.trim();
+      set("[data-address-path]", r.dataset.path ?? "/");
+      set("[data-file-collection]", r.value);
+      // Until there's a valid slug, the place it goes says so.
+      for (const el of form.querySelectorAll<HTMLElement>("[data-address-slug], [data-file-slug]")) {
+        el.textContent = value || "(a valid slug)";
+        el.classList.toggle("wb-address-empty", !value);
+      }
+    };
+
+    // Field errors: shown once the author has left the field or tried to
+    // create, never before. Each is linked to its field and marks it invalid.
+    const touched = new Set<HTMLInputElement>();
+    const titleProblem = () => (title.value.trim() ? "" : "Give the entry a title.");
+    const idProblem = () => {
+      const v = id.value.trim();
+      if (!v) return "Give the entry a URL slug. Typing a title fills it in.";
+      if (v.length > SLUG_MAX) return `Keep the slug to ${SLUG_MAX} characters or fewer.`;
+      if (SLUG.test(v)) return "";
+      // Name every problem at once, so one correction is enough.
+      const fixes: string[] = [];
+      if (/[A-Z]/.test(v)) fixes.push("use lowercase letters, not capitals");
+      if (/\s/.test(v)) fixes.push("put hyphens between words, not spaces");
+      const other = [...new Set(v.replace(/[a-zA-Z0-9\s-]/g, ""))];
+      if (other.length) fixes.push(`remove ${other.map((c) => `“${c}”`).join(", ")}`);
+      if (/--/.test(v)) fixes.push("use single hyphens, not two in a row");
+      if (/^-|-$/.test(v)) fixes.push("start and end with a letter or number, not a hyphen");
+      const list = fixes.length > 1 ? `${fixes.slice(0, -1).join("; ")}; and ${fixes.at(-1)}` : fixes[0] ?? "use only lowercase letters, numbers and single hyphens";
+      return `This slug can't be used: ${list}.`;
+    };
+    const showError = (input: HTMLInputElement, help: string, text: string) => {
+      const error = form.querySelector<HTMLElement>(`#${input.id}-error`)!;
+      error.textContent = text;
+      error.hidden = !text;
+      input.setAttribute("aria-describedby", text ? `${input.id}-error ${help}` : help);
+      if (text) input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+    };
+    const titleHelp = "n-title-help";
+    const idHelp = "n-id-help n-address";
+    const checkTitle = () => { if (touched.has(title)) showError(title, titleHelp, titleProblem()); };
+    const checkId = () => { if (touched.has(id)) showError(id, idHelp, idProblem()); };
+
+    title.addEventListener("input", () => {
+      if (!idEdited) { id.value = slug(title.value); updateAddress(); if (touched.has(id)) checkId(); }
+      checkTitle();
+    });
+    id.addEventListener("input", () => { idEdited = true; updateAddress(); checkId(); });
+    // Checked when the author leaves a field, except for the Create button:
+    // an error appearing then would push the button down mid-click, so the
+    // click would miss. Pressing Create checks both fields anyway.
+    // (Safari doesn't focus a clicked button, so the press is noted too.)
+    let pressing = false;
+    submit.addEventListener("pointerdown", () => (pressing = true));
+    window.addEventListener("pointerup", () => setTimeout(() => (pressing = false)));
+    window.addEventListener("pointercancel", () => (pressing = false));
+    const onBlur = (input: HTMLInputElement, check: () => void) => input.addEventListener("blur", (e) => {
+      if (pressing || (e as FocusEvent).relatedTarget === submit) return;
+      touched.add(input);
+      check();
+    });
+    onBlur(title, checkTitle);
+    onBlur(id, checkId);
+    radios.forEach((r) => r.addEventListener("change", updateAddress));
+    updateAddress();
+
     const say = (text: string, kind = "") => { message.textContent = text; message.dataset.kind = kind; };
+    let busy = false;
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (submit.disabled) return;
-      const collection = (form.querySelector("input[name=collection]:checked") as HTMLInputElement).value;
-      if (!title.value.trim() || !id.value.trim()) return say("Give the entry a title and an address.", "error");
+      // One request at a time: a second press while the first is out does nothing.
+      if (busy) return;
+      touched.add(title); touched.add(id);
+      checkTitle(); checkId();
+      const first = titleProblem() ? title : idProblem() ? id : null;
+      if (first) {
+        say("The draft wasn't created. Correct the fields marked above.", "error");
+        first.focus();
+        return;
+      }
+      busy = true;
       say("Creating…");
       submit.disabled = true;
       form.setAttribute("aria-busy", "true");
+      let leaving = false;
       try {
         const res = await fetch("/_workbench/api/new", {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-workbench-token": form.dataset.token ?? "" },
-          body: JSON.stringify({ collection, id: id.value.trim(), changes: { title: title.value.trim() } }),
+          body: JSON.stringify({ collection: chosen().value, id: id.value.trim(), changes: { title: title.value.trim() } }),
         });
         const json = await res.json().catch(() => ({}));
-        if (!res.ok) return say(json.error ?? "The workbench refused.", "error");
+        if (!res.ok) {
+          const refusal = json.error ?? "The workbench refused, and gave no reason.";
+          // The endpoint's answer is final. A refused slug (taken, or not
+          // allowed) is shown on the slug field; the fields keep what was typed.
+          if (res.status === 409 || /\bid\b/.test(refusal)) {
+            showError(id, idHelp, res.status === 409 ? "An entry with this slug already exists in this collection. Choose another slug." : refusal);
+            id.focus();
+          }
+          return say(`The draft wasn't created. ${refusal}`, "error");
+        }
+        leaving = true;
+        say("Created. Opening the editor…", "ok");
         location.href = `/_workbench/edit/?file=${encodeURIComponent(json.file)}${json.first ? "&first=1" : ""}`;
       } catch {
         // No answer at all: the dev server stopped, or the connection dropped.
         // The entry may or may not have been written, so don't claim either.
         say("The workbench didn't answer. Is `pnpm dev` still running? Check the Entry list to see whether the entry was created.", "error");
       } finally {
-        submit.disabled = false;
-        form.removeAttribute("aria-busy");
+        // Stay disabled while the editor opens, so a second press can't
+        // create a second request.
+        if (!leaving) {
+          busy = false;
+          submit.disabled = false;
+          form.removeAttribute("aria-busy");
+        }
       }
     });
   }
