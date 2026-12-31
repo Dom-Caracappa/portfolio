@@ -32,12 +32,12 @@ test.describe("field writer: keeps files as they are (R8)", () => {
 
   test("changing one field changes only its line", () => {
     const text = readFileSync("src/content/work/civicgrid-500.md", "utf8");
-    const after = editEntry(text, { role: "Wrote the operator and installer guides." });
+    const after = editEntry(text, { summary: "A DITA prototype with two WebHelp publications." });
     const [a, b] = [text.split("\n"), after.split("\n")];
     expect(b.length).toBe(a.length);
     const changed = a.map((line, i) => (line === b[i] ? -1 : i)).filter((i) => i >= 0);
-    expect(changed).toEqual([a.findIndex((l) => l.startsWith("role:"))]);
-    expect((frontmatterOf(after) as Record<string, unknown>).role).toBe("Wrote the operator and installer guides.");
+    expect(changed).toEqual([a.findIndex((l) => l.startsWith("summary:"))]);
+    expect((frontmatterOf(after) as Record<string, unknown>).summary).toBe("A DITA prototype with two WebHelp publications.");
   });
 
   test("a list keeps its style: one line stays one line, one item per line stays so", () => {
@@ -282,9 +282,9 @@ test.describe("endpoint: writes only where it may (R7)", () => {
     const root = project();
     const file = "src/content/work/civicgrid-500.md";
     const loaded = await call(root, "load", { file });
-    const handEdit = readFileSync(join(root, file), "utf8").replace("draft: true", "draft: true\n# a hand edit");
+    const handEdit = readFileSync(join(root, file), "utf8").replace("kind: project", "kind: project\n# a hand edit");
     writeFileSync(join(root, file), handEdit);
-    const reply = await call(root, "save", { file, hash: loaded.data.hash, changes: { role: "Overwrite?" } });
+    const reply = await call(root, "save", { file, hash: loaded.data.hash, changes: { summary: "Overwrite?" } });
     expect(reply.status).toBe(409);
     expect(readFileSync(join(root, file), "utf8")).toBe(handEdit);
   });
