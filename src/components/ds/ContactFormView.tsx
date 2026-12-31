@@ -6,6 +6,11 @@
 //   gallery uses it.
 // Field errors are shown next to the field (linked with aria-describedby)
 // and in a summary with role="alert".
+//
+// The form always posts (method="post"), so what a visitor types never goes
+// into a page address, even if it is submitted before its script has loaded
+// or with JavaScript off. With `action`, that plain submission also sends:
+// ContactForm points it at Formspree (decision 0066).
 import type { FormEvent } from "react";
 import "./islands.css";
 
@@ -40,11 +45,14 @@ export default function ContactFormView({
   state,
   onSubmit,
   successLine,
+  action,
 }: {
   state: ContactFormState;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   /** The line under "Thanks for reaching out!" once the form has been sent. */
   successLine: string;
+  /** Where the form posts when its script isn't running. */
+  action?: string;
 }) {
   if (state.succeeded) {
     return (
@@ -60,7 +68,7 @@ export default function ContactFormView({
   const hasErrors = formErrors.length > 0 || fieldErrors.some((f) => f.errors.length > 0);
 
   return (
-    <form className="ds-form" onSubmit={onSubmit}>
+    <form className="ds-form" method="post" action={action} onSubmit={onSubmit}>
       {hasErrors && (
         <div className="ds-summary" role="alert">
           <p className="ds-error"><WarningMark />The message wasn't sent.</p>

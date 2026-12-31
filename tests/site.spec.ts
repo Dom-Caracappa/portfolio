@@ -115,6 +115,36 @@ test("empty collections say so instead of showing nothing", async ({ page }) => 
   await expect(page.locator(".empty")).toContainText("Nothing published yet");
 });
 
+test("without its script, the contact form still posts to Formspree, and nothing goes into the address (decision 0066)", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/contact/");
+  await expect(page.locator("noscript")).toHaveCount(1);
+  let request: { method: string; url: string; body: string } | undefined;
+  await page.route("https://formspree.io/**", async (route) => {
+    const r = route.request();
+    request = { method: r.method(), url: r.url(), body: r.postData() ?? "" };
+    await route.fulfill({ status: 200, contentType: "text/html", body: "<title>Sent</title>" });
+  });
+  await page.getByLabel("Name").fill("Test");
+  await page.getByLabel("Email").fill("test@example.com");
+  await page.getByLabel("Message").fill("Hello there");
+  await page.getByRole("button", { name: /send/i }).click();
+  await expect(page).toHaveTitle("Sent");
+  expect(request).toMatchObject({ method: "POST", url: "https://formspree.io/f/xovdbaze" });
+  expect(request!.body).toContain("email=test%40example.com");
+  expect(request!.body).toContain("message=Hello+there");
+  expect(page.url()).not.toContain("example.com");
+  await context.close();
+});
+
+test("the gallery's demo form posts too, so nothing typed goes into the address", async ({ page }) => {
+  await page.goto("/design-system/");
+  const form = page.locator(".ds-form");
+  await expect(form).toHaveAttribute("method", "post");
+  await expect(form).not.toHaveAttribute("action");
+});
+
 test("the contact form has labelled fields and posts to Formspree", async ({ page }) => {
   await page.goto("/contact/");
   for (const name of ["Name", "Email", "Message"]) await expect(page.getByLabel(name)).toBeVisible();

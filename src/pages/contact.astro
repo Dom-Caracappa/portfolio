@@ -1,8 +1,9 @@
 ---
 // Contact (Portfolio V1). The form sends through Formspree, the same form
 // the previous site used, so messages arrive where they always have. Without
-// JavaScript the form can't send, so the page says so, and LinkedIn is
-// always offered as another way.
+// JavaScript the browser posts the form to Formspree itself, which shows its
+// own thank-you page (decision 0066); the page says so. LinkedIn is always
+// offered as another way.
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import PageHeader from "~/components/site/PageHeader.astro";
 import ContactForm from "~/components/ds/ContactForm";
@@ -18,7 +19,7 @@ const intro = "Want to collaborate, hire me, or just say hello? Send a message a
   <div class="wrap layout">
     <div class="form">
       <ContactForm client:load formId={FORM_ID} />
-      <noscript><p class="type-body noscript">The form needs JavaScript to send. You can reach me on <a href={linkedInLink.href}>LinkedIn</a> instead.</p></noscript>
+      <noscript><p class="type-body noscript">Without JavaScript, the form still sends, and Formspree shows its own confirmation page. You can also reach me on <a href={linkedInLink.href}>LinkedIn</a>.</p></noscript>
     </div>
     <aside class="other type-body" aria-label="Other ways to reach me">
       <h2 class="type-title-sm">Elsewhere</h2>

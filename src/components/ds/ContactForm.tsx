@@ -17,6 +17,10 @@ export default function ContactForm({ formId }: { formId: string }) {
       }}
       onSubmit={handleSubmit}
       successLine="I'll get back to you as soon as I can."
+      // Without the script (not loaded yet, or JavaScript off), the browser
+      // posts the form to Formspree itself, which shows its own thank-you
+      // page (decision 0066). With the script, useForm sends it instead.
+      action={`https://formspree.io/f/${formId}`}
     />
   );
 }
