@@ -36,9 +36,11 @@ test("no draft and no <<placeholder>> reaches a built page", () => {
     expect(html, pathOf(file)).not.toContain("This entry isn't published");
   }
   // Drafts on main today: they must have no page.
-  for (const path of ["work/civicgrid-500", "work/thermal-battery-docs", "lab/wireframe-globe"]) {
+  for (const path of ["lab/wireframe-globe"]) {
     expect(existsSync(join(dist, path, "index.html")), path).toBe(false);
   }
+  // Removed before launch, as it may come from a past role (decision 0065).
+  expect(existsSync(join(dist, "projects/thermal-battery-docs/index.html"))).toBe(false);
 });
 
 test("every internal link, image and stylesheet in the site's pages resolves", () => {
