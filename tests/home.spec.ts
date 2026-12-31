@@ -129,6 +129,10 @@ test("contact form: the gallery's copy sends nothing and shows the success panel
   });
   await page.goto(gallery);
   await page.locator(".ds-form").scrollIntoViewIfNeeded();
+  // The form is a client:visible island: it only works once its script has
+  // loaded, which on a slow machine can be after it scrolls into view. Astro
+  // removes the island's ssr attribute when it has hydrated.
+  await expect(page.locator("astro-island:has(.ds-form)")).not.toHaveAttribute("ssr", { timeout: 15_000 });
   await page.getByLabel("Name", { exact: true }).fill("Test");
   await page.getByLabel("Email", { exact: true }).fill("test@example.com");
   await page.getByLabel("Message", { exact: true }).fill("Hello");
