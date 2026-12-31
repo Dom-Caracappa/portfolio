@@ -2,7 +2,7 @@
 // R2–R23). Creates, edits, checks, previews and removes a real entry and a
 // real image, then puts everything back. Run with: pnpm test:workbench
 import { expect, test, type Frame, type Page } from "@playwright/test";
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 
@@ -68,6 +68,35 @@ for (const path of ["/_workbench/", "/_workbench/new/", "/_workbench/media/", "/
     });
   }
 }
+
+// Changes lists real file paths, and its Git commands repeat them. A long path
+// with no spaces once widened the page at 390px, but only while such a file
+// was uncommitted, so a clean checkout (CI) never saw it. This test makes one:
+// an untracked file under public/media/, which Changes lists but nothing
+// builds or checks, then removes it.
+test("Changes doesn't scroll sideways with a long uncommitted path, and has no accessibility violations", async ({ page }) => {
+  const mediaDir = join(root, "public/media");
+  const madeMediaDir = !existsSync(mediaDir);
+  const longDir = join(mediaDir, "workbench-test-a-very-long-folder-name-without-any-spaces-in-it");
+  const longFile = join(longDir, "workbench-test-an-equally-long-file-name-without-spaces-1440-linux.png");
+  mkdirSync(longDir, { recursive: true });
+  writeFileSync(longFile, Buffer.from(PNG, "base64"));
+  try {
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/_workbench/changes/");
+      const shown = "public/media/workbench-test-a-very-long-folder-name-without-any-spaces-in-it/workbench-test-an-equally-long-file-name-without-spaces-1440-linux.png";
+      await expect(page.locator(".wb-rows")).toContainText(shown);
+      await expect(page.locator(".wb-commands")).toContainText(`git add ${shown}`);
+      expect(await axe(page), `axe at ${width}px`).toEqual([]);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, `no sideways scrolling at ${width}px`).toBeLessThanOrEqual(0);
+    }
+  } finally {
+    rmSync(longDir, { recursive: true, force: true });
+    if (madeMediaDir) rmSync(mediaDir, { recursive: true, force: true });
+  }
+});
 
 test("create, edit, check, save and preview an entry", async ({ page }) => {
   rmSync(join(root, file), { force: true });
