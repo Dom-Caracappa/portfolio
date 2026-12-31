@@ -6,6 +6,7 @@ export const pages = [
   { name: "practice", path: "/practice/" },
   { name: "practice-entry", path: "/practice/technical-communication/" },
   { name: "work", path: "/work/" },
+  { name: "work-entry", path: "/work/docs-as-code-starter/" },
   { name: "lab", path: "/lab/" },
   { name: "journal", path: "/journal/" },
   { name: "topic", path: "/topics/technical-documentation/" },

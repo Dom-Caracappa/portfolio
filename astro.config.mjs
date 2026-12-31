@@ -14,7 +14,7 @@ export default defineConfig({
   // visitor on, so links to the previous site keep working.
   redirects: {
     '/projects/': '/work/',
-    '/projects/docs-as-code-starter/': '/work/#project-h',
+    '/projects/docs-as-code-starter/': '/work/docs-as-code-starter/',
   },
   integrations: [react(), contentChecks(), workbench()],
   // Content entries' body rules (Phase 4 step P4-2): see the plugin's header.

@@ -79,7 +79,7 @@ test("every page has one h1, a title, a description and a canonical address", ()
   }
 });
 
-for (const [from, to] of [["/projects/", "/work/"], ["/projects/docs-as-code-starter/", "/work/"]]) {
+for (const [from, to] of [["/projects/", "/work/"], ["/projects/docs-as-code-starter/", "/work/docs-as-code-starter/"]]) {
   test(`${from} sends the visitor to ${to}`, async ({ page }) => {
     await page.goto(from);
     await expect(page).toHaveURL(new RegExp(`${to.replace(/\//g, "\\/")}(#.*)?$`));
@@ -98,7 +98,7 @@ test("index pages link to their entries and entries link back", async ({ page })
 test("a practice area lists the work that names it", async ({ page }) => {
   await page.goto("/practice/technical-communication/");
   const section = page.locator("section", { has: page.getByRole("heading", { name: "Work in this area" }) });
-  await expect(section.getByRole("link", { name: /Pi-Hole Setup/ })).toHaveAttribute("href", "https://dom-caracappa.github.io/pi-hole-setup/");
+  await expect(section.getByRole("link", { name: /Pi-Hole Setup/ })).toHaveAttribute("href", "/work/pi-hole-setup/");
 });
 
 test("topic chips on an entry lead to the topic's page", async ({ page }) => {
