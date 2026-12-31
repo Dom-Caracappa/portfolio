@@ -150,6 +150,12 @@
 .ds .wb-facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); margin: var(--space-3) 0; font-family: var(--font-sans); font-size: var(--fs-body-sm); }
 .ds .wb-facts dt { font-weight: 800; }
 .ds .wb-facts dd { margin: 0; overflow-wrap: anywhere; }
-.ds .wb-commands { margin: 0; padding-left: 1.4em; display: grid; gap: var(--space-4); font-family: var(--font-sans); }
-.ds .wb-commands pre { margin: 0; padding: var(--space-3); border: var(--frame-width-sm) solid var(--border-frame); background: var(--color-cream); overflow-x: auto; }
+/* The commands carry real file paths, which can be long and have no spaces.
+   A grid item's minimum width is its content's by default, so without
+   minmax(0, 1fr) and min-width: 0 one long `git add` line widens the whole
+   page. The command wraps inside its box instead (WCAG 1.4.10, reflow):
+   wrapping is visual only, so a copied command is still one line. */
+.ds .wb-commands { margin: 0; padding-left: 1.4em; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); font-family: var(--font-sans); }
+.ds .wb-commands > li { min-width: 0; }
+.ds .wb-commands pre { margin: 0; padding: var(--space-3); border: var(--frame-width-sm) solid var(--border-frame); background: var(--color-cream); overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ds .wb-row-actions { display: flex; gap: var(--space-3); font-family: var(--font-sans); font-size: var(--fs-ui); font-weight: 700; }
