@@ -51,7 +51,7 @@ test.describe("workbench: the entry list (R1)", () => {
   test("lists every entry and media item, with its file and address", () => {
     const entries = listEntries();
     const civicgrid = entries.find((e) => e.collection === "work" && e.id === "civicgrid-500");
-    expect(civicgrid).toMatchObject({ file: "src/content/work/civicgrid-500.md", address: "/work/civicgrid-500/", draft: true });
+    expect(civicgrid).toMatchObject({ file: "src/content/work/civicgrid-500.md", address: "/work/civicgrid-500/", draft: false });
     const diagram = entries.find((e) => e.collection === "media" && e.id === "civicgrid-system-diagram");
     expect(diagram).toMatchObject({ file: "src/content/media.yaml", draft: true });
     expect(diagram?.address).toBeUndefined();

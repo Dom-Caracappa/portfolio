@@ -13,7 +13,6 @@ export const pages = [
   { name: "about", path: "/about/" },
   { name: "contact", path: "/contact/" },
   { name: "civicgrid", path: "/civicgrid/" },
-  { name: "thermal-battery-docs", path: "/projects/thermal-battery-docs/" },
 ] as const;
 
 /**
