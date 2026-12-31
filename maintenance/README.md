@@ -1,6 +1,6 @@
 # Maintenance mode ("Under construction")
 
-- **Status:** temporary. **On** while the maintenance block is in `netlify.toml`
+- **Status:** **Off** since decision 0065 (2026-12-31): the block is no longer in `netlify.toml`. The page and its test stay, so it can be turned on again (below)
 - **Decided by:** Dom, 2026-12-23 (decision 0056)
 
 While maintenance mode is on, every address on domcaracappa.com shows one page: a short notice that the portfolio is being rebuilt, with a LinkedIn link and "Back soon". Visitors keep the address they asked for. Search engines are told not to index it.

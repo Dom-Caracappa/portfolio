@@ -256,15 +256,14 @@ Pages read content through `src/lib/site/entries.ts`, which leaves drafts out in
 - **Build:** `pnpm build` writes the site to `dist/`. `pnpm preview` serves `dist/` at `http://localhost:4321/` to look at it.
 - **Deploy:** Netlify (site tech-writing-portfolio) builds and publishes `main` on every merge, with `pnpm build` and `dist/` (`netlify.toml`). There is nothing to run by hand.
 - **Checks on GitHub:** each pull request into `main` runs "Install and build" (`.github/workflows/ci.yml`): a frozen install, `pnpm build`, `pnpm content:check`, `pnpm typecheck`, `pnpm test` (the built site) and `pnpm test:workbench` (the dev server). The job runs inside Playwright's pinned Docker image (decision 0058). If a test fails, the run keeps the Playwright report for 7 days under the run's Artifacts. The check only blocks a merge if `main` is protected on GitHub (Settings → Branches → require "Install and build"); otherwise it warns. Decision 0057.
-- **Maintenance mode:** while the `MAINTENANCE MODE` block is in `netlify.toml`, every address shows the "Under construction" page. How to turn it off: [`maintenance/README.md`](../../maintenance/README.md).
-- **Old addresses:** `/projects/` and `/projects/docs-as-code-starter/` send visitors to `/work/` (the `redirects` in `astro.config.mjs`). `/civicgrid/` and `/projects/thermal-battery-docs/` are still pages.
+- **Maintenance mode:** off since decision 0065. While a `MAINTENANCE MODE` block is in `netlify.toml`, every address shows the "Under construction" page. How to turn it off: [`maintenance/README.md`](../../maintenance/README.md).
+- **Old addresses:** `/projects/` sends visitors to `/work/`, and `/projects/docs-as-code-starter/` to that project's page (the `redirects` in `astro.config.mjs`). `/civicgrid/` is still a page. The Thermal Battery page was removed before launch (decision 0065).
 
 ## 11. Known limitations and technical debt
 
 **Content waiting for you:**
 
-- **CivicGrid 500** (`work/civicgrid-500.md`) is a draft until you write its `role`. Until then it isn't listed in Work or on the homepage, though `/civicgrid/` still works. This is the most valuable single fix.
-- **Thermal Battery** needs its date; the Wireframe Globe needs what works, planned and limitations; the CivicGrid diagram needs who made it, own work, and its text equivalent.
+- **The Wireframe Globe** needs what works, planned and limitations; the CivicGrid diagram needs who made it, own work, and its text equivalent.
 - **The practice entries** were written from your V1 directive's positioning and your old About text. They claim no achievements, but please read each and make it yours; add competencies and methods you want to claim.
 - **The Journal is empty** and says so. The homepage shows an empty state there.
 - **The hero picture** is a plain colour field until there's a portrait or original illustration.
@@ -279,7 +278,7 @@ Pages read content through `src/lib/site/entries.ts`, which leaves drafts out in
 **Site:**
 
 - **No social-preview image** (Open Graph image) yet: links shared on social media show text only.
-- **CivicGrid and Thermal Battery pages** keep their text in the page files, not in their entries. When their entries are published, their long-form text can move into the entries and the pages can redirect (content model §11).
+- **The CivicGrid page** keeps its text in the page file, not in its entry. Its long-form text can move into the entry, and the page can redirect (content model §11).
 - **The previous site's components and Tailwind** were removed in cleanup steps R1 to R3 (decision 0055); they're in the archive. The site-wide reset that Tailwind provided is now plain CSS in `src/styles/reset.css`. `src/components/Globe.tsx` stays: the design-system gallery uses it. `.history/` and `Presentation1 [Autosaved].pptx` are unchanged, pending your decision.
 - **The previous site is archived** in `archive/pre-portfolio-v1/` (tag `archive/pre-portfolio-v1`, decision 0054): a snapshot you can open from disk, and a ZIP. It isn't deployed and isn't part of the build. Don't edit it; it's a record.
 - **Images aren't optimized** (Astro's image service needs `sharp`, which isn't built here); images are served as uploaded, so keep them reasonably sized.

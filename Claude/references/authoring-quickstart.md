@@ -21,8 +21,6 @@ These are already drafts, waiting for your words. Each takes a few minutes in th
 
 | Entry | What it needs | Why it matters |
 |---|---|---|
-| `work/civicgrid-500.md` | **Role**: one sentence saying what you did | Your flagship case study isn't listed in Work or on the homepage until it's published. Tick **Featured** too, so it leads the homepage |
-| `work/thermal-battery-docs.md` | **Date** the work was done | Then it's listed in Work |
 | `lab/wireframe-globe.md` | What works, planned, limitations, topics, and the body | The Laboratory is empty until then |
 | `media.yaml`: `civicgrid-system-diagram` | Who made it, own work, not AI-generated, the text equivalent (by hand in `src/content/media.yaml`) | Then the diagram can be used in entries |
 | `practice/*.md` (seven) | Read them; change any wording that isn't yours; add competencies and methods you want to claim | They were written from your directive's positioning, not by you |
