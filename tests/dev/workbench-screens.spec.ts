@@ -206,17 +206,32 @@ test("an image with incomplete provenance is refused; a complete one is added", 
 
 test("an empty Planned list is saved as empty, not removed (lab entries need the field)", async ({ page }) => {
   rmSync(join(root, labFile), { force: true });
-  await page.goto("/_workbench/new/");
-  await page.getByRole("radio", { name: /Laboratory/ }).check();
-  await page.getByLabel(/^Title/).fill("Workbench Test Lab");
-  await page.getByLabel(/^Address/).fill("workbench-test-lab");
-  await page.getByRole("button", { name: "Create the draft" }).click();
-  await expect(page).toHaveURL(/\/_workbench\/edit\/\?file=/);
-  await page.waitForTimeout(800);
-  await page.getByLabel(/^Planned/).fill("");
-  await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.locator("#wb-message")).toContainText("Saved");
-  expect(readFileSync(join(root, labFile), "utf8")).toMatch(/^planned: \[\]$/m);
+  // The test before this one writes an image, and the dev server reloads open
+  // pages when files change. That reload can clear the form while it's being
+  // filled in, so Create sends nothing; or arrive just after the draft is
+  // written, before the edit screen opens. Try again as a person would: fill
+  // in and create, or open the draft if it was written.
+  await expect(async () => {
+    if (existsSync(join(root, labFile))) {
+      await page.goto(`/_workbench/edit/?file=${encodeURIComponent(labFile)}`);
+    } else {
+      await page.goto("/_workbench/new/");
+      await page.getByRole("radio", { name: /Laboratory/ }).check();
+      await page.getByLabel(/^Title/).fill("Workbench Test Lab");
+      await page.getByLabel(/^Address/).fill("workbench-test-lab");
+      await page.getByRole("button", { name: "Create the draft" }).click();
+    }
+    await expect(page).toHaveURL(/\/_workbench\/edit\/\?file=/, { timeout: 5000 });
+  }).toPass({ timeout: 30000 });
+  expect(readFileSync(join(root, labFile), "utf8")).toContain("title: Workbench Test Lab");
+  // The new file makes the dev server reload the edit screen too, which can
+  // put the list back after it's emptied, so the retry checks the file itself.
+  await expect(async () => {
+    await page.getByLabel(/^Planned/).fill("");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.locator("#wb-message")).toContainText("Saved", { timeout: 2000 });
+    expect(readFileSync(join(root, labFile), "utf8")).toMatch(/^planned: \[\]$/m);
+  }).toPass({ timeout: 20000 });
 });
 
 /**
