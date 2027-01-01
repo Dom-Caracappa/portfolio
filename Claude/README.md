@@ -129,6 +129,7 @@ Every report and reference says who verified each fact:
 - [0064: Astro 7](decisions/0064-astro-7.md)
 - [0065: Go live: maintenance mode off, CivicGrid as a project, Thermal Battery removed](decisions/0065-go-live.md)
 - [0066: The contact form posts, and sends without its script](decisions/0066-contact-form-posts.md)
+- [0067: The three docs projects' pages carry Dom's existing text](decisions/0067-project-page-text.md)
 
 ### Assignments
 - [Phase 0 reconnaissance brief](assignments/2026-12-18-phase-0-reconnaissance-brief.md)

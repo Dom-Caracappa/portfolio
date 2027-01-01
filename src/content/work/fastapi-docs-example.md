@@ -1,8 +1,6 @@
 ---
 # Has its own page at /work/fastapi-docs-example/, with links to the live docs and the source.
-# Dom: write the page's text below the closing ---: what the project is, what
-# you did and what it shows. Headings start at ##. Until then the page shows
-# the summary, the facts and the two links.
+# The page's text is Dom's own, from the project's README and documentation (decision 0067).
 title: FastAPI Docs Example
 summary: This project is a test environment to learn API documentation with FastAPI and Sphinx.
 kind: project
@@ -18,3 +16,18 @@ artifacts:
     href: https://github.com/Dom-Caracappa/fastapi-docs-starter
     format: HTML
 ---
+
+## Features
+
+- REST API endpoints: `/`, `/info`, `/health`, `/echo`, `/fact`, `/math-fact`
+- Dynamic API docs built with Sphinx
+- Hosted on GitHub Pages
+
+## How it works
+
+This project uses GitHub Actions to automatically build and deploy the Sphinx-generated documentation to GitHub Pages. Every time changes are pushed to the `main` branch, GitHub Actions runs a workflow:
+
+1. Checkout the repository.
+2. Set up Python and install dependencies.
+3. Build the Sphinx HTML documentation.
+4. Deploy the generated HTML files to the `gh-pages` branch using `ghp-import`.

@@ -20,6 +20,11 @@ for (const page of pages) {
     test(`${page.name} at ${width}px`, async ({ page: browserPage }) => {
       await browserPage.setViewportSize({ width, height: viewportHeight });
       await browserPage.goto(page.path, { waitUntil: "networkidle" });
+      // The footer shows the year of the build. The baselines say 2026, so the
+      // same year is shown here; otherwise every page would differ each January.
+      await browserPage.locator("footer").getByText(/© \d{4} Dom Caracappa/).evaluate((el) => {
+        el.textContent = (el.textContent ?? "").replace(/© \d{4}/, "© 2026");
+      });
       await expect(browserPage).toHaveScreenshot(`${page.name}-${width}.png`, {
         fullPage: true,
       });
