@@ -15,6 +15,9 @@ const { lang } = Astro.props;
   .prose :global(h4) { font-family: var(--font-sans); font-weight: 700; font-size: var(--fs-ui); margin-top: 1.4em; }
   .prose :global(:is(h2, h3, h4) + *) { margin-top: 0.6em; }
   .prose :global(ul), .prose :global(ol) { padding-left: 1.3em; }
+  /* The site-wide reset (src/styles/reset.css) removes list markers; prose lists need them. */
+  .prose :global(ul) { list-style: disc; }
+  .prose :global(ol) { list-style: decimal; }
   .prose :global(li + li) { margin-top: 0.35em; }
   .prose :global(blockquote) { margin-inline: 0; padding: var(--space-2) var(--space-5); border-left: var(--frame-width) solid var(--border-frame); background: color-mix(in srgb, var(--color-blue) 25%, var(--color-cream)); }
   .prose :global(pre) { padding: var(--space-4); border: var(--frame-width-md) solid var(--border-frame); overflow-x: auto; background: var(--surface-page); }
